@@ -4,7 +4,10 @@
   .app-prose {
     @apply prose max-w-none;
 
-    --tw-prose-body: var(--text-2);
+    /* Prose reads at --text, the brightest step, not --text-2. Matched to
+       jamesclear.com's article body (near-black on white): long reads want the
+       highest contrast the ceiling allows, not low-light dimming. */
+    --tw-prose-body: var(--text);
     --tw-prose-headings: var(--text);
     --tw-prose-links: var(--text);
     --tw-prose-bold: var(--text);
@@ -17,12 +20,13 @@
     --tw-prose-td-borders: var(--border);
 
     font-family: var(--font-body);
-    /* 18.5px on a phone, 22.5px at the hall's full width, putting the
-       x-height at 8.4px and 10.2px. The upper figure sits alongside
-       Medium's Charter setting. Solved from Alegreya's 0.452em x-height,
-       not chosen in px: see design.md section 5. */
-    font-size: clamp(18.5px, 0.62vw + 16.19px, 22.5px);
-    line-height: 1.75;
+    /* Matched to jamesclear.com's article body by x-height, not px: Minion
+       Pro at 20px (phone) and 21px (desktop) with a 0.438em x-height puts it
+       at 8.8px and 9.2px. Alegreya's 0.452em x-height reaches the same at
+       19.5px and 20.5px. Line-height is that site's 1.65. See design.md
+       section 5 before changing these. */
+    font-size: clamp(19.5px, 0.15vw + 18.94px, 20.5px);
+    line-height: 1.65;
     /* The measure never grows with the hall: a wider page is more room
        around the text, not longer lines.
 
@@ -42,7 +46,7 @@
     margin-inline: 0;
 
     p {
-      margin-block: 0 30px;
+      margin-block: 0 24px;
     }
 
     /* Tailwind's prose sets strong to 600. Alegreya ships as a variable font

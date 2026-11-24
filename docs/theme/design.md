@@ -55,7 +55,7 @@ Taken from how FromSoftware actually builds, not from how Souls looks in a scree
 3. Three hues total: gold, arcane, ember. A fourth is how a theme becomes a costume.
 4. All neutrals are warm in both worlds. Hollowed is _desaturated_, which is a different axis from _cold_: the world is dying, not refrigerated.
 5. Display type is engraved serif; body is a separate reading serif; mono appears only inside code.
-6. Body copy sits at `--text-2`, not `--text`. You are reading in low light; `--text` is reserved for leads and emphasis.
+6. Chrome body copy sits at `--text-2`, not `--text`. Post prose is the exception: it reads at `--text`, matched to jamesclear.com's article contrast (24 Nov 2026).
 7. Contrast has a ceiling as well as a floor: `--text` targets 8–13:1 and never exceeds 14:1 (§12).
 8. Ornament reads `--ornament`, never `--torch`, so it goes out with the world.
 9. **Nothing is elevated.** The theme is Ash (§0): no panels, no frames, no drop shadows, no backdrop blur. Depth is the room's light and falloff, never a surface lifted off the page.
@@ -246,7 +246,7 @@ those two widths.
 | Home title     | 33.5  | 48.5 | 36.0 asc      | +0.03em  |
 | Post title     | 34.5  | 50   | 37.1 asc      | +0.03em  |
 | Lead paragraph | 20.5  | 24.5 | 11.1 x        | 0        |
-| Prose          | 18.5  | 22.5 | 10.2 x        | 0        |
+| Prose          | 19.5  | 20.5 | 9.3 x         | 0        |
 | Body (chrome)  | 16.5  | 20.5 | 9.3 x         | 0        |
 | H1 / H2        | 26    | 32.5 | 24.1 asc      | +0.06em  |
 | H3             | 20.5  | 23.5 | 10.6 x        | +0.01em  |
