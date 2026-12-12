@@ -67,6 +67,21 @@ describe("the deploy workflow runs them", () => {
     });
   }
 
+  it("runs `npm run test:dist` after building and before uploading", () => {
+    // tests/dist.test.ts is every bug that shipped once and could only be seen
+    // in dist/. `npm test` excludes it because it needs a build, so for most of
+    // its life nothing ran it before a deploy: the regressions it names could
+    // ship again with every check green.
+    expect(pkg.scripts["test:dist"]).toContain("tests/dist.test.ts");
+
+    const step = workflow.search(/run:\s*npm run test:dist\b/);
+    const build = workflow.search(/run:\s*npm run build\b/);
+    const upload = workflow.search(/uses:\s*actions\/upload-pages-artifact/);
+    expect(step, "no step running test:dist").toBeGreaterThan(-1);
+    expect(step, "test:dist needs the build first").toBeGreaterThan(build);
+    expect(step, "test:dist must gate the upload").toBeLessThan(upload);
+  });
+
   it("pins a timezone, so the archive is a function of the content", () => {
     // src/pages/archives/index.astro groups with getFullYear()/getMonth() on a
     // bare Date. Without TZ the grouping follows the runner's clock.

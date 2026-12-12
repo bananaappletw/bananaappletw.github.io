@@ -48,6 +48,11 @@ jobs:
       - name: Build website
         run: npm run build
 
+      # Assertions about the built site: each one is a bug that shipped once
+      # and could only be seen in dist/. Runs after the build, before upload.
+      - name: Built-site tests
+        run: npm run test:dist
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
