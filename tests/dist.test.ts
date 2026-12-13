@@ -1629,11 +1629,25 @@ describe("/arc covers ARC's own documented topics", () => {
   });
 
   it("ships the diagram: eleven numbered hops between eight boxes", () => {
+    /* the request diagram only; the four-resources deck has its own */
+    const start = html.indexOf('id="arc-diagram"');
+    const svg = html.slice(start, html.indexOf("</svg>", start));
     const hops = new Set(
-      [...html.matchAll(/class="edge[^"]*" data-hop="(\d+)"/g)].map(m => m[1]),
+      [...svg.matchAll(/class="edge[^"]*" data-hop="(\d+)"/g)].map(m => m[1]),
     );
     expect(hops.size).toBe(11);
-    expect(html.match(/class="node" data-node=/g)?.length).toBe(8);
+    expect(svg.match(/class="node" data-node=/g)?.length).toBe(8);
+  });
+
+  it("ships the four resources as a diagram of seven boxes in four steps", () => {
+    const start = html.indexOf('class="kinds-diagram"');
+    expect(start).toBeGreaterThan(-1);
+    const svg = html.slice(start, html.indexOf("</svg>", start));
+    expect(svg.match(/class="node" data-node=/g)?.length).toBe(7);
+    const steps = new Set(
+      [...svg.matchAll(/class="edge[^"]*" data-hop="(\d+)"/g)].map(m => m[1]),
+    );
+    expect(steps.size).toBe(4);
   });
 
   it("is linked from nowhere, like the other explorables", () => {
