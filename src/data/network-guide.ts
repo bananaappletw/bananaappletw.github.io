@@ -459,7 +459,8 @@ export type Step = {
   shell?: Shell[];
   keywords?: Keyword[];
   insets?: Inset[];
-  takeaway: string;
+  /** The step\'s point, when the lead has not already made it. */
+  takeaway?: string;
 };
 
 export const STEPS: Step[] = [

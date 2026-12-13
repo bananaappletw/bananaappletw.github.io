@@ -504,7 +504,8 @@ export type Step = {
   insets?: Inset[];
   /** draw the graph as it stands at this step */
   graph?: boolean;
-  takeaway: string;
+  /** The step\'s point, when the lead has not already made it. */
+  takeaway?: string;
 };
 
 export const STEPS: Step[] = [
@@ -1044,8 +1045,6 @@ export const STEPS: Step[] = [
         what: "The opposite: take something out of the file and out of state while leaving the real object alone.",
       },
     ],
-    takeaway:
-      "The file is the truth. These three blocks are how you tell it about a world that moved on without it.",
   },
   {
     n: 14,
@@ -1077,8 +1076,6 @@ export const STEPS: Step[] = [
         what: "Two objects refer to each other. Terraform cannot order them, so it refuses to plan at all. Break it by referring to one attribute rather than the whole object, or by splitting the resource.",
       },
     ],
-    takeaway:
-      "Read the address in the error, fix the file, run it again. The state remembers what already worked.",
   },
 ];
 

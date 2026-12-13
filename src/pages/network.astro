@@ -57,7 +57,6 @@ import {
 import {
   STEPS as GUIDE,
   RAIL,
-  LAST_STEP,
   WIRE_BYTES,
   outputAt,
 } from "@/data/network-guide";
@@ -300,35 +299,12 @@ const payload = {
 
   <!-- ── PART I · the guide ────────────────────────────────────────────── -->
   <section class="part" id="part-1">
-    <p class="part-n">Part I</p>
     <h2>Fourteen steps</h2>
-    <p class="part-lead">
-      Nothing has been sent yet. Scroll, and the pane on the left fills in —
-      field by field, in the order the bytes sit on the wire — until it holds
-      the exact frame the simulation below carries across eight devices.
-    </p>
-
-    <ol class="toc" id="toc">
-      {
-        GUIDE.map(step => (
-          <li data-step={step.n}>
-            <a href={`#step-${step.n}`}>
-              <span class="toc-n">{String(step.n).padStart(2, "0")}</span>
-              <span class="toc-t">{step.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <section class="guide" id="guide">
     <div class="guide-rail">
-      <p class="rail-label">
-        the frame <span class="rail-step" id="rail-step"
-          >step 1 / {LAST_STEP}</span
-        >
-      </p>
+      <p class="rail-label">the frame</p>
       <ol class="rail" id="rail" data-empty="true">
         {
           RAIL.map(line =>
@@ -409,7 +385,9 @@ const payload = {
                 ))
               : null}
 
-            <p class="gstep-take" set:html={ticks(step.takeaway)} />
+            {step.takeaway ? (
+              <p class="gstep-lead gstep-end" set:html={ticks(step.takeaway)} />
+            ) : null}
           </li>
         ))
       }
@@ -418,7 +396,6 @@ const payload = {
 
   <!-- ── PART II · the simulation ──────────────────────────────────────── -->
   <section class="part" id="part-2">
-    <p class="part-n">Part II</p>
     <h2>The same request, on a clock</h2>
     <p class="part-lead">
       Every cable has a length in milliseconds and every device takes a moment
@@ -576,12 +553,7 @@ const payload = {
 
   <!-- ── PART III · the sheets ─────────────────────────────────────────── -->
   <section class="part" id="part-3">
-    <p class="part-n">Part III</p>
     <h2>Three sheets</h2>
-    <p class="part-lead">
-      The parts worth having to hand: what each layer names, where the time
-      actually goes, and which command answers a question at which layer.
-    </p>
   </section>
 
   <section class="ref">
@@ -1656,10 +1628,8 @@ const payload = {
        it", reads the page instead of remembering what it was. */
 
   const rail = document.getElementById("rail");
-  const railStep = document.getElementById("rail-step");
   const railBytes = document.getElementById("rail-bytes");
   const guideSteps = [...document.querySelectorAll<HTMLElement>(".gstep")];
-  const tocItems = [...document.querySelectorAll<HTMLElement>("#toc li")];
   const runs = [
     ...document.querySelectorAll<HTMLElement>(".term-run[data-step]"),
   ];
@@ -1681,14 +1651,6 @@ const payload = {
       if (shown) bytes += Number(line.dataset.bytes ?? 0);
     }
     for (const run of runs) run.hidden = Number(run.dataset.step) !== n;
-    for (const item of tocItems) {
-      const at = Number(item.dataset.step);
-      item.classList.toggle("on", at === n);
-      item.classList.toggle("done", at < n);
-    }
-    if (railStep) {
-      railStep.textContent = `step ${n} / ${guideSteps.length}`;
-    }
     if (railBytes) railBytes.textContent = String(bytes);
     if (rail) rail.dataset.empty = String(bytes === 0);
 
@@ -2296,14 +2258,6 @@ const payload = {
     padding-inline: 16px;
     padding-block: clamp(56px, 10vh, 112px) 0;
   }
-  .part-n {
-    font-family: var(--font-display);
-    font-size: 14px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--text-4);
-    margin: 0 0 10px;
-  }
   .part h2 {
     font-family: var(--font-display);
     font-weight: 400;
@@ -2317,45 +2271,6 @@ const payload = {
     margin: 14px 0 0;
     color: var(--text-3);
     line-height: 1.6;
-  }
-
-  .toc {
-    list-style: none;
-    margin: 28px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 2px 20px;
-  }
-  .toc li {
-    border-top: 1px solid var(--border-recess);
-  }
-  .toc a {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    padding: 7px 0;
-    text-decoration: none;
-    color: var(--text-4);
-    font-size: 14.5px;
-  }
-  .toc a:hover {
-    color: var(--text-2);
-  }
-  .toc-n {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--text-4);
-    opacity: 0.7;
-  }
-  .toc li.done a {
-    color: var(--text-3);
-  }
-  .toc li.on {
-    border-top-color: var(--ornament);
-  }
-  .toc li.on a {
-    color: var(--text);
   }
 
   .guide {
@@ -2391,11 +2306,6 @@ const payload = {
   }
   .rail-label.sub {
     margin-top: 18px;
-  }
-  .rail-step {
-    font-family: var(--font-mono);
-    letter-spacing: 0.04em;
-    text-transform: none;
   }
 
   /* ── the frame, filling in ─────────────────────────────────────────── */
@@ -2576,15 +2486,9 @@ const payload = {
     line-height: 1.68;
     margin: 0;
   }
-  .gstep-take {
-    max-width: 60ch;
-    margin: 26px 0 0;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-recess);
-    color: var(--text-3);
-    font-family: var(--font-display);
-    font-size: 17px;
-    line-height: 1.5;
+  /* the closing line: the same voice as the lead, a paragraph apart */
+  .gstep-end {
+    margin-top: 20px;
   }
 
   .shell {

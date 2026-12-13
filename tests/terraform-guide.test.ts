@@ -140,7 +140,7 @@ describe("the steps themselves", () => {
       const step = STEPS.find(s => s.n === n)!;
       expect(step.title.length).toBeGreaterThan(3);
       expect(step.lead.length).toBeGreaterThan(80);
-      expect(step.takeaway.length).toBeGreaterThan(25);
+      if (step.takeaway) expect(step.takeaway.length).toBeGreaterThan(25);
     });
   });
 

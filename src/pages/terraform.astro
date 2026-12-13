@@ -264,34 +264,12 @@ const CREATE_END = buildSchedule({
 
   <!-- ── PART I · the guide ────────────────────────────────────────────── -->
   <section class="part" id="part-1">
-    <p class="part-n">Part I</p>
     <h2>Fourteen steps</h2>
-    <p class="part-lead">
-      One file, built in front of you. Scroll down and it grows. The pane on the
-      left keeps up, and shows what Terraform prints each time.
-    </p>
-
-    <ol class="toc" id="toc">
-      {
-        GUIDE.map(step => (
-          <li data-step={step.n}>
-            <a href={`#step-${step.n}`}>
-              <span class="toc-n">{String(step.n).padStart(2, "0")}</span>
-              <span class="toc-t">{step.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <section class="guide" id="guide">
     <div class="guide-rail">
-      <p class="label">
-        main.tf <span class="rail-step" id="rail-step"
-          >step 1 / {LAST_STEP}</span
-        >
-      </p>
+      <p class="label">main.tf</p>
       <pre
         class="code guide-file"
         id="guide-file"><code set:html={fileHtml} /></pre>
@@ -399,7 +377,9 @@ const CREATE_END = buildSchedule({
                 ))
               : null}
 
-            <p class="gstep-take" set:html={ticks(step.takeaway)} />
+            {step.takeaway ? (
+              <p class="gstep-lead gstep-end" set:html={ticks(step.takeaway)} />
+            ) : null}
           </li>
         ))
       }
@@ -408,7 +388,6 @@ const CREATE_END = buildSchedule({
 
   <!-- ── PART II · the apply ───────────────────────────────────────────── -->
   <section class="part" id="part-2">
-    <p class="part-n">Part II</p>
     <h2>What actually happens</h2>
     <p class="part-lead">
       That file, applied. Thirteen objects, every edge a reference somebody
@@ -565,12 +544,7 @@ const CREATE_END = buildSchedule({
 
   <!-- ── PART III · reference ──────────────────────────────────────────── -->
   <section class="part" id="part-3">
-    <p class="part-n">Part III</p>
     <h2>Reference</h2>
-    <p class="part-lead">
-      Four things worth having in one place: what the plan can say, where a
-      value comes from, how to argue with the plan, and where the files go.
-    </p>
   </section>
 
   <section class="ref">
@@ -705,9 +679,7 @@ const CREATE_END = buildSchedule({
       /* ── Part I: the rail follows the reader ───────────────────────── */
 
       const file = document.getElementById("guide-file");
-      const railStep = document.getElementById("rail-step");
       const steps = [...document.querySelectorAll<HTMLElement>(".gstep")];
-      const tocItems = [...document.querySelectorAll<HTMLElement>("#toc li")];
       const runs = [
         ...document.querySelectorAll<HTMLElement>(".term-run[data-step]"),
       ];
@@ -722,12 +694,6 @@ const CREATE_END = buildSchedule({
         for (const run of runs) {
           run.hidden = Number(run.dataset.step) !== n;
         }
-        for (const item of tocItems) {
-          const at = Number(item.dataset.step);
-          item.classList.toggle("on", at === n);
-          item.classList.toggle("done", at < n);
-        }
-        if (railStep) railStep.textContent = `step ${n} / ${steps.length}`;
         if (file) file.dataset.empty = String(n < 2);
       };
 
@@ -905,14 +871,6 @@ const CREATE_END = buildSchedule({
       padding-inline: 16px;
       padding-block: clamp(56px, 10vh, 112px) 0;
     }
-    .part-n {
-      font-family: var(--font-display);
-      font-size: 14px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-4);
-      margin: 0 0 10px;
-    }
     .part h2 {
       font-family: var(--font-display);
       font-weight: 400;
@@ -935,44 +893,6 @@ const CREATE_END = buildSchedule({
     }
 
     /* ── the step index ─────────────────────────────────────────────── */
-    .toc {
-      list-style: none;
-      margin: 28px 0 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 2px 20px;
-    }
-    .toc li {
-      border-top: 1px solid var(--border-recess);
-    }
-    .toc a {
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
-      padding: 7px 0;
-      text-decoration: none;
-      color: var(--text-4);
-      font-size: 14.5px;
-    }
-    .toc a:hover {
-      color: var(--text-2);
-    }
-    .toc-n {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-4);
-      opacity: 0.7;
-    }
-    .toc li.done a {
-      color: var(--text-3);
-    }
-    .toc li.on {
-      border-top-color: var(--ornament);
-    }
-    .toc li.on a {
-      color: var(--text);
-    }
 
     /* ── the guide ──────────────────────────────────────────────────── */
     .guide {
@@ -1009,11 +929,6 @@ const CREATE_END = buildSchedule({
     }
     .label.sub {
       margin-top: 18px;
-    }
-    .rail-step {
-      font-family: var(--font-mono);
-      letter-spacing: 0.04em;
-      text-transform: none;
     }
 
     .code,
@@ -1139,15 +1054,9 @@ const CREATE_END = buildSchedule({
       line-height: 1.68;
       margin: 0;
     }
-    .gstep-take {
-      max-width: 60ch;
-      margin: 26px 0 0;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-recess);
-      color: var(--text-3);
-      font-family: var(--font-display);
-      font-size: 17px;
-      line-height: 1.5;
+    /* the closing line: the same voice as the lead, a paragraph apart */
+    .gstep-end {
+      margin-top: 20px;
     }
 
     .shell {

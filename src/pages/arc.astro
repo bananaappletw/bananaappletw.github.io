@@ -441,7 +441,7 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
                 ))
               : null}
             {step.takeaway ? (
-              <p class="gstep-lead" set:html={ticks(step.takeaway)} />
+              <p class="gstep-lead gstep-end" set:html={ticks(step.takeaway)} />
             ) : null}
           </li>
         ))
@@ -1412,6 +1412,10 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       color: var(--text-2);
       line-height: 1.68;
       margin: 0;
+    }
+    /* the closing line: the same voice as the lead, a paragraph apart */
+    .gstep-end {
+      margin-top: 20px;
     }
     .shell {
       margin: 22px 0 0;

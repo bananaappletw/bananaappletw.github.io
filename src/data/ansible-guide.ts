@@ -282,7 +282,8 @@ export type Step = {
   /** show the task-by-host grid */
   grid?: boolean;
   /** the sentence the reader should leave with */
-  takeaway: string;
+  /** The step\'s point, when the lead has not already made it. */
+  takeaway?: string;
 };
 
 export const STEPS: Step[] = [
@@ -937,8 +938,6 @@ export const STEPS: Step[] = [
     ],
     output: "one",
     grid: true,
-    takeaway:
-      "That is the whole file. Three more steps cover the things every real playbook needs and this one does not.",
   },
   {
     n: 11,
@@ -1036,8 +1035,6 @@ export const STEPS: Step[] = [
         note: "The common pattern: keep the secret in the vault file under a `vault_` name, and point a plain variable at it. That way you can read `vars.yml` to see WHAT is set without decrypting anything.",
       },
     ],
-    takeaway:
-      "`ansible-vault` encrypts the file. `no_log: true` keeps the value out of the output. You need both.",
   },
   {
     n: 12,
@@ -1201,8 +1198,6 @@ export const STEPS: Step[] = [
         note: "The task name is prefixed with the role, which is how you find out where a task you did not write came from. A value passed next to `role:` is a role parameter, and those sit near the top of the precedence list.",
       },
     ],
-    takeaway:
-      "A role is reuse with a fixed shape. `roles:` runs it, `import_role` is static, `include_role` is dynamic.",
   },
   {
     n: 13,
@@ -1413,7 +1408,7 @@ export const STEPS: Step[] = [
       },
     ],
     takeaway:
-      "`msg` for module failures, `stderr_lines` for command failures, `rc` for the exit status. `assert` to stop before the damage rather than after. Below, the file from step 10 runs for real.",
+      "`msg` for module failures, `stderr_lines` for command failures, `rc` for the exit status. `assert` to stop before the damage rather than after.",
   },
 ];
 

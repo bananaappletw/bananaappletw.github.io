@@ -2089,6 +2089,5 @@ describe("/network covers the stack a request crosses", () => {
     expect(text).toContain("HTTP request");
     expect(text).toContain("f09f c211 aa01");
     expect(text).toContain("of 75 bytes on the wire");
-    expect(text).toContain("step 1 / 14");
   });
 });

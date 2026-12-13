@@ -71,7 +71,6 @@ import {
 } from "@/data/ansible-run";
 import {
   HOSTS_AT,
-  LAST_STEP,
   STEPS as GUIDE,
   outputAt,
   stepOfLine,
@@ -630,37 +629,16 @@ const payload = {
        the rest of the page then runs, which `tests/ansible-guide.test.ts`
        asserts rather than hopes. -->
   <section class="part" id="part-1">
-    <p class="part-n">Part I</p>
     <h2>Fourteen steps</h2>
-    <p class="part-lead">
-      One file, built in front of you. Scroll down and it grows. The pane on the
-      left keeps up, and shows what Ansible prints each time.
-    </p>
 
     <!-- The steps were only ever legible as "step 7 / 13" in the corner of
          the sticky pane. A reader climbing a ladder should be able to see
          how many rungs there are and which one they are on. -->
-    <ol class="toc" id="toc">
-      {
-        GUIDE.map(step => (
-          <li data-step={step.n}>
-            <a href={`#step-${step.n}`}>
-              <span class="toc-n">{String(step.n).padStart(2, "0")}</span>
-              <span class="toc-t">{step.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <section class="guide" id="guide">
     <div class="guide-rail">
-      <p class="label">
-        site.yml <span class="rail-step" id="rail-step"
-          >step 1 / {LAST_STEP}</span
-        >
-      </p>
+      <p class="label">site.yml</p>
       <pre
         class="code guide-file"
         id="guide-file"><code set:html={guideHtml} /></pre>
@@ -801,7 +779,9 @@ const payload = {
                   ))
                 : null}
 
-              <p class="gstep-take" set:html={ticks(step.takeaway)} />
+              {step.takeaway ? (
+                <p class="gstep-lead gstep-end" set:html={ticks(step.takeaway)} />
+              ) : null}
             </li>
           );
         })
@@ -810,7 +790,6 @@ const payload = {
   </section>
 
   <section class="part" id="part-2">
-    <p class="part-n">Part II</p>
     <h2>What actually happens</h2>
     <p class="part-lead">
       That file, run. Eighteen modules built on your machine and sent to four
@@ -1321,12 +1300,7 @@ const payload = {
   </section>
 
   <section class="part" id="part-3">
-    <p class="part-n">Part III</p>
     <h2>Reference</h2>
-    <p class="part-lead">
-      Four things a run never shows you, because you decide them before it
-      starts.
-    </p>
   </section>
 
   <!-- ── the reference panels ────────────────────────────────────────────
@@ -2939,14 +2913,11 @@ const payload = {
     const guide = () => {
       const file = document.getElementById("guide-file");
       const term = document.getElementById("guide-term");
-      const label = document.getElementById("rail-step");
       const steps = [...document.querySelectorAll<HTMLElement>(".gstep")];
-      if (!file || !term || !label || !steps.length) return;
+      if (!file || !term || !steps.length) return;
 
       const lines = [...file.querySelectorAll<HTMLElement>(".ln")];
-      const toc = [...document.querySelectorAll<HTMLElement>("#toc li")];
       const runs = [...term.querySelectorAll<HTMLElement>(".term-run")];
-      const last = Number(steps[steps.length - 1].dataset.step);
       let at = -1;
 
       const show = (step: number) => {
@@ -2965,12 +2936,6 @@ const payload = {
         file.dataset.empty = lines.some(l => l.classList.contains("shown"))
           ? "false"
           : "true";
-        label.textContent = `step ${step} / ${last}`;
-        for (const li of toc) {
-          const n = Number(li.dataset.step);
-          li.classList.toggle("on", n === step);
-          li.classList.toggle("done", n < step);
-        }
       };
 
       /**
@@ -3040,15 +3005,6 @@ const payload = {
     padding-block: clamp(44px, 9vh, 92px) clamp(20px, 3vh, 34px);
   }
 
-  .part-n {
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-size: 11px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--text-4);
-  }
-
   .part h2 {
     margin: 0;
     font-family: var(--font-display);
@@ -3068,56 +3024,8 @@ const payload = {
 
   /* The path, up front. Three columns of short numbered titles cost one
      screen of height and buy the reader a map. */
-  .toc {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 0 clamp(14px, 2vw, 30px);
-    list-style: none;
-    margin: 26px 0 0;
-    padding: 0;
-  }
-
-  .toc li {
-    border-top: 1px solid var(--border-recess);
-  }
-
-  .toc a {
-    display: grid;
-    grid-template-columns: 2.6ch 1fr;
-    align-items: baseline;
-    gap: 9px;
-    padding: 7px 0;
-    text-decoration: none;
-    color: var(--text-4);
-  }
-
-  .toc a:hover {
-    color: var(--text-2);
-  }
-
-  .toc-n {
-    font-family: var(--font-mono);
-    font-size: 11px;
-  }
-
-  .toc-t {
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 1.3;
-  }
 
   /* Where the reader has been, and where they are. */
-  .toc li.done a {
-    color: var(--text-3);
-  }
-
-  .toc li.on {
-    border-top-color: var(--arcane);
-  }
-
-  .toc li.on a {
-    color: var(--text);
-  }
 
   /* ── the guide ─────────────────────────────────────────────────────── */
 
@@ -3140,15 +3048,6 @@ const payload = {
     position: sticky;
     top: 16px;
     min-width: 0;
-  }
-
-  .rail-step {
-    margin-inline-start: 10px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--arcane);
   }
 
   .guide-file {
@@ -3291,15 +3190,9 @@ const payload = {
     line-height: 1.75;
     color: var(--text-2);
   }
-
-  .gstep-take {
-    margin: 22px 0 0;
-    max-width: 60ch;
-    padding-inline-start: 14px;
-    border-inline-start: 1px solid var(--text-4);
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--text-3);
+  /* the closing line: the same voice as the lead, a paragraph apart */
+  .gstep-end {
+    margin-top: 20px;
   }
 
   .gstep code,
