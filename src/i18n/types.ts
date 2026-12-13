@@ -7,8 +7,7 @@ export interface UIStrings {
     archives: string;
     search: string;
     list: string;
-    network: string;
-    ansible: string;
+    guides: string;
   };
   post: {
     publishedAt: string;

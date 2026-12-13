@@ -1660,7 +1660,7 @@ describe("/arc covers ARC's own documented topics", () => {
     expect(html.match(/data-deck-tip/g)?.length).toBe(2);
   });
 
-  it("is linked from nowhere, like the other explorables", () => {
+  it("is not in the navigation; /guides links to it", () => {
     const index = readFileSync(join(DIST, "index.html"), "utf8");
     expect(index).not.toMatch(/href="\/arc\/?"/);
   });
@@ -1668,8 +1668,8 @@ describe("/arc covers ARC's own documented topics", () => {
 
 describe("/guides", () => {
   /**
-   * One list of the four guides. Like them, it is linked from nowhere: it is
-   * a URL to share, not part of the blog's navigation.
+   * One list of the four guides, linked from the header. The guides
+   * themselves stay out of the navigation and are reached through it.
    */
   const html = readFileSync(join(DIST, "guides", "index.html"), "utf8");
 
@@ -1690,10 +1690,15 @@ describe("/guides", () => {
     }
   });
 
-  it("is linked from nowhere, like the guides", () => {
+  it("is in the header, and the guides are reached only through it", () => {
     for (const page of ["index.html", "list/index.html", "about/index.html"]) {
       const other = readFileSync(join(DIST, page), "utf8");
-      expect(other, page).not.toMatch(/href="\/guides\/?"/);
+      expect(other, page).toMatch(/href="\/guides\/?"/);
+      for (const guide of ["network", "ansible", "terraform", "arc"]) {
+        expect(other, `${page} -> ${guide}`).not.toMatch(
+          new RegExp(`href="/${guide}/?"`),
+        );
+      }
     }
   });
 });

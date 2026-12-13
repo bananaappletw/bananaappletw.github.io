@@ -9,8 +9,7 @@ export default {
     archives: "Archives",
     search: "Search",
     list: "List",
-    network: "Network",
-    ansible: "Ansible",
+    guides: "Guides",
   },
   post: {
     publishedAt: "Published at",
