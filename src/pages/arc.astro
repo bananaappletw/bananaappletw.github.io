@@ -56,7 +56,7 @@ import { LAST_STEP, STEPS as GUIDE, fileAt, outputAt } from "@/data/arc-guide";
 
 const title = "ARC";
 const description =
-  "Actions Runner Controller, drawn: how a queued GitHub Actions job becomes a Kubernetes pod in eleven hops, a values.yaml built a step at a time, and a bench that shows what minRunners and maxRunners trade.";
+  "How Actions Runner Controller turns a queued GitHub Actions job into a Kubernetes pod, a values.yaml built step by step, and a simulator for minRunners and maxRunners.";
 
 /* ── escaping and colour ──────────────────────────────────────────────────
    Every pre is filled with set:html, as on the other pages: JSX inside a
@@ -233,11 +233,10 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
   <Main pageTitle={title}>
     <div class="app-prose intro">
       <p>
-        Actions Runner Controller runs GitHub Actions jobs on your own
+        Actions Runner Controller (ARC) runs GitHub Actions jobs on your own
         Kubernetes cluster: a fresh pod for every job, made when the job is
-        queued and deleted when it finishes. It is a Kubernetes operator — a
-        controller watching custom resources — talking to GitHub through two
-        long polls. Here is the whole conversation, one hop at a time.
+        queued and deleted when it finishes. It is a Kubernetes operator that
+        talks to GitHub through two long polls.
       </p>
     </div>
   </Main>
@@ -246,8 +245,8 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
   <section class="part" id="part-1">
     <h2>How a job finds a pod</h2>
     <p class="part-lead">
-      Dashed lines are long polls, held open from inside the cluster — so ARC
-      needs outbound HTTPS and nothing inbound.
+      Dashed lines are long polls. Both are opened from inside the cluster, so
+      ARC needs outbound HTTPS and nothing inbound.
     </p>
   </section>
 
@@ -451,13 +450,13 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
 
   <!-- ── PART III · the bench ──────────────────────────────────────────── -->
   <section class="part" id="part-3">
-    <h2>What the two numbers trade</h2>
+    <h2>What minRunners and maxRunners trade</h2>
     <p class="part-lead">
-      Two pushes to one repository: a lint, a build, a six-way test matrix and a
-      deploy that needs them all, then a smaller push two minutes later. {
+      Two pushes to one repository: lint, build, a six-job test matrix and a
+      deploy that needs them all, then a smaller push two minutes later. All {
         JOBS.length
-      } jobs, every one <code>runs-on: arc-runner-set</code>, and the listener's
-      arithmetic run over them every half-second.
+      } jobs use <code>runs-on: arc-runner-set</code>, and the listener
+      recalculates every half-second.
     </p>
   </section>
 
@@ -476,9 +475,10 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
         <dd id="peak">{FIRST.peak}</dd>
       </dl>
       <p class="hint">
-        The slowest of these eighteen runs takes {SLOWEST.toFixed(0)}s. The
-        fastest wait belongs to three warm runners and a ceiling of twelve — and
-        pays {Math.round(BUSIEST.idlePodS)} pod-seconds of nothing for it.
+        The slowest of the 18 settings takes {SLOWEST.toFixed(0)}s. The shortest
+        waits come from 3 warm runners and a cap of 12, at the cost of {
+          Math.round(BUSIEST.idlePodS)
+        } idle pod-seconds.
       </p>
     </div>
 
@@ -499,8 +499,8 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
           }
         </div>
         <p class="knob-note">
-          Warm runners, kept on top of the jobs. Watch the first jobs' waits
-          shrink, and the idle pod-seconds grow.
+          Idle runners kept on top of the jobs. Raising it shortens early waits
+          and adds idle pod-seconds.
         </p>
       </div>
 
@@ -520,8 +520,8 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
           }
         </div>
         <p class="knob-note">
-          The ceiling. Below the width of the burst, every job past it waits for
-          a runner to be deleted — and then for a new pod to boot.
+          The cap. Below the burst size, extra jobs wait for a runner to be
+          deleted and a new pod to boot.
         </p>
       </div>
 
@@ -541,8 +541,8 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
           }
         </div>
         <p class="knob-note">
-          From a pod being created to its runner taking a job. With no warm
-          runner, this is the shortest any job can wait.
+          Time from pod creation to the runner taking a job. With no warm
+          runner, no job waits less than this.
         </p>
       </div>
     </div>
@@ -561,8 +561,7 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
         <span class="sw sw-idle"></span> pod idle
       </p>
       <p class="scale">
-        Seconds. The durations are plausible, not measured; the arithmetic is
-        the listener's own.
+        Seconds. Job durations are made up; the scaling formula is ARC's.
       </p>
     </div>
   </section>
@@ -589,8 +588,8 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
         }
       </dl>
       <p class="ref-note">
-        You write the first, through values.yaml. The controller writes the
-        rest, and deletes them when you uninstall.
+        You create the first through values.yaml. The controller creates the
+        rest and deletes them on uninstall.
       </p>
     </figure>
 

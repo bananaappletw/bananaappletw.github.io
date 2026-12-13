@@ -1521,12 +1521,12 @@ describe("/arc covers ARC's own documented topics", () => {
     ],
     [
       "Enabling metrics",
-      "Metrics are switched on in the controller's chart, not the scale set's",
+      "Metrics are enabled in the controller's chart, not the scale set's",
       "listenerEndpoint",
     ],
     [
       "Available metrics",
-      "is the number your developers feel",
+      "is the wait your developers notice",
       "gha_job_startup_duration_seconds",
     ],
     [
@@ -1544,7 +1544,7 @@ describe("/arc covers ARC's own documented topics", () => {
   const CORE: [string, string][] = [
     ["the listener", "holding a long poll open to GitHub"],
     ["the scaling formula", "min(minRunners + assigned jobs, maxRunners)"],
-    ["ephemeral runners", "One pod, one job, nothing left behind"],
+    ["ephemeral runners", "One pod per job, so the next job starts clean"],
     ["JIT configuration", "a registration that works once"],
     ["outbound only", "needs outbound HTTPS and nothing inbound"],
     [

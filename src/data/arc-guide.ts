@@ -238,14 +238,14 @@ export const STEPS: Step[] = [
   {
     n: 1,
     title: "The problem",
-    lead: "A GitHub-hosted runner is a clean machine somebody else pays to keep warm, and it lives on the public internet: it cannot reach your private registry, your staging database, or anything behind your VPN. The old answer is a VM with the runner installed on it, which can reach everything — and keeps every file, cache and stray process the last job left, waits all night for work, and is one machine when forty jobs arrive at once.",
+    lead: "A GitHub-hosted runner is clean but runs on the public internet, so it cannot reach your private registry, staging database or VPN. A self-hosted VM can reach them, but it keeps files and processes from earlier jobs, sits idle overnight, and is one machine when forty jobs arrive.",
     takeaway:
-      "You want your network, a clean machine per job, and as many machines as there are jobs. ARC is a Kubernetes controller that gives you all three.",
+      "ARC runs each job in a new pod inside your cluster, with as many pods as there are jobs.",
   },
   {
     n: 2,
     title: "Install the controller",
-    lead: "ARC comes as two Helm charts, and this is the first: the controller, once per cluster. It brings four custom resource definitions and a Deployment that watches them. It does nothing yet, because nothing it watches exists.",
+    lead: "ARC ships as two Helm charts. The first installs the controller, once per cluster: four custom resource definitions and a Deployment that watches them. It does nothing until a scale set exists.",
     shell: [
       {
         text: `$ helm install arc --namespace arc-systems --create-namespace \\\n    ${OCI}/gha-runner-scale-set-controller`,
@@ -255,49 +255,49 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "gha-runner-scale-set-controller",
-        what: "The chart for the controller. One per cluster is the normal shape; it serves every scale set in every namespace.",
+        what: "The controller chart. Install it once per cluster; it serves scale sets in every namespace.",
       },
       {
         word: "actions.github.com",
-        what: "The API group of the four new kinds. `kubectl get` works on them like on Pods, which is how you will debug this.",
+        what: "The API group of the four new kinds. `kubectl get` works on them, which is how you debug ARC.",
       },
       {
         word: "arc-systems",
-        what: "The controller's namespace. The listeners will live here too, beside it, away from the runners.",
+        what: "The controller's namespace. Listeners run here too, apart from the runners.",
       },
     ],
   },
   {
     n: 3,
-    title: "Give it a way in",
-    lead: "Runners register with GitHub, so something has to be allowed to register them. A GitHub App is the right something: installed on the organization, with Self-hosted runners read and write, it mints tokens that expire and belongs to nobody who might leave. Its keys go into a Kubernetes Secret, and values.yaml only names the Secret.",
+    title: "Add a credential",
+    lead: "Runners register with GitHub, so ARC needs a credential allowed to register them. Use a GitHub App installed on the organization with Self-hosted runners read and write: it mints tokens that expire and belongs to nobody who might leave. Put its keys in a Kubernetes Secret and name the Secret in values.yaml.",
     shell: [
       {
         text: "$ kubectl create secret generic arc-github-app -n arc-runners \\\n    --from-literal=github_app_id=123456 \\\n    --from-literal=github_app_installation_id=654321 \\\n    --from-file=github_app_private_key=arc.private-key.pem",
-        note: "three keys, spelled exactly like this, or ARC cannot find them",
+        note: "the key names must match exactly",
       },
     ],
     keywords: [
       {
         word: "githubConfigUrl",
-        what: "Where runners register. A repository URL serves one repository; an organization URL serves every repository its runner group allows; an enterprise URL needs a classic PAT, because an App cannot register there.",
+        what: "Where runners register. A repository URL serves one repository. An organization URL serves the repositories its runner group allows. An enterprise URL needs a classic PAT; an App cannot register there.",
       },
       {
         word: "githubConfigSecret",
-        what: "The Secret's name. The chart will also take the keys inline, which puts a private key into your Helm values and your shell history.",
+        what: "The Secret's name. The chart also accepts the keys inline, which puts a private key in your Helm values and shell history.",
         without:
-          "Leave it out and the install fails at once: a scale set with no credentials cannot even ask which runner group it is in.",
+          "Without it the install fails: the scale set cannot look up its runner group.",
       },
       {
         word: "github_app_private_key",
-        what: "The App's PEM key, from the file. `github_token` is the key name instead when the credential is a personal access token.",
+        what: "The App's PEM key. For a personal access token, the key is `github_token` instead.",
       },
     ],
   },
   {
     n: 4,
     title: "Install a scale set",
-    lead: "The second chart, once per kind of runner you want. Installing it writes an AutoscalingRunnerSet; the controller sees it, registers a runner scale set with GitHub, and starts a listener pod. And then — no runners. Nothing has asked for one.",
+    lead: "The second chart installs a scale set, once per kind of runner. It creates an AutoscalingRunnerSet; the controller registers a scale set with GitHub and starts a listener pod. No runner starts until a job asks for one.",
     shell: [
       {
         text: `$ helm install arc-runner-set --namespace arc-runners --create-namespace \\\n    -f values.yaml ${OCI}/gha-runner-scale-set`,
@@ -307,15 +307,15 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "arc-runner-set",
-        what: "The installation name, and by default the scale set's name in GitHub — the string `runs-on` must say. `runnerScaleSetName` overrides it.",
+        what: "The release name, and by default the scale set's name in GitHub: the value `runs-on` must match. `runnerScaleSetName` overrides it.",
       },
       {
         word: "arc-runner-set-754b578d-listener",
-        what: "The listener: one pod per scale set, holding a long poll open to GitHub. It is the only part of ARC that is running when nothing is happening.",
+        what: "The listener: one pod per scale set, holding a long poll open to GitHub. It is the only ARC pod running when there are no jobs.",
       },
       {
         word: "No resources found",
-        what: "Scale to zero, which is the default. A scale set with no jobs costs one listener and no runners.",
+        what: "Scale to zero, the default. An idle scale set costs one listener pod.",
       },
     ],
     takeaway:
@@ -323,8 +323,8 @@ export const STEPS: Step[] = [
   },
   {
     n: 5,
-    title: "Send it a job",
-    lead: "A workflow asks for the scale set by name. The job queues in GitHub; the listener hears about it, asks for one more runner; a pod appears, registers, takes the job, runs it, and is deleted. Watch the pod list while it happens — it is the whole diagram above, as kubectl sees it.",
+    title: "Run a job",
+    lead: "A workflow asks for the scale set by name. The listener hears about the job and asks for a runner; a pod starts, registers, runs the job and is deleted. The pod list shows each stage.",
     insets: [
       {
         title: ".github/workflows/ci.yml",
@@ -336,95 +336,95 @@ export const STEPS: Step[] = [
           "      - uses: actions/checkout@v5",
           "      - run: make test",
         ],
-        note: "No `self-hosted` label, no `linux`: the scale set's name is the whole label, unless you gave it `scaleSetLabels`.",
+        note: "No `self-hosted` or `linux` label: the scale set's name is the whole label, unless you set `scaleSetLabels`.",
       },
     ],
     keywords: [
       {
         word: "runs-on: arc-runner-set",
-        what: "The match the Actions service makes. Spell it differently and the job waits for a runner that will never come, and nothing in the cluster notices.",
+        what: "The match the Actions service makes. A misspelled name leaves the job queued, and nothing in the cluster reports it.",
       },
       {
         word: "Pending",
-        what: "The pod exists and the scheduler has not placed it yet. The seconds spent here and pulling the image are the wait a job pays when no runner is warm.",
+        what: "The scheduler has not placed the pod yet. This and the image pull are the wait when no runner is warm.",
       },
       {
         word: "Completed",
-        what: "The runner took one job and exited, because it was registered with a JIT config that works once. ARC deletes it; it never takes a second job.",
+        what: "The runner ran one job and exited, because its JIT config works once. ARC deletes it.",
       },
     ],
   },
   {
     n: 6,
-    title: "Put a ceiling on it",
-    lead: "Unbounded, ARC asks for a runner for every job assigned, and a matrix of two hundred asks for two hundred pods. `maxRunners` is the ceiling. Jobs past it are not refused — they stay queued in GitHub, and each one starts when a runner is deleted and a fresh pod has booted to replace it.",
+    title: "Cap the runners",
+    lead: "Without a limit, ARC asks for a runner per assigned job, so a 200-job matrix asks for 200 pods. `maxRunners` caps it. Jobs over the cap stay queued in GitHub and start as runners are deleted and replaced.",
     keywords: [
       {
         word: "maxRunners",
-        what: "The most runners alive at once, booting or busy. The number that protects the cluster, and the one that decides how long a big burst takes.",
+        what: "The most runners alive at once, booting or busy. It protects the cluster and sets how long a large burst takes.",
         without:
-          "Leave it out and the only ceiling is what the cluster can schedule; the rest of the pods sit Pending.",
+          "Without it the only limit is what the cluster can schedule; extra pods stay Pending.",
       },
     ],
     takeaway:
-      "A job over the ceiling waits in GitHub, not in the cluster, and pays a pod's boot time when its turn comes.",
+      "Jobs over the cap wait in GitHub, not in the cluster, and each pays a pod's boot time when it starts.",
   },
   {
     n: 7,
-    title: "Keep some warm",
-    lead: "With nothing running, every job waits for a pod to be scheduled, pull an image, and register. `minRunners` keeps some ready. But read the listener's arithmetic carefully: it asks for `min(minRunners + assigned, maxRunners)`. The warm runners are kept ON TOP of the jobs, so the pool refills as soon as a job takes one.",
+    title: "Keep runners warm",
+    lead: "With no idle runners, every job waits for a pod to be scheduled, pull its image and register. `minRunners` keeps some ready. The listener requests `min(minRunners + assigned, maxRunners)`, so warm runners sit on top of the jobs and refill as jobs take them.",
     keywords: [
       {
         word: "minRunners",
-        what: "Idle runners kept on top of the jobs assigned — a spare count, not a floor on the total. With two set and three jobs queued, the listener wants five.",
+        what: "Idle runners kept on top of assigned jobs: a spare count, not a floor on the total. With 2 set and 3 jobs queued, the listener wants 5.",
         without:
-          "Leave it at zero and the first job of the morning waits for a pod to boot. Raise it and you pay for that many pods all night.",
+          "At zero, the first job of the morning waits for a pod to boot. Above zero, you pay for that many idle pods all night.",
       },
       {
         word: "min(2 + 3, 10)",
-        what: "The listener's whole decision. It is the number written into the EphemeralRunnerSet's replicas, and nothing else in ARC decides how many runners there are.",
+        what: "The listener's whole decision. It is the number written into the EphemeralRunnerSet's replicas; nothing else in ARC sets the runner count.",
       },
     ],
   },
   {
     n: 8,
-    title: "Shape the pod",
-    lead: "`template` is an ordinary PodSpec, and the runner pod is built from it. Give it requests, so the scheduler places it somewhere it fits, and a memory limit, so one runaway test does not take the node. The image is GitHub's own; a custom one must keep the runner at `/home/runner` and start it with `run.sh`.",
+    title: "Customize the pod",
+    lead: "`template` is an ordinary PodSpec, and the runner pod is built from it. Set requests so the scheduler places it where it fits, and a memory limit so one runaway test cannot take down the node. The image is GitHub's; a custom one must keep the runner at `/home/runner` and start it with `run.sh`.",
     keywords: [
       {
         word: "name: runner",
-        what: "Required, exactly. ARC finds this container by name to give it the JIT config; any other name and the runner never registers.",
+        what: "Required. ARC finds this container by name to pass it the JIT config; under any other name the runner never registers.",
       },
       {
         word: "ghcr.io/actions/actions-runner:latest",
-        what: "A small Ubuntu image with the runner and nothing else. Not the hosted runners' image — the tools your jobs need, you add.",
+        what: "A small Ubuntu image with only the runner. It is not the hosted runners' image; add the tools your jobs need.",
       },
       {
         word: "resources",
-        what: "Requests decide where the pod fits; limits decide what it may take. Without requests the scheduler packs runners onto a node as if they cost nothing.",
+        what: "Requests decide where the pod fits; limits cap what it uses. Without requests the scheduler treats runners as free.",
       },
       {
         word: "ACTIONS_RUNNER_INPUT_JITCONFIG",
-        what: "What ARC injected into your container: the one-time registration, from a Secret it made for this runner alone.",
+        what: "Injected by ARC: the one-time registration, from a Secret made for this runner.",
       },
     ],
     takeaway:
-      "The pod template is yours. The container's name, and the runner inside it, are not.",
+      "You own the pod template, except the container's name and the runner inside it.",
   },
   {
     n: 9,
-    title: "Let jobs use Docker",
-    lead: "A job that says `container:` or `services:`, or runs `docker build`, needs a Docker daemon, and the runner container has none. `containerMode` decides how one is provided. `dind` adds a Docker-in-Docker sidecar to every runner pod — familiar, fast, and privileged.",
+    title: "Give jobs Docker",
+    lead: "A job with `container:` or `services:`, or one that runs `docker build`, needs a Docker daemon, and the runner container has none. `containerMode` decides how to provide one. `dind` adds a privileged Docker-in-Docker sidecar to every runner pod.",
     keywords: [
       {
         word: "dind",
-        what: "A `docker:dind` container beside the runner, and DOCKER_HOST pointed at its socket. Jobs use Docker exactly as they would on a VM.",
+        what: "A `docker:dind` container next to the runner, with DOCKER_HOST pointed at its socket. Jobs use Docker as they would on a VM.",
         without:
           "Leave containerMode unset and any job with `container:` fails before its first step.",
       },
       {
         word: "2/2",
-        what: "Two containers in one pod now: the runner and the daemon. The init container before them copies the runner's externals where both can see them.",
+        what: "Two containers in one pod: the runner and the daemon. An init container first copies the runner's externals where both can read them.",
       },
     ],
     insets: [
@@ -440,26 +440,26 @@ export const STEPS: Step[] = [
           "      requests:",
           "        storage: 1Gi",
         ],
-        note: "No privileged daemon: runner container hooks turn a job's `container:` and `services:` into pods of their own, sharing a work volume. The price is a PersistentVolumeClaim per runner, and jobs without a `container:` are refused unless `ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER` is set to false. `kubernetes-novolume` drops the volume and copies the work directory instead.",
+        note: "No privileged daemon: runner container hooks turn a job's `container:` and `services:` into pods of their own, sharing a work volume. It needs a PersistentVolumeClaim per runner, and refuses jobs without `container:` unless `ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER` is false. `kubernetes-novolume` copies the work directory instead of sharing a volume.",
       },
     ],
     takeaway:
-      "dind is the easy Docker and the privileged one. kubernetes mode is the contained one, and asks more of your cluster.",
+      "dind is simple but privileged. kubernetes mode drops the privilege and needs more from the cluster.",
   },
   {
     n: 10,
-    title: "Decide who may use it",
-    lead: "An organization-level scale set is visible to whatever its runner group allows. Put it in a group, and set the group's repository access in GitHub's settings: the scale set that can reach your production network should not take jobs from every repository in the organization, least of all from forks.",
+    title: "Restrict access",
+    lead: "An organization-level scale set takes jobs from whichever repositories its runner group allows. Put it in a group and set the group's repository access in GitHub. A scale set that reaches your production network should not take jobs from every repository, and never from forks.",
     keywords: [
       {
         word: "runnerGroup",
-        what: "An existing runner group at organization or enterprise level. The group, not ARC, decides which repositories' jobs reach this scale set.",
+        what: "An existing runner group, at organization or enterprise level. The group, not ARC, decides which repositories can use this scale set.",
         without:
-          "Leave it out and the scale set joins the Default group, which every repository in the organization can usually use.",
+          "Without it the scale set joins the Default group, which usually every repository in the organization can use.",
       },
       {
         word: "Waiting for a runner to pick up this job...",
-        what: "What a job outside the policy shows, forever — or for twenty-four hours, after which GitHub gives up on it.",
+        what: "What a job outside the policy shows, until GitHub cancels it after 24 hours.",
       },
     ],
     insets: [
@@ -474,13 +474,12 @@ export const STEPS: Step[] = [
         note: "`scaleSetLabels` lets a workflow ask for what it needs rather than which scale set provides it.",
       },
     ],
-    takeaway:
-      "The runner group is the access control. ARC is only the machinery behind it.",
+    takeaway: "The runner group is the access control. ARC only runs the pods.",
   },
   {
     n: 11,
-    title: "Watch it",
-    lead: "The listener knows the numbers that matter — jobs assigned, runners desired, idle, busy — and will publish them for Prometheus. Metrics are switched on in the controller's chart, not the scale set's, because the controller is what configures each listener it creates.",
+    title: "Add metrics",
+    lead: "The listener tracks jobs assigned and runners desired, idle and busy, and can export them to Prometheus. Metrics are enabled in the controller's chart, not the scale set's, because the controller configures each listener.",
     insets: [
       {
         title: "controller values, not the scale set's",
@@ -490,34 +489,34 @@ export const STEPS: Step[] = [
           '  listenerAddr: ":8080"',
           '  listenerEndpoint: "/metrics"',
         ],
-        note: "Absent or commented out, there are no metrics at all. Then scrape every listener and the controller-manager.",
+        note: "If this block is missing or commented out, there are no metrics. Scrape every listener and the controller-manager.",
       },
     ],
     keywords: [
       {
         word: "gha_desired_runners",
-        what: "The listener's number, `min(minRunners + assigned, maxRunners)`, as it moves. Pinned at maxRunners for long stretches means the ceiling is your queue.",
+        what: "The listener's `min(minRunners + assigned, maxRunners)` over time. If it sits at maxRunners for long, the cap is your queue.",
       },
       {
         word: "gha_idle_runners",
-        what: "Runners registered and not running a job. Averaged over a week, it is what minRunners costs you.",
+        what: "Registered runners not running a job. The weekly average is what minRunners costs.",
       },
     ],
     takeaway:
-      "gha_job_startup_duration_seconds is the number your developers feel. Every knob on this page is a way to move it.",
+      "gha_job_startup_duration_seconds is the wait your developers notice. Every setting on this page changes it.",
   },
   {
     n: 12,
-    title: "When it goes wrong",
-    lead: "Most ARC trouble is one of three shapes. A job waits and no pod appears: the label is wrong or the runner group refuses it, and the listener never heard. A pod appears and sits Pending: the cluster has nowhere to put it. A pod starts and fails: the controller retries it up to five times, then marks the runner Failed with the reason.",
+    title: "Troubleshoot",
+    lead: "Most ARC problems are one of three. A job waits and no pod appears: the label is wrong or the runner group refuses it, so the listener never heard. A pod sits Pending: the cluster has no room. A pod starts and fails: the controller retries it up to five times, then marks the runner Failed with the reason.",
     keywords: [
       {
         word: "FailedScheduling",
-        what: "The scheduler cannot place the pod — too little CPU or memory, a taint nobody tolerates. With a cluster autoscaler this resolves itself, slowly; a node boot is minutes added to the job's wait.",
+        what: "The scheduler cannot place the pod: not enough CPU or memory, or a taint nothing tolerates. A cluster autoscaler fixes it, but a node boot adds minutes to the wait.",
       },
       {
         word: "more than 5 times",
-        what: "The controller's retry limit for a pod that fails to start. The EphemeralRunner's MESSAGE column says why; the controller's log says more.",
+        what: "The controller's retry limit for a pod that fails to start. The EphemeralRunner's MESSAGE column says why; the controller log has details.",
       },
     ],
     insets: [
@@ -531,7 +530,7 @@ export const STEPS: Step[] = [
           "$ helm install arc ...            # the new version",
           "$ helm install arc-runner-set ... # and the scale sets again",
         ],
-        note: "Helm will not upgrade or delete CRDs, so a version change is an uninstall and a reinstall: scale sets first, then the controller, then the CRDs if they changed. Runners are ephemeral, so the only thing lost is the queue's patience.",
+        note: "Helm will not upgrade or delete CRDs, so a version change is an uninstall and reinstall: scale sets first, then the controller, then the CRDs if they changed. Runners are ephemeral, so only queued jobs wait.",
       },
     ],
     takeaway:

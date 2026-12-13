@@ -176,7 +176,7 @@ export const HOPS: Hop[] = [
   {
     n: 1,
     title: "The controller reads the set",
-    what: "`helm install` writes an AutoscalingRunnerSet into the cluster. The controller sees it, and its first act is to ask GitHub which runner group the set belongs to.",
+    what: "`helm install` creates an AutoscalingRunnerSet. The controller sees it and asks GitHub which runner group it belongs to.",
     edges: [
       { from: "ctrl", to: "ars", label: "watch" },
       { from: "ctrl", to: "api", label: "runner group ID" },
@@ -189,8 +189,8 @@ export const HOPS: Hop[] = [
   },
   {
     n: 2,
-    title: "A scale set is born, and a listener",
-    what: "The controller asks GitHub to fetch or create a runner scale set with this name, then creates a listener for it — an AutoscalingListener object and the one pod it describes, in the controller's own namespace.",
+    title: "The controller creates a listener",
+    what: "The controller gets or creates a runner scale set of that name on GitHub, then creates an AutoscalingListener and its pod in the controller's namespace.",
     edges: [
       {
         from: "ctrl",
@@ -209,20 +209,20 @@ export const HOPS: Hop[] = [
   {
     n: 3,
     title: "The listener waits",
-    what: "The listener authenticates to the Actions service and opens an HTTPS long poll: a request the server deliberately does not answer until it has something to say. Then it sits idle. A scale set with no work costs one small pod.",
+    what: "The listener opens an HTTPS long poll to the Actions service, which holds the request until there is work. An idle scale set costs one small pod.",
     edges: [{ from: "lis", to: "svc", label: "long poll", poll: true }],
   },
   {
     n: 4,
-    title: "Somebody pushes",
-    what: "A workflow run starts. The Actions service matches each job's `runs-on` against runners and scale sets, and this one names `arc-runner-set`, so the job is assigned to the scale set — not yet to any runner, because no runner for it exists.",
+    title: "A workflow starts",
+    what: "The Actions service matches the job's `runs-on: arc-runner-set` to this scale set. No runner exists yet, so the job is assigned to the scale set and waits.",
     edges: [{ from: "wf", to: "svc", label: "job queued" }],
     see: ["Waiting for a runner to pick up this job..."],
   },
   {
     n: 5,
     title: "Job Available",
-    what: "The long poll finally answers: a `Job Available` message. The listener checks it can scale up to the count it now wants, and if so acknowledges the message, which is how the service knows somebody is coming.",
+    what: "The long poll returns a `Job Available` message. If the listener can scale up, it acknowledges the message.",
     edges: [
       { from: "svc", to: "lis", label: "Job Available", shift: 14 },
       { from: "lis", to: "svc", label: "acknowledge", shift: -14 },
@@ -230,8 +230,8 @@ export const HOPS: Hop[] = [
   },
   {
     n: 6,
-    title: "The listener patches one number",
-    what: "The listener does not make pods. It works out `min(minRunners + assigned jobs, maxRunners)` and writes that into the EphemeralRunnerSet's replicas, through the Kubernetes API, with a ServiceAccount and Role made for exactly this.",
+    title: "The listener sets the replica count",
+    what: "The listener does not make pods. It computes `min(minRunners + assigned jobs, maxRunners)` and writes it to the EphemeralRunnerSet's replicas, with a ServiceAccount allowed to change only that.",
     edges: [{ from: "lis", to: "ers", label: "patch replicas" }],
     see: [
       "$ kubectl get ephemeralrunnerset -n arc-runners",
@@ -241,8 +241,8 @@ export const HOPS: Hop[] = [
   },
   {
     n: 7,
-    title: "A runner is made, with a one-time key",
-    what: "The EphemeralRunnerSet creates EphemeralRunner objects to make up the difference. For each, the controller asks GitHub for a just-in-time (JIT) configuration — a registration that works once — and creates the pod. A pod that fails is retried up to five times.",
+    title: "A runner gets a one-time key",
+    what: "The EphemeralRunnerSet creates EphemeralRunners to match. For each, the controller gets a just-in-time (JIT) config from GitHub, a registration that works once, and creates the pod. A failed pod is retried up to five times.",
     edges: [
       { from: "ers", to: "pod", label: "create runner" },
       { from: "ctrl", to: "api", label: "JIT config", shift: -16 },
@@ -256,8 +256,8 @@ export const HOPS: Hop[] = [
   },
   {
     n: 8,
-    title: "The runner registers itself",
-    what: "Inside the pod, `/home/runner/run.sh` starts the runner application, which spends the JIT config to register with the Actions service and then opens its own long poll, asking for work.",
+    title: "The runner registers",
+    what: "`/home/runner/run.sh` starts the runner. It registers with the JIT config and opens its own long poll for work.",
     edges: [
       {
         from: "pod",
@@ -270,14 +270,14 @@ export const HOPS: Hop[] = [
   },
   {
     n: 9,
-    title: "The job is handed over",
-    what: "The service acknowledges the registration and sends the job: the steps, the secrets this job may see, the token it acts with. This is the first moment the job and a machine meet.",
+    title: "The job is assigned",
+    what: "The service sends the job: its steps, the secrets it may read, and its token.",
     edges: [{ from: "svc", to: "pod", label: "job details" }],
   },
   {
     n: 10,
     title: "The job runs",
-    what: "The runner works through the steps and streams logs and status back the whole time. Everything the job writes lands in this pod's filesystem, which is about to stop existing.",
+    what: "The runner runs the steps and streams logs and status back. Everything the job writes stays in this pod.",
     edges: [{ from: "pod", to: "svc", label: "logs, status", shift: 20 }],
     see: [
       "Job is about to start running on the runner: arc-runner-set-rmrgw-runner-p9p5n",
@@ -285,8 +285,8 @@ export const HOPS: Hop[] = [
   },
   {
     n: 11,
-    title: "And then it is gone",
-    what: "When the job finishes, the controller asks the service whether this runner may be deleted, and once it may, the EphemeralRunnerSet deletes it. One pod, one job, nothing left behind — the next job gets a pod nobody has touched.",
+    title: "The pod is deleted",
+    what: "When the job ends, the controller asks the service whether the runner may be deleted, then deletes it. One pod per job, so the next job starts clean.",
     edges: [
       { from: "ctrl", to: "api", label: "may it go?", shift: 32 },
       { from: "ers", to: "pod", label: "delete runner", shift: 18 },
@@ -548,7 +548,7 @@ export const KINDS: { kind: string; madeBy: string; what: string }[] = [
   {
     kind: "AutoscalingRunnerSet",
     madeBy: "helm install of gha-runner-scale-set",
-    what: "The scale set as you configured it: the GitHub URL, the secret, the bounds, the pod template. The only one you write, and you write it through values.yaml.",
+    what: "The scale set as configured: GitHub URL, secret, limits, pod template. You write only this one, through values.yaml.",
   },
   {
     kind: "AutoscalingListener",
@@ -558,7 +558,7 @@ export const KINDS: { kind: string; madeBy: string; what: string }[] = [
   {
     kind: "EphemeralRunnerSet",
     madeBy: "the controller",
-    what: "A replica count and a template, like a ReplicaSet for runners. The listener moves its replicas; it moves the runners.",
+    what: "A replica count and a template, like a ReplicaSet for runners. The listener sets the replicas; the set creates or deletes runners to match.",
   },
   {
     kind: "EphemeralRunner",
@@ -575,19 +575,19 @@ export const VALUES: { key: string; what: string }[] = [
   },
   {
     key: "githubConfigSecret",
-    what: "The name of a Secret holding a GitHub App's keys or a token — or the keys inline, which puts them in your Helm values.",
+    what: "The name of a Secret holding a GitHub App's keys or a token. The keys can also go inline, which puts them in your Helm values.",
   },
   {
     key: "minRunners",
-    what: "Idle runners kept on top of the jobs assigned. Not a floor on the total: with two set and three jobs, ARC wants five.",
+    what: "Idle runners kept on top of assigned jobs, not a floor on the total: with 2 set and 3 jobs, ARC wants 5.",
   },
   {
     key: "maxRunners",
-    what: "The ceiling on the total. Jobs past it stay queued in GitHub until a runner is deleted and another can be made.",
+    what: "The cap on the total. Jobs over it stay queued in GitHub until a runner is deleted and a new one can start.",
   },
   {
     key: "runnerScaleSetName",
-    what: "The name runs-on uses. Defaults to the Helm release name, which is why the install name matters.",
+    what: "The name `runs-on` uses. Defaults to the Helm release name.",
   },
   {
     key: "scaleSetLabels",
@@ -599,7 +599,7 @@ export const VALUES: { key: string; what: string }[] = [
   },
   {
     key: "containerMode.type",
-    what: "`dind`, `kubernetes` or `kubernetes-novolume` — how jobs that use containers get them. Unset means jobs run in the runner container and have no Docker.",
+    what: "`dind`, `kubernetes` or `kubernetes-novolume`: how jobs get containers. Unset, jobs run in the runner container with no Docker.",
   },
   {
     key: "template",
@@ -622,7 +622,7 @@ export const AUTH: { who: string; repo: string; org: string; note?: string }[] =
       who: "GitHub App",
       repo: "Administration: read and write · Metadata: read",
       org: "Self-hosted runners: read and write",
-      note: "Recommended: its tokens expire, and it is nobody's account. It cannot register enterprise-level runners.",
+      note: "Recommended: its tokens expire and it belongs to no person. It cannot register enterprise-level runners.",
     },
     {
       who: "PAT (classic)",
@@ -647,7 +647,7 @@ export const MODES: { mode: string; what: string; cost: string }[] = [
   {
     mode: "dind",
     what: "A `docker:dind` sidecar in every runner pod, and DOCKER_HOST pointed at it. Jobs use Docker as they would on a VM.",
-    cost: "The sidecar runs privileged: a job can reach the node.",
+    cost: "The sidecar runs privileged, so a job can reach the node.",
   },
   {
     mode: "kubernetes",
@@ -657,7 +657,7 @@ export const MODES: { mode: string; what: string; cost: string }[] = [
   {
     mode: "kubernetes-novolume",
     what: "The same hooks, with the work directory copied by container lifecycle hooks instead of shared on a volume.",
-    cost: "No PVC to provision, at the price of copying.",
+    cost: "No PVC to provision, but files are copied.",
   },
 ];
 
