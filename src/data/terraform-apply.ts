@@ -53,7 +53,7 @@ export const RESOURCES: Res[] = [
     addr: "data.aws_ami.ubuntu",
     type: "aws_ami",
     kind: "data",
-    what: "Asks AWS for the newest Ubuntu image rather than pinning an ID that goes stale.",
+    what: "Asks AWS for the newest Ubuntu image instead of pinning an ID that goes stale.",
     deps: [],
     createS: 0.6,
     destroyS: 0,
@@ -84,7 +84,7 @@ export const RESOURCES: Res[] = [
     addr: "aws_vpc.main",
     type: "aws_vpc",
     kind: "managed",
-    what: "The private network everything else lives in. Nothing can be created before it exists.",
+    what: "The private network everything else runs in. Nothing can be created before it.",
     deps: [],
     createS: 2,
     destroyS: 1.5,
@@ -93,7 +93,7 @@ export const RESOURCES: Res[] = [
         name: "cidr_block",
         value: '"10.0.0.0/16"',
         forcesNew: true,
-        note: "The address range. It cannot be changed afterwards, so changing it here destroys everything inside.",
+        note: "The address range. It cannot be changed in place, so changing it destroys everything inside.",
       },
       { name: "enable_dns_hostnames", value: "true" },
     ],
@@ -109,7 +109,7 @@ export const RESOURCES: Res[] = [
     addr: "aws_internet_gateway.gw",
     type: "aws_internet_gateway",
     kind: "managed",
-    what: "The door to the internet. Attached to the VPC, which is why it waits for it.",
+    what: "The internet gateway. Attached to the VPC, so it waits for it.",
     deps: ["aws_vpc.main"],
     createS: 3,
     destroyS: 2,
@@ -117,7 +117,7 @@ export const RESOURCES: Res[] = [
       {
         name: "vpc_id",
         value: "aws_vpc.main.id",
-        note: "This reference IS the dependency. Nobody wrote depends_on.",
+        note: "This reference is the dependency. No depends_on needed.",
       },
     ],
     hcl: [
@@ -152,7 +152,7 @@ export const RESOURCES: Res[] = [
     addr: 'aws_subnet.public["b"]',
     type: "aws_subnet",
     kind: "managed",
-    what: "The same resource block, a second instance. for_each made two of them from one map.",
+    what: "The same resource block, second instance: for_each made two from one map.",
     deps: ["aws_vpc.main"],
     createS: 1.4,
     destroyS: 1,
@@ -167,7 +167,7 @@ export const RESOURCES: Res[] = [
     addr: "aws_route_table.public",
     type: "aws_route_table",
     kind: "managed",
-    what: "Says that anything not local goes out of the gateway.",
+    what: "Sends all non-local traffic to the gateway.",
     deps: ["aws_vpc.main", "aws_internet_gateway.gw"],
     createS: 1.2,
     destroyS: 1,
@@ -189,7 +189,7 @@ export const RESOURCES: Res[] = [
     addr: 'aws_route_table_association.public["a"]',
     type: "aws_route_table_association",
     kind: "managed",
-    what: "Ties one subnet to that route table. Small, fast, and it waits for both.",
+    what: "Ties one subnet to the route table. Fast, but it waits for both.",
     deps: ['aws_subnet.public["a"]', "aws_route_table.public"],
     createS: 0.8,
     destroyS: 0.6,
@@ -251,7 +251,7 @@ export const RESOURCES: Res[] = [
     addr: 'aws_instance.web["a"]',
     type: "aws_instance",
     kind: "managed",
-    what: "A machine. Twenty-four seconds, and the first thing on this page that takes real time.",
+    what: "A machine. 24 seconds, the first object here that takes real time.",
     deps: [
       "data.aws_ami.ubuntu",
       'aws_subnet.public["a"]',
@@ -264,7 +264,7 @@ export const RESOURCES: Res[] = [
       {
         name: "instance_type",
         value: "var.instance_type",
-        note: "Changing this is an update in place: the provider stops the machine, changes it and starts it again.",
+        note: "An update in place: the provider stops the machine, changes it and starts it again.",
       },
       {
         name: "subnet_id",
@@ -287,7 +287,7 @@ export const RESOURCES: Res[] = [
     addr: 'aws_instance.web["b"]',
     type: "aws_instance",
     kind: "managed",
-    what: "The second machine, in the other zone. Nothing makes it wait for the first.",
+    what: "The second machine, in the other zone. It does not wait for the first.",
     deps: [
       "data.aws_ami.ubuntu",
       'aws_subnet.public["b"]',
@@ -310,7 +310,7 @@ export const RESOURCES: Res[] = [
     addr: "aws_lb.app",
     type: "aws_lb",
     kind: "managed",
-    what: "The load balancer. Ninety-two seconds, and it is the reason the whole apply takes two minutes.",
+    what: "The load balancer. 92 seconds, and the reason the whole apply takes two minutes.",
     deps: [
       'aws_subnet.public["a"]',
       'aws_subnet.public["b"]',
@@ -336,7 +336,7 @@ export const RESOURCES: Res[] = [
     addr: "aws_route53_record.app",
     type: "aws_route53_record",
     kind: "managed",
-    what: "The name people type. It cannot be written until the load balancer has an address to point at.",
+    what: "The name people type. It needs the load balancer's address first.",
     deps: ["aws_lb.app"],
     createS: 31,
     destroyS: 25,
@@ -345,7 +345,7 @@ export const RESOURCES: Res[] = [
       {
         name: "alias.name",
         value: "aws_lb.app.dns_name",
-        note: "The last link in the chain, and the reason the critical path ends here.",
+        note: "The last link in the chain, so the critical path ends here.",
       },
     ],
     hcl: [
@@ -417,19 +417,19 @@ export const CHANGES: {
     id: "create",
     name: "first apply",
     edit: "nothing exists yet",
-    what: "Thirteen objects, none of which exist. Every edge in the graph is a wait.",
+    what: "Thirteen objects, none existing yet. Every edge in the graph is a wait.",
   },
   {
     id: "update",
     name: "change instance_type",
     edit: 'instance_type = "t3.small"',
-    what: "One line, two objects, and both can be changed where they stand. Nothing downstream notices.",
+    what: "One line, two objects, both changed in place. Nothing downstream is affected.",
   },
   {
     id: "replace",
     name: "move them to new subnets",
     edit: "subnet_id = (a different subnet)",
-    what: "The same two objects, but a machine cannot move. Terraform must destroy and create each one, and that is where create_before_destroy earns its keep.",
+    what: "The same two objects, but a machine cannot move subnets. Terraform destroys and recreates each, which is where create_before_destroy helps.",
   },
 ];
 
@@ -691,13 +691,13 @@ export const SYMBOLS: {
     sign: "-",
     name: "destroy",
     what: "The object exists in state but is no longer in the configuration.",
-    note: "This is what a deleted block means. Removing code is an instruction to remove infrastructure.",
+    note: "A deleted block means this. Removing code removes infrastructure.",
   },
   {
     sign: "-/+",
     name: "replace",
-    what: "The argument that changed cannot be changed on a live object, so Terraform destroys it and creates a new one.",
-    note: "The plan prints `# forces replacement` beside the guilty line. With `create_before_destroy` the order reverses, and the plan says so.",
+    what: "The changed argument cannot be updated on a live object, so Terraform destroys it and creates a new one.",
+    note: "The plan prints `# forces replacement` next to the line that caused it. With `create_before_destroy` the order reverses, and the plan shows that.",
   },
 ];
 
@@ -710,24 +710,24 @@ export const PRECEDENCE: { n: number; source: string; note?: string }[] = [
   {
     n: 1,
     source: "-var and -var-file on the command line",
-    note: "In the order given, so the last one wins. HCP Terraform's own variables sit here too.",
+    note: "In the order given; the last wins. HCP Terraform's variables sit here too.",
   },
   { n: 2, source: "*.auto.tfvars and *.auto.tfvars.json, in lexical order" },
   { n: 3, source: "terraform.tfvars.json" },
   {
     n: 4,
     source: "terraform.tfvars",
-    note: "The file most repositories actually use, and the one people forget is beaten by anything on the command line.",
+    note: "The file most repositories use. Anything on the command line beats it.",
   },
   {
     n: 5,
     source: "Environment variables named TF_VAR_name",
-    note: "How CI passes a secret in without writing it to a file.",
+    note: "How CI passes a secret without writing it to a file.",
   },
   {
     n: 6,
     source: "the variable block's own default",
-    note: "The lowest level there is. A default is what happens when nobody said anything.",
+    note: "The lowest level. Used only when nothing else sets the value.",
   },
 ];
 
@@ -735,15 +735,15 @@ export const PRECEDENCE: { n: number; source: string; note?: string }[] = [
 export const LIFECYCLE: { name: string; what: string }[] = [
   {
     name: "create_before_destroy",
-    what: "On a replacement, make the new object before taking the old one away. The fix for an outage in the middle of an apply, and the reason a security group needs name_prefix rather than name.",
+    what: "On a replacement, create the new object before removing the old one. Prevents an outage mid-apply; a security group then needs name_prefix instead of name.",
   },
   {
     name: "prevent_destroy",
-    what: "Refuse any plan that would destroy this object. It does not stop you deleting the block — it stops the plan that would follow.",
+    what: "Refuse any plan that would destroy this object. Deleting the block is still allowed; the plan that follows is refused.",
   },
   {
     name: "ignore_changes",
-    what: "Stop planning updates for these arguments. For the tag something else writes, or the image ID a deploy pipeline moves. `all` ignores every argument.",
+    what: "Stop planning updates for these arguments, such as a tag something else writes or an image ID a deploy pipeline changes. `all` ignores every argument.",
   },
   {
     name: "replace_triggered_by",
@@ -751,11 +751,11 @@ export const LIFECYCLE: { name: string; what: string }[] = [
   },
   {
     name: "precondition / postcondition",
-    what: "Check an assumption before the object is made, or a promise after. A failed postcondition stops everything downstream.",
+    what: "Check an assumption before the object is created, or a guarantee after. A failed postcondition stops everything downstream.",
   },
   {
     name: "destroy = false",
-    what: "Take the object out of state and leave the real thing running.",
+    what: "Remove the object from state and leave it running.",
   },
   {
     name: "action_trigger",
@@ -772,7 +772,7 @@ export const STATE_CMDS: { cmd: string; what: string }[] = [
   },
   {
     cmd: "terraform state mv A B",
-    what: "rename in state without touching infrastructure — the manual form of a moved block",
+    what: "rename in state without touching infrastructure; the manual form of a moved block",
   },
   {
     cmd: "terraform state rm aws_instance.web",
@@ -780,11 +780,11 @@ export const STATE_CMDS: { cmd: string; what: string }[] = [
   },
   {
     cmd: "terraform plan -refresh-only",
-    what: "show what drifted in the real world, and change nothing",
+    what: "show what drifted, and change nothing",
   },
   {
     cmd: "terraform force-unlock LOCK_ID",
-    what: "the last resort when a run died holding the lock",
+    what: "last resort when a run died holding the lock",
   },
 ];
 
@@ -801,22 +801,22 @@ export const LAYOUT: { path: string; depth: number; note: string }[] = [
   {
     path: "terraform.tfvars",
     depth: 0,
-    note: "values for this copy of the stack — often git-ignored",
+    note: "values for this copy of the stack, often git-ignored",
   },
   {
     path: ".terraform.lock.hcl",
     depth: 0,
-    note: "the exact provider versions, with checksums. COMMIT this one",
+    note: "exact provider versions with checksums. Commit this one",
   },
   {
     path: ".terraform/",
     depth: 0,
-    note: "downloaded providers and modules. Never committed, always re-creatable with init",
+    note: "downloaded providers and modules. Never committed; init recreates them",
   },
   {
     path: "terraform.tfstate",
     depth: 0,
-    note: "local state. Fine alone, wrong in a team, and full of secrets either way",
+    note: "local state. Fine alone, wrong for a team, and full of secrets either way",
   },
   {
     path: "modules/",

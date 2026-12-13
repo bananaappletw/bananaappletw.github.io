@@ -63,7 +63,7 @@ import {
 
 const title = "The network";
 const description =
-  "A live simulation of one HTTPS request: packets crossing a house and the internet in real proportion, with every frame, header and byte open to inspection.";
+  "A simulation of one HTTPS request crossing a home network and the internet at realistic timing, with every frame, header and byte inspectable.";
 
 const W = 1000;
 const H = 500;
@@ -286,13 +286,13 @@ const payload = {
     <div class="app-prose intro">
       <p>
         One request for <code>https://example.com/</code>, from the moment it is
-        a name nobody can route to the moment the page arrives. Part I builds
-        the frame that carries it, a field at a time, with the commands that
-        show each piece on a real machine.
+        a name that cannot be routed to the moment the page arrives. The steps
+        build the frame that carries it, one field at a time, with the commands
+        that show each part on a real machine.
       </p>
       <p>
-        Part II then runs the whole thing on a clock, and Part III is the three
-        sheets worth keeping.
+        Then the simulation runs the request on a clock, and three reference
+        tables follow.
       </p>
     </div>
   </Main>
@@ -398,12 +398,10 @@ const payload = {
   <section class="part" id="part-2">
     <h2>The same request, on a clock</h2>
     <p class="part-lead">
-      Every cable has a length in milliseconds and every device takes a moment
-      to think, so the proportions are the real ones: two hops across the house
-      cost less than a fifth of a millisecond, and one hop to the server costs
-      nineteen. Click anything — a device, a cable, a packet in flight — and the
-      panel beside the map says what it is and what it is doing. The tables fill
-      in as it runs, because that is how the devices learn too.
+      Each cable has a delay in milliseconds and each device a processing time,
+      in realistic proportions: two hops across the house take under 0.2 ms, and
+      the one hop to the server takes 19. Click a device, a cable or a packet to
+      see what it is doing. The tables fill in as the devices learn.
     </p>
   </section>
 
@@ -534,8 +532,8 @@ const payload = {
         </span>
       </div>
       <p class="map-hint">
-        These are virtual milliseconds, slowed down about forty times. Space
-        plays, arrows nudge.
+        Virtual milliseconds, slowed about 40 times. Space plays; arrow keys
+        step.
       </p>
 
       <!-- Where the clock is, and a way to put it somewhere else. Filled at
@@ -572,10 +570,9 @@ const payload = {
         }
       </ol>
       <figcaption>
-        Seven layers, and only four of them write a header on this page. The
-        useful column is the third: each layer has its own kind of name, and a
-        failure is nearly always a name that could not be turned into the one
-        below it.
+        Seven layers; four of them add a header on this page. The third column
+        matters most: each layer has its own kind of name, and most failures are
+        a name that could not be resolved to the one below.
       </figcaption>
     </figure>
 
@@ -602,8 +599,8 @@ const payload = {
           IN_HOUSE.toFixed(2)
         } ms is everything up to and including the router. One cable is {
           ((LINK_MS["core-web"] / ONE_WAY) * 100).toFixed(0)
-        }% of the whole journey, and nothing anybody does to the house will
-        change it. These are the same numbers Part II runs on.
+        }% of the trip, and nothing in the house changes that. The simulation
+        above uses these numbers.
       </figcaption>
     </figure>
 
@@ -621,8 +618,9 @@ const payload = {
         }
       </ol>
       <figcaption>
-        Read the error first: it usually names the layer, and the instinct to
-        start with <code>ping</code> spends the minute in which it told you.
+        Read the error first: it usually names the layer. Starting with <code
+          >ping</code
+        > ignores that.
       </figcaption>
     </figure>
   </section>

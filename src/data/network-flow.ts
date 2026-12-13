@@ -76,13 +76,13 @@ export const NODES: Node[] = [
     role: "where the request starts",
     reads: "all seven",
     about:
-      "The only machine here that runs the whole stack for itself. It holds the socket, counts the bytes, checks the certificate and draws the page. Everything between here and the server only moves its bytes, and understands less of them the further out you go.",
+      "The only machine here that runs the whole stack: it holds the socket, counts the bytes, checks the certificate and draws the page. Devices between here and the server only forward its bytes, and read less of them the further out they are.",
     ifaces: [
       {
         name: "en0",
         mac: "a4:83:e7:1c:9d:40",
         ip: "192.168.1.42/24",
-        note: "address given out by the router's DHCP; it only means anything inside the house",
+        note: "address from the router's DHCP; meaningful only inside the house",
       },
     ],
     ip: "192.168.1.42",
@@ -97,7 +97,7 @@ export const NODES: Node[] = [
     role: "someone else's traffic, on the same wire",
     reads: "all seven",
     about:
-      "It is not sending anything on this page, and it still matters. It already has a connection through the same router, which is why the NAT table has a row that has nothing to do with the laptop. One public address, several machines, and only the port number keeps them apart.",
+      "It sends nothing on this page, but it already has a connection through the same router, so the NAT table has a row unrelated to the laptop. Several machines share one public address, and only the port number keeps them apart.",
     ifaces: [
       { name: "wlan0", mac: "6e:1a:bb:04:c7:93", ip: "192.168.1.57/24" },
     ],
@@ -113,7 +113,7 @@ export const NODES: Node[] = [
     role: "silent, so the switch cannot see it",
     reads: "layers 1–4",
     about:
-      "It has said nothing since the switch powered on, so the switch has never learned which port it is on. A frame sent to it would go out of every port. That is what a switch does when it does not know, and it stops as soon as the printer speaks once.",
+      "It has sent nothing since the switch powered on, so the switch does not know its port. A frame for it would go out of every port until it sends something.",
     ifaces: [{ name: "eth0", mac: "00:17:c8:2d:41:08", ip: "192.168.1.90/24" }],
     ip: "192.168.1.90",
     mac: "00:17:c8:2d:41:08",
@@ -127,7 +127,7 @@ export const NODES: Node[] = [
     role: "the cable the house shares",
     reads: "layer 2 only",
     about:
-      "It reads a destination MAC address, looks up which port that address was last heard on, and forwards the frame. It never opens the IP header. That is why nothing it touches above layer 2 ever changes.",
+      "It reads the destination MAC, looks up the port that address was last seen on, and forwards the frame. It never reads the IP header, so nothing above layer 2 changes.",
     ifaces: [
       { name: "port 1", note: "Laptop" },
       { name: "port 2", note: "Phone" },
@@ -144,7 +144,7 @@ export const NODES: Node[] = [
     role: "the edge of the house, and the NAT",
     reads: "layers 2–4",
     about:
-      "Two interfaces in two different worlds: a private address inside, one public address outside. Everything that leaves gets that public address and a port the router picks, and the router writes down the swap so it can undo it when the answer comes back.",
+      "Two interfaces: a private address inside, one public address outside. Outgoing traffic gets the public address and a port the router picks, and the router records the swap to reverse it for the reply.",
     ifaces: [
       {
         name: "br-lan",
@@ -156,7 +156,7 @@ export const NODES: Node[] = [
         name: "eth-wan",
         mac: "f0:9f:c2:11:aa:02",
         ip: "203.0.113.7/30",
-        note: "the one address the rest of the internet ever sees",
+        note: "the only address the rest of the internet sees",
       },
     ],
     ip: "192.168.1.1 · 203.0.113.7",
@@ -170,7 +170,7 @@ export const NODES: Node[] = [
     role: "the first hop that is not yours",
     reads: "layers 2–3",
     about:
-      "A router like the one in your hallway, but with a routing table instead of a NAT. It keeps no state about this connection at all, and could not put the stream back together if it wanted to. It reads a destination address and picks the next hop.",
+      "A router like yours, with a routing table instead of a NAT. It keeps no state about this connection; it reads the destination address and picks the next hop.",
     ifaces: [
       { name: "ge-0/0/1", mac: "00:1b:21:3c:77:02", ip: "203.0.113.1/30" },
       { name: "ae0", note: "upstream, toward everything else" },
@@ -185,12 +185,12 @@ export const NODES: Node[] = [
     role: "another customer on the same street",
     reads: "layers 2–4",
     about:
-      "Someone else's edge, doing to their house what yours does to yours: one public address, a table of swaps, and no knowledge of anything past its own two interfaces. The ISP treats it exactly like yours. That is the whole idea — the internet works at this size because no device in the middle knows anything about the devices at the ends.",
+      "Another home router, doing the same job for its house: one public address and a NAT table. The ISP treats it like yours. The internet scales because devices in the middle know nothing about the devices at the ends.",
     ifaces: [
       {
         name: "br-lan",
         ip: "192.168.0.1/24",
-        note: "the same private range, used again; private addresses exist so they can be",
+        note: "the same private range, reused; private addresses exist so they can be",
       },
       { name: "eth-wan", ip: "198.51.100.23/30" },
     ],
@@ -204,7 +204,7 @@ export const NODES: Node[] = [
     role: "somebody else, loading the same site",
     reads: "all seven",
     about:
-      "Not yours, and here for two reasons. It shows that the cable to the street is shared, so your packets and theirs take turns on it. And it shows the far end holding two connections at once, told apart by nothing more than an address and a port.",
+      "Not yours, shown for two reasons: the cable to the street is shared, so your packets and theirs take turns on it; and the server holds two connections at once, told apart only by address and port.",
     ifaces: [
       {
         name: "wlan0",
@@ -222,7 +222,7 @@ export const NODES: Node[] = [
     role: "answers what an address is",
     reads: "all seven",
     about:
-      "A public DNS resolver. It answers one question: what address is behind this name. It is the only machine here that the laptop talks to which is not the site it wants.",
+      "A public DNS resolver. It answers one question: which address is behind this name. It is the only machine the laptop talks to that is not the site itself.",
     ifaces: [{ name: "anycast", ip: "1.1.1.1" }],
     ip: "1.1.1.1",
     x: 0.92,
@@ -234,7 +234,7 @@ export const NODES: Node[] = [
     role: "example.com",
     reads: "all seven",
     about:
-      "The far end of the socket. It has never heard of the laptop. Everything it knows about this connection is 203.0.113.7 and a port number the router invented.",
+      "The far end of the socket. All it knows about this connection is 203.0.113.7 and a port the router chose.",
     ifaces: [{ name: "eth0", ip: "93.184.216.34" }],
     ip: "93.184.216.34",
     x: 0.92,
@@ -408,13 +408,13 @@ const ethernet = (
 ): LayerBlock => ({
   osi: 2,
   name: "Ethernet II",
-  summary: "Addresses this one cable, and nothing beyond it.",
+  summary: "Addresses this cable only.",
   fields: [
     {
       name: "Destination MAC",
       value: `${dst.addr} · ${dst.name}`,
       bytes: mac(dst.addr),
-      note: "The next device on this wire — not the far end of the request.",
+      note: "The next device on this wire, not the far end of the request.",
     },
     {
       name: "Source MAC",
@@ -952,7 +952,7 @@ const tlsApplicationData = (bytes: number, seed: number): LayerBlock => ({
       name: "Ciphertext",
       value: `${bytes} bytes, unreadable without the key`,
       bytes: Array.from({ length: 16 }, (_, i) => (i * seed + 97) & 0xff),
-      note: "The HTTP request is inside here. The addresses and ports outside it are not encrypted, and never can be, because the routers need them.",
+      note: "The HTTP request is inside. The addresses and ports outside it cannot be encrypted, because routers need them.",
     },
   ],
 });
@@ -1020,7 +1020,7 @@ const dnsOut = (): Step => {
     label: "DNS query",
     phase: "name",
     summary:
-      "Nothing can be sent to example.com until it is a number. The laptop asks the resolver over UDP, because one question and one answer do not need a connection.",
+      "Nothing can be sent to example.com until it is a number. The laptop asks the resolver over UDP, since one question and one answer need no connection.",
     hops: [
       {
         link: "lan",
@@ -1036,7 +1036,7 @@ const dnsOut = (): Step => {
           ROUTER_LAN,
           LAPTOP,
           64,
-          "Nothing. A switch reads the destination MAC and forwards the frame as it stands — it never looks at an IP address, which is why it cannot change one.",
+          "Nothing. A switch reads the destination MAC and forwards the frame unchanged; it never reads the IP address, so it cannot change it.",
         ),
       },
       {
@@ -1045,7 +1045,7 @@ const dnsOut = (): Step => {
         to: "isp",
         frame: {
           changed:
-            "Everything that is an address. New MAC addresses, because the old pair only meant something on the hallway cable. A new source address and port, because 192.168.1.42 means nothing outside the house.",
+            "Every address. New MACs, because the old pair only meant something on the hallway cable. A new source address and port, because 192.168.1.42 means nothing outside the house.",
           blocks: [
             ethernet(ISP_EDGE, ROUTER_WAN, "IPv4"),
             ipv4(WAN_IP, RESOLVER_IP, "UDP", 8 + payload.length, 0x1c3a, 63),
@@ -1060,7 +1060,7 @@ const dnsOut = (): Step => {
         to: "resolver",
         frame: {
           changed:
-            "New MAC addresses again, and one more off the TTL. The question itself has not changed since it left the laptop.",
+            "New MACs again, and the TTL drops by one. The question itself is unchanged since it left the laptop.",
           blocks: [
             ethernet(FAR, ISP_EDGE, "IPv4"),
             ipv4(WAN_IP, RESOLVER_IP, "UDP", 8 + payload.length, 0x1c3a, 62),
@@ -1098,7 +1098,7 @@ const dnsBack = (): Step => {
     label: "DNS answer",
     phase: "name",
     summary:
-      "93.184.216.34, and permission to remember it for five minutes. On the way back in, the NAT undoes its own swap. The port it invented is the only thing that says which machine in the house asked.",
+      "93.184.216.34, cacheable for five minutes. On the way in, the NAT reverses its swap; the port it chose is the only record of which machine asked.",
     hops: [
       {
         link: "core-dns",
@@ -1122,7 +1122,7 @@ const dnsBack = (): Step => {
           LAN_IP,
           DNS_PORT,
           55,
-          "The NAT undone: destination address and port are the laptop's own again, looked up in the table the outbound packet created.",
+          "The NAT reversed: destination address and port are the laptop's again, looked up in the table the outbound packet created.",
         ),
       },
       {
@@ -1206,7 +1206,7 @@ const control = (
           to: "isp",
           frame: outside(
             63,
-            "Source rewritten to the router's own address and a port it picked. Everything the server ever learns about this connection is that pair.",
+            "Source rewritten to the router's address and a port it chose. That pair is all the server learns about this connection.",
           ),
         },
         { link: "core-web", from: "isp", to: "server", frame: outside(62) },
@@ -1220,7 +1220,7 @@ const control = (
           to: "switch",
           frame: inside(
             54,
-            "The rewrite reversed. The server addressed 203.0.113.7:61001; the laptop sees its own address and its own port.",
+            "The rewrite reversed. The server sent to 203.0.113.7:61001; the laptop sees its own address and port.",
           ),
         },
         { link: "lan", from: "switch", to: "laptop", frame: inside(54) },
@@ -1265,7 +1265,7 @@ const clientHello = (): Step => {
     label: "TLS ClientHello",
     phase: "secure",
     summary:
-      "The connection exists, but nothing is private yet. This message proposes ciphers and names the host, in the clear, because the server needs to know which certificate to send before it can encrypt anything.",
+      "The connection exists but nothing is encrypted yet. This message offers ciphers and names the host in the clear, because the server must pick a certificate before it can encrypt.",
     hops: [
       {
         link: "lan",
@@ -1290,7 +1290,7 @@ const clientHello = (): Step => {
           ISP_EDGE,
           ROUTER_WAN,
           63,
-          "The NAT again — and note that the hostname inside is untouched and readable the whole way.",
+          "The NAT again. The hostname inside stays readable the whole way.",
         ),
       },
       {
@@ -1391,7 +1391,7 @@ const encrypted = (
             ISP_EDGE,
             ROUTER_WAN,
             63,
-            "Addresses and ports rewritten as before. The record inside is unreadable to the router, which is the point — it routes what it cannot read.",
+            "Addresses and ports rewritten as before. The router cannot read the record inside and does not need to.",
           ),
         },
         {
@@ -1470,7 +1470,7 @@ const arpOut = (): Step => {
     label: "ARP · who has the router?",
     phase: "name",
     summary:
-      "Nothing has left the house yet. The laptop knows the router's IP address, but it cannot put an IP address on a cable — Ethernet carries MAC addresses. So it shouts the question at the whole segment and waits.",
+      "Nothing has left the house yet. The laptop knows the router's IP address, but Ethernet carries MAC addresses. So it broadcasts the question to the whole segment and waits.",
     hops: [
       { link: "lan", from: "laptop", to: "switch", frame: frame() },
       {
@@ -1478,7 +1478,7 @@ const arpOut = (): Step => {
         from: "switch",
         to: "router",
         frame: frame(
-          "Nothing, and that is the point: the destination is the broadcast address, so the switch sends it out of every port it has rather than looking anything up.",
+          "Nothing: the destination is the broadcast address, so the switch sends it out of every port without a lookup.",
         ),
       },
     ],
@@ -1498,7 +1498,7 @@ const arpBack = (): Step => {
     label: "ARP · it is at f0:9f…",
     phase: "name",
     summary:
-      "One machine recognises its own address and answers directly. The laptop writes the pair into its ARP table, and every frame on this page from here on uses it.",
+      "One machine recognises its address and replies directly. The laptop stores the pair in its ARP table and uses it for every frame after this.",
     hops: [
       { link: "trunk", from: "router", to: "switch", frame: frame() },
       {
@@ -1506,7 +1506,7 @@ const arpBack = (): Step => {
         from: "switch",
         to: "laptop",
         frame: frame(
-          "Still nothing — but the switch has now seen both machines speak, so it knows which port each MAC is on and will never flood for them again.",
+          "Still nothing, but the switch has now seen both machines send, so it knows their ports and will not flood for them again.",
         ),
       },
     ],
@@ -1521,7 +1521,7 @@ export const STEPS: Step[] = [
   control(
     "syn",
     "SYN",
-    "The first of three. No data yet — this segment exists to agree where the stream's numbering starts, and to find out whether anyone is listening on 443.",
+    "The first of three. No data: this segment agrees where the stream's numbering starts and checks that something listens on 443.",
     "out",
     { syn: true },
     0,
@@ -1531,7 +1531,7 @@ export const STEPS: Step[] = [
   control(
     "syn-ack",
     "SYN · ACK",
-    "Yes, and here is my own starting number. One packet does both halves, which is why the handshake is three and not four.",
+    "Yes, and here is my starting number. One packet does both, so the handshake is three packets, not four.",
     "in",
     { syn: true, ack: true },
     0,
@@ -1541,7 +1541,7 @@ export const STEPS: Step[] = [
   control(
     "ack",
     "ACK",
-    "Agreed. The connection is open, both sides are counting, and nothing has been said yet.",
+    "Agreed. The connection is open and both sides are counting; no data has been sent.",
     "out",
     { ack: true },
     1,
@@ -1552,7 +1552,7 @@ export const STEPS: Step[] = [
   encrypted(
     "request",
     "GET /",
-    "The request the browser actually makes. On the wire it is a TLS record full of ciphertext — the addresses and ports outside it stay readable, because the routers cannot deliver what they cannot read.",
+    "The browser's request. On the wire it is a TLS record of ciphertext; the addresses and ports outside stay readable, because routers need them to deliver it.",
     "out",
     httpGet(HOST, "/"),
     "fetch",
@@ -1561,7 +1561,7 @@ export const STEPS: Step[] = [
   encrypted(
     "response",
     "200 OK",
-    "The page, in the same shape reversed. Everything above TCP is encrypted; everything TCP and below is the same plumbing as the very first DNS query.",
+    "The page, the same shape in reverse. Everything above TCP is encrypted; TCP and below is the same as for the first DNS query.",
     "in",
     httpResponse(),
     "fetch",

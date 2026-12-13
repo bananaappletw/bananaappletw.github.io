@@ -79,7 +79,7 @@ import {
 
 const title = "Ansible";
 const description =
-  "Learn Ansible in ten steps. One playbook is written in front of you, with the output it prints, then run as a live simulation: every module, every SSH connection, and what decides how long it takes.";
+  "Learn Ansible step by step. One playbook is built with the output it prints, then run as a simulation showing every module, every SSH connection, and what sets how long it takes.";
 
 /* ── the star ──────────────────────────────────────────────────────────── */
 
@@ -795,8 +795,8 @@ const payload = {
   <section class="part" id="part-2">
     <h2>What actually happens</h2>
     <p class="part-lead">
-      That file, run. Eighteen modules built on your machine and sent to four
-      others, with every byte of the exchange open to inspection.
+      The file above, run: 18 modules built on your machine and sent to four
+      hosts, with every byte of the exchange inspectable.
     </p>
   </section>
 
@@ -870,11 +870,10 @@ const payload = {
     </svg>
 
     <p class="hook-note">
-      Thirty-two cells. Nineteen are events and eighteen send a module: a host
-      the play does not target gets no cell at all, and <code>web3</code> has one
-      that was decided without opening a connection. Give every cell a time and a
-      worker and the grid becomes a schedule. That is the drawing below, and it is
-      the only thing on this page that decides how long a run takes.
+      32 cells. 19 are events and 18 send a module: a host the play does not
+      target gets no cell, and one of <code>web3</code>'s was decided without
+      connecting. Give each cell a time and a worker and the grid becomes the
+      schedule below, which sets how long the run takes.
     </p>
   </section>
 
@@ -1206,8 +1205,8 @@ const payload = {
         <div>
           <dt><code>forks</code></dt>
           <dd>
-            How many hosts are worked at once. Raising it past the number of
-            hosts in the play buys nothing.
+            How many hosts run at once. Raising it past the number of hosts in
+            the play does nothing.
           </dd>
         </div>
         <div>
@@ -1225,15 +1224,15 @@ const payload = {
             host it has no facts for, so one already in the cache is never contacted.
             Caching is two further settings —
             <code>fact_caching = jsonfile</code> and
-            <code>fact_caching_connection</code> — and together they are the biggest
-            lever here.
+            <code>fact_caching_connection</code>. Together they save the most
+            time here.
           </dd>
         </div>
         <div>
           <dt><code>pipelining</code></dt>
           <dd>
             One SSH operation per task instead of four. It matters on a slow
-            link and barely registers on a fast one.
+            link and barely on a fast one.
           </dd>
         </div>
       </dl>
@@ -1244,8 +1243,8 @@ const payload = {
         the one before. <b
           >Try to get it under {(TARGET_MS / 1000).toFixed(1)}s.</b
         >
-        Two of the thirty-two combinations these four knobs make will manage it, and
-        editing the playbook is not one of them. Space plays, arrows nudge.
+        Two of the 32 combinations of these settings manage it, without editing the
+        playbook. Space plays; arrow keys step.
       </p>
 
       <ol class="rail" id="rail">
@@ -1317,9 +1316,9 @@ const payload = {
         <p class="label">One task, end to end</p>
         <p>
           A module is a Python program built on your machine and sent to an
-          interpreter on theirs. The only question is how many times it has to
-          cross, and one line of <code>ansible.cfg</code> answers it. Drawn to scale
-          on <code>db1</code>'s link: fourteen milliseconds each way.
+          interpreter on theirs. What varies is how many times it crosses the
+          network, and one line of <code>ansible.cfg</code> sets that. Drawn to scale
+          on <code>db1</code>'s link: 14 ms each way.
         </p>
       </figcaption>
 
@@ -1381,10 +1380,11 @@ const payload = {
       </svg>
 
       <p class="aside">
-        The module does the same work either way. Only the waiting changes. That
-        is why the knob above barely moves a run inside one datacentre, and
-        makes a big difference to one across an ocean. It is still off by
-        default because it needs <code>requiretty</code> to be unset in
+        The module does the same work either way; only the waiting changes. So
+        pipelining barely affects a run inside one datacentre and matters a lot
+        across an ocean. It is off by default because it needs <code
+          >requiretty</code
+        > to be unset in
         <code>sudoers</code>.
       </p>
     </figure>
@@ -1393,10 +1393,8 @@ const payload = {
       <figcaption>
         <p class="label">Where a variable comes from</p>
         <p>
-          Twenty-two levels, lowest first. When two of them set the same name,
-          the higher one wins. Reading the list does not teach you the rule, so
-          set
-          <code>nginx_port</code> in more than one place and watch which value survives.
+          22 levels, lowest first. When two set the same name, the higher wins.
+          Set <code>nginx_port</code> in several places to see which value is used.
         </p>
       </figcaption>
 
@@ -1471,10 +1469,9 @@ const payload = {
           <p class="tree-foot">
             One file is the small case. <code>-i</code> can be given more than once,
             or pointed at a <b>directory</b>, and Ansible merges everything in
-            it — which is how production and staging stay separate files that
-            never get confused for one another. There is always an implicit <code
-              >localhost</code
-            > too, reachable without appearing in any inventory at all.
+            it, so production and staging can be separate files. There is always
+            an implicit <code>localhost</code> too, reachable without appearing in
+            any inventory at all.
           </p>
 
           <p class="tree-foot">
@@ -1484,8 +1481,7 @@ const payload = {
             machine created ten minutes ago is already in <code>webservers</code
             >.
             <code>ansible-inventory --graph</code> prints whatever it produced, file
-            or plugin, which is the way to find out what Ansible thinks your estate
-            looks like.
+            or plugin, which shows the inventory Ansible actually sees.
           </p>
 
           <p class="tree-head sub">how it reaches a host</p>
@@ -1561,9 +1557,9 @@ const payload = {
       <figcaption>
         <p class="label">The five words a run can say</p>
         <p>
-          A verdict describes the host, not the task. Two of the five are
-          decided before the module runs. The other three depend on what it
-          found when it got there.
+          A result describes the host, not the task. Two of the five are decided
+          before the module runs; the other three depend on what the module
+          found.
         </p>
       </figcaption>
 

@@ -175,7 +175,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
   const COVERED: [string, string, string?][] = [
     [
       "Introduction to Ansible",
-      "Ansible is that list of steps, written in a file",
+      "Ansible runs that list of steps, written in a file, on all four",
       "control node",
     ],
     [
@@ -188,10 +188,10 @@ describe("/ansible covers Ansible's own documented topics", () => {
       "The file that lists your machines and their names",
       "inventory/hosts.ini",
     ],
-    ["Creating a playbook", "a playbook is a list of plays"],
+    ["Creating a playbook", "A playbook is a list of plays"],
     [
       "Ansible concepts: managed node",
-      "Ansible only needs SSH and a Python",
+      "Ansible only needs SSH and Python there",
       "only needs SSH",
     ],
     [
@@ -199,16 +199,15 @@ describe("/ansible covers Ansible's own documented topics", () => {
       "Most first playbooks fail on YAML, not on Ansible",
       "PLAY [Web tier]",
     ],
-    ["Playbook execution", "Tasks run from top to bottom"],
     [
-      "Verifying playbooks",
-      "is the YAML even valid; parses, runs nothing",
-      "--syntax-check",
+      "Playbook execution",
+      "Tasks run top to bottom, and every host finishes a task before any",
     ],
-    ["Templating (Jinja2)", "The host never sees the braces"],
+    ["Verifying playbooks", "check that the YAML parses", "--syntax-check"],
+    ["Templating (Jinja2)", "the host never sees the braces"],
     [
       "Using filters to manipulate data",
-      "uses the variable if it is set, and that value if it is not",
+      "{{ app_root | default('/srv/app') }} uses the variable if set, and",
       "A Jinja filter",
     ],
     [
@@ -218,20 +217,23 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Lookups",
-      "Reads something from YOUR machine while the template renders",
+      "Reads something from your machine while the template renders",
       "lookup(",
     ],
     [
       "Loops",
-      "The task reports once per item, and the whole task counts as changed if any item did",
+      "The task reports once per item and counts as changed if any item",
       "item is the loop variable",
     ],
-    ["Delegation and local actions", "Run this task somewhere else"],
-    ["Conditionals", "If it is false the task is skipped"],
+    [
+      "Delegation and local actions",
+      "Runs this task on another machine, with the current host's variables",
+    ],
+    ["Conditionals", "If false, the task is skipped without connecting"],
     ["Blocks", "runs rescue instead of dropping the host"],
     [
       "Handlers: running operations on change",
-      "It only fires if this task reported changed",
+      "Queues the handler by name, only if this task reported changed",
       "Queues the handler by name",
     ],
     ["Error handling in playbooks", "Decides what counts as a failure"],
@@ -244,27 +246,33 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Module defaults",
-      "Set an argument once for every call of a module in the play",
-      "Set an argument once",
+      "Sets an argument once for every call of a module in the play",
+      "Sets an argument once for every call of a module in the play",
     ],
-    ["Interactive input: prompts", "Ask for a value when the run starts"],
+    [
+      "Interactive input: prompts",
+      "Asks for a value when the run starts instead of storing it",
+    ],
     ["Using variables", "Names you set once and use below"],
     [
       "Variable precedence",
-      "When two of them set the same name, the higher one wins",
-      "Twenty-two levels",
+      "When two set the same name, the higher wins",
+      "22 levels, lowest first",
     ],
     [
       "Discovering variables: facts",
-      "Every play starts by running setup on each host to collect its facts",
+      "Every play starts by running setup on each host to collect facts",
       "170 top-level keys",
     ],
     [
       "Discovering variables: magic variables",
-      "A magic variable — one Ansible sets itself",
+      "A magic variable, set by Ansible",
       "A magic variable",
     ],
-    ["Rolling upgrades", "Run the whole play on one host at a time"],
+    [
+      "Rolling upgrades",
+      "Runs the whole play on one host at a time before moving to the next",
+    ],
     [
       "Validating tasks: check mode and diff mode",
       "every module is asked what it WOULD do, and changes nothing",
@@ -282,18 +290,18 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Executing playbooks for troubleshooting",
-      "This is the fastest way to find out why something said",
+      "The fastest way to see why something reported changed",
       "-vvv adds the SSH commands",
     ],
     [
       "Debugging tasks",
-      "debug prints it, and runs on your machine, so it costs nothing",
+      "debug prints it and runs on your machine, so it costs nothing",
       "ansible.builtin.debug",
     ],
     [
       "Asynchronous actions and polling",
-      "This is how a job that takes an hour survives an SSH timeout",
-      "Start a long task without",
+      "This lets an hour-long job survive an SSH timeout",
+      "Starts a long task without holding the connection open",
     ],
     [
       "Controlling playbook execution: strategies",
@@ -301,7 +309,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Inventory basics: formats, hosts, and groups",
-      "a group made of other groups",
+      "a group whose members are groups",
       "prod:children",
     ],
     [
@@ -311,7 +319,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Organizing inventory in a directory",
-      "merges everything in it — which is how production and staging stay separate files",
+      "and Ansible merges everything in it, so production and staging can be",
       "or pointed at a",
     ],
     [
@@ -377,12 +385,12 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Introduction to ad hoc commands",
-      "this is called an AD HOC command, and everything else on this page is this",
+      "This is an AD HOC command",
       "ansible -i inventory",
     ],
     [
       "ansible-config",
-      "which settings are not at their defaults, and where each came from",
+      "settings changed from their defaults, and where each was set",
       "ansible-config",
     ],
     [
@@ -403,7 +411,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ["ansible-playbook", "run the file on one host", "ansible-playbook"],
     [
       "ansible-vault",
-      "Ansible decrypts it in memory when it reads the variables",
+      "Ansible decrypts it in memory when loading variables",
       "ansible-vault",
     ],
     ["Ansible Vault", "Encrypts a whole file with a password"],
@@ -438,7 +446,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Format of files encrypted with Ansible Vault",
-      "The file still lives in git, but as ciphertext",
+      "The file stays in git as ciphertext",
       "$ANSIBLE_VAULT;1.1;AES256",
     ],
     [
@@ -453,23 +461,23 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Simplifying module names with the collections keyword",
-      "Lists collections to search, so tasks in this play can say",
+      "Lists collections to search, so tasks can say postgresql_db instead",
       "collections:",
     ],
     ["Introduction to modules", "A module is one unit of work"],
     [
       "Working with plugins",
-      "A PLUGIN runs on the control node and extends Ansible itself",
-      "extends Ansible itself",
+      "A PLUGIN runs on the control node and extends Ansible",
+      "A PLUGIN runs on the control node and extends Ansible",
     ],
     [
       "Action plugins",
-      "doing work locally before any module is sent",
-      "an ACTION plugin",
+      "ACTION plugins (what package and template really are), which work",
+      "A PLUGIN runs on the control node and extends Ansible",
     ],
     [
       "Filter, test and lookup plugins",
-      "filter, test and lookup plugins inside templates",
+      "filter, test and lookup plugins in templates",
       "A Jinja filter",
     ],
     [
@@ -479,28 +487,31 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Always name plays, tasks, and blocks",
-      "so by step 9 it is load-bearing",
-      "it is also the name",
+      "looks it up, and --start-at-task matches it, so from step 9 it matters",
+      "The output prints it, notify",
     ],
     [
       "Always mention the state",
-      "This says how the host should end up",
-      "It is not a command to run",
+      "The state the host should end up in, not a command to run",
+      "The state the host should end up in, not a command to run",
     ],
     [
       "Use fully qualified collection names",
-      "Convenient, and the full name is still the safer habit",
+      "Convenient, but the full name is safer",
       "namespace, collection, module",
     ],
     [
       "Separate production and staging inventory",
       "so staging values can never leak into production",
-      "production and staging stay",
+      "and Ansible merges everything in it, so production and staging can be",
     ],
-    ["Update in batches", "Run the whole play on one host at a time"],
+    [
+      "Update in batches",
+      "Runs the whole play on one host at a time before moving to the next",
+    ],
     [
       "Handling OS and distro differences",
-      "it asks the host which manager it has and picks",
+      "it asks the host which package manager it has and uses dnf on Rocky",
       "picks apt instead of dnf",
     ],
     [
@@ -513,7 +524,10 @@ describe("/ansible covers Ansible's own documented topics", () => {
       "keep the secret in the vault file under a vault_ name",
       "readable in a diff",
     ],
-    ["Idempotency", "Idempotent means running it twice"],
+    [
+      "Idempotency",
+      "Idempotent means running twice has the same effect as once",
+    ],
     [
       "ok, changed, skipped, failed, unreachable",
       "could not be reached at all",
@@ -528,18 +542,17 @@ describe("/ansible covers Ansible's own documented topics", () => {
       "One SSH operation per task instead of four",
       "pipelining = True",
     ],
-    ["set_fact", "Makes a new variable during the run"],
-    ["until and retries", "Retry a task until a condition holds"],
     [
-      "forks",
-      "How many hosts are worked at once",
-      "Raising it past the number",
+      "set_fact",
+      "Creates a variable during the run from values you already have",
     ],
-    ["the playbook/play/task hierarchy", "a playbook is a list of plays"],
+    ["until and retries", "Retries a task until a condition holds"],
+    ["forks", "How many hosts run at once", "Raising it past the number"],
+    ["the playbook/play/task hierarchy", "A playbook is a list of plays"],
     [
       "YAML lists and dictionaries",
-      "is an item in a LIST; key: value is an entry in a DICTIONARY",
-      "is an item in a LIST",
+      "value is a DICTIONARY entry",
+      "A line starting - is a LIST item",
     ],
     [
       "installing Ansible",
@@ -548,12 +561,12 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "the sudo password (-K)",
-      "which is the most common first-run failure there is",
+      "it is the most common first-run failure",
       "Missing sudo password",
     ],
     [
       "reading a failure",
-      "is the same thing split up, which is far easier to read",
+      "stderr_lines is the same split into lines, which is easier to read",
       "stderr_lines",
     ],
     [
@@ -563,28 +576,28 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "command vs shell",
-      "so a variable in it is an injection risk",
+      "so variables in it risk injection",
       "ansible.builtin.shell",
     ],
     [
       "creates and removes",
-      "the module does not run the command when that path exists",
+      "the command is skipped when the path exists and the task reports ok",
       "creates:",
     ],
     [
       "loop_control",
-      "stops the output printing a whole dictionary per item",
+      '"{{ item.name }}" prints a short label instead of each item\'s whole',
       "loop_control",
     ],
     [
       "meta: flush_handlers",
-      "drains the queue where you put it instead of at the end of the play",
+      "flush_handlers runs queued handlers at that point instead of at the",
       "flush_handlers",
     ],
     ["the always and never tags", "runs whatever --tags you pass"],
     [
       "pre_tasks and post_tasks",
-      "Handlers are flushed three times",
+      "Handlers run three times: after pre_tasks",
       "pre_tasks",
     ],
     [
@@ -604,39 +617,42 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "when: takes no braces",
-      "so the braces are a second layer and the comparison breaks",
-      "ALREADY a Jinja expression",
+      "is already a Jinja expression, so the braces add a second layer and",
+      "is already a Jinja expression, so the braces add a second layer and",
     ],
     [
       "discovering what facts exist",
-      "around 170 top-level keys, many of them nested",
+      "about 170 top-level keys, many nested",
       "-m setup",
     ],
     [
       "setting inventory in ansible.cfg",
-      "and stop typing -i on every command",
+      "set the inventory once instead of typing -i every time",
       "inventory = inventory/hosts.ini",
     ],
-    ["set_fact outlives the play", "lasts for the rest of the RUN"],
+    [
+      "set_fact outlives the play",
+      "It lasts for the rest of the run, not just the play",
+    ],
     [
       "cacheable facts",
-      "puts it in the fact cache, where the next run will find it",
+      "true also stores it in the fact cache for the next run",
       "cacheable: true",
     ],
-    ["not every state is idempotent", "always act, and so always report"],
+    ["not every state is idempotent", "always act and always report"],
     [
       "rescued and ignored in the recap",
-      "the host just is not removed from the play",
+      "the host just stays in the play",
       "rescued=0",
     ],
     [
       "check mode needs supports_check_mode",
-      "is skipped rather than guessed at",
+      "Modules that do not declare supports_check_mode are skipped, and many",
       "supports_check_mode",
     ],
     [
       "become_user",
-      "becomes somebody other than root",
+      "postgres runs as a user other than root",
       "become_user: postgres",
     ],
     ["become_method", "doas or su changes the tool", "become_method"],
@@ -648,19 +664,15 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ["YAML inventory", "the same thing as hosts.yml", "hosts.yml"],
     [
       "import_tasks and include_tasks",
-      "Split a long playbook across files without making a role",
+      "Splits a long playbook across files without a role",
       "import_tasks",
     ],
     [
       "with_items is the old loop",
-      "flattens one level of nesting and loop does not",
+      "it flattens one level of nesting",
       "with_items",
     ],
-    [
-      "--diff output shown",
-      "change nothing; show what WOULD change, and the diffs",
-      "listen 80;",
-    ],
+    ["--diff output shown", "show what would change, with diffs", "listen 80;"],
     [
       "installing a collection",
       "an exact version; they land in",
@@ -673,33 +685,36 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "the two fact spellings",
-      "names are injected as top-level variables for compatibility",
-      "Same fact, two spellings",
+      "the flat ansible_* names are kept for compatibility, and",
+      "names are kept for compatibility",
     ],
     [
       "ansible_play_hosts_all",
-      "is every host the play targets",
+      "inventory_hostname is this host's inventory name, groups holds every",
       "ansible_play_hosts_all",
     ],
     [
       "role argument_specs",
-      "which variables are required, their types, their defaults",
-      "Declares what a role takes",
+      "which variables are required, their types and defaults",
+      "Declares a role's inputs",
     ],
     [
       "role dependencies",
       "roles listed here run first, and are de-duplicated if two roles need the same one",
       "roles listed here run first",
     ],
-    ["which group wins", "which GROUP wins when a host is in several"],
+    [
+      "which group wins",
+      "Precedence decides which level wins, not which group wins when a host",
+    ],
     [
       "ansible_group_priority",
-      "overrides the tie-break and must be set in the inventory itself",
+      "ansible_group_priority overrides the tie-break, and only works in the",
       "ansible_group_priority",
     ],
     [
       "hash_behaviour and combine",
-      "the winner REPLACES it rather than merging",
+      "When two groups set a dictionary, the winner replaces it instead of",
       "hash_behaviour = merge",
     ],
     [
@@ -709,7 +724,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "import_playbook",
-      "one file per tier, one file that runs them all",
+      "one file per tier and one that runs them all",
       "import_playbook",
     ],
     [
@@ -724,12 +739,12 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "ansible-pull",
-      "the host clones the repo and runs it on itself, from cron",
+      "each host clones the repo and runs it on itself from cron, with no",
       "ansible-pull",
     ],
     [
       "execution environments",
-      "run inside a container image that pins Ansible, the collections and the Python",
+      "run inside a container image that pins Ansible, the collections and",
       "execution environment",
     ],
     [
@@ -737,24 +752,27 @@ describe("/ansible covers Ansible's own documented topics", () => {
       "one directory per environment production/hosts.yml with its own group_vars",
       "one directory per environment",
     ],
-    ["child group beats parent", "then a parent group, then its children"],
+    [
+      "child group beats parent",
+      "So webservers beats prod because [prod:children] makes prod its",
+    ],
     [
       "group priority goes in the inventory",
       "in group_vars/ it is silently ignored",
     ],
     [
       "y and n are not YAML booleans",
-      "They work as module arguments only because Ansible coerces them itself",
-      "NOT YAML booleans",
+      "They work as module arguments only because Ansible converts them",
+      "y and n are not YAML booleans",
     ],
     [
       "register with loop gives results",
-      "a list with one entry per item",
+      "one entry per item, instead of the",
       "holds .results",
     ],
     [
       "callback plugins produce the output",
-      "which is what produces every line of output on this page",
+      "and a CALLBACK plugin, which prints every line of output on this page",
       "a CALLBACK plugin",
     ],
     [
@@ -766,7 +784,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     // every chapter and sub-chapter they list is now in one of these lists
     [
       "ansible",
-      "this is called an AD HOC command, and everything else on this page is this",
+      "This is an AD HOC command",
       "ansible -i inventory/hosts.ini web1",
     ],
     [
@@ -786,17 +804,17 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Patterns and ansible-playbook flags",
-      "narrows it from the command line, without editing the file",
+      "--limit narrows it from the command line without editing the file, as",
       "--limit",
     ],
     [
       "Patterns and ad-hoc commands",
-      "or the shell eats it before Ansible sees it",
+      "or the shell interprets it first",
       "--list-hosts",
     ],
     [
       "Choosing between a single password and multiple passwords",
-      "Developers can then hold the dev key and not the production one",
+      "Developers can hold the dev key without the production one",
       "--vault-id",
     ],
     [
@@ -806,17 +824,17 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Play Argument Validation",
-      "Ansible then validates them before the role's first task runs",
+      "Ansible validates them before the role's first task, so a missing",
       "argument_specs:",
     ],
     [
       "How variables are merged",
-      "the winner REPLACES it rather than merging",
+      "When two groups set a dictionary, the winner replaces it instead of",
       "combine",
     ],
     [
       "Boolean variables",
-      "They work as module arguments only because Ansible coerces them itself",
+      "They work as module arguments only because Ansible converts them",
       "y and n",
     ],
     ["Become plugins", "doas or su changes the tool", "become_method"],
@@ -832,13 +850,13 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Callback plugins",
-      "which is what produces every line of output on this page",
+      "and a CALLBACK plugin, which prints every line of output on this page",
       "a CALLBACK plugin",
     ],
     ["Modules", "A module is one unit of work", "ansible.builtin.ping"],
     [
       "Lookup plugins",
-      "Reads something from YOUR machine while the template renders",
+      "Reads something from your machine while the template renders",
       "lookup(",
     ],
     [
@@ -853,12 +871,12 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Installing collections in containers",
-      "run inside a container image that pins Ansible, the collections and the Python",
+      "run inside a container image that pins Ansible, the collections and",
       "ansible-navigator",
     ],
     [
       "Installing collections adjacent to playbooks",
-      "which is how a repository pins its own without touching your home",
+      "so a repository pins its own versions without touching your home",
       "collections/",
     ],
     [
@@ -878,7 +896,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Use whitespace",
-      "Indentation says what belongs to what, with spaces only",
+      "Indentation, in spaces only, sets nesting",
       "a tab is a syntax error",
     ],
     [
@@ -898,7 +916,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Sample playbooks organized by function",
-      "one file per tier, one file that runs them all",
+      "one file per tier and one that runs them all",
       "import_playbook",
     ],
     [
@@ -927,30 +945,33 @@ describe("/ansible covers Ansible's own documented topics", () => {
    */
   const CORE: [string, string][] = [
     ["control node", "filled in on the control node"],
-    ["managed node", "Ansible only needs SSH and a Python"],
+    ["managed node", "Ansible only needs SSH and Python there"],
     ["inventory", "The file that lists your machines and their names"],
-    ["playbook", "That file is a PLAYBOOK, and it holds the whole hierarchy"],
+    ["playbook", "Now put it in a file, a PLAYBOOK"],
     ["play", "a play is a group of hosts plus a list of tasks"],
     ["task", "a task is one module with its arguments"],
     ["module", "A module is one unit of work"],
-    ["plugin", "A PLUGIN runs on the control node and extends Ansible itself"],
+    ["plugin", "A PLUGIN runs on the control node and extends Ansible"],
     ["collection", "The module's full name: namespace, collection, module"],
     ["role", "A ROLE is a folder with a fixed layout"],
-    ["handler", "A handler is a task that waits"],
+    [
+      "handler",
+      "A handler is a task that runs only when another task notifies it",
+    ],
     [
       "facts",
-      "Every play starts by running setup on each host to collect its facts",
+      "Every play starts by running setup on each host to collect facts",
     ],
     ["variables", "Facts describe the host"],
-    ["templating", "The host never sees the braces"],
-    ["conditionals", "If it is false the task is skipped"],
+    ["templating", "the host never sees the braces"],
+    ["conditionals", "If false, the task is skipped without connecting"],
     ["patterns", "take a pattern, not only a group name"],
     ["privilege escalation", "Run the module as root, using sudo"],
     [
       "idempotency",
-      "Idempotent means running it twice does the same as running it once",
+      "Idempotent means running twice has the same effect as once",
     ],
-    ["the verdicts", "A verdict describes the host, not the task"],
+    ["the verdicts", "A result describes the host, not the task"],
     ["vault", "Encrypts a whole file with a password"],
   ];
 
@@ -1114,7 +1135,7 @@ describe("/terraform covers Terraform's own documented topics", () => {
   const COVERED: [string, string, string?][] = [
     [
       "Configuration Language",
-      "A resource block is a noun, not a verb",
+      "A resource block says what should exist, not what to do",
       'resource "aws_vpc" "main"',
     ],
     [
@@ -1134,12 +1155,12 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Configure providers",
-      "How to reach the API: region, and credentials it finds from the environment",
+      "the region, and credentials from the environment",
       'provider "aws"',
     ],
     [
       "Resources",
-      "Type, then name. Together they make the ADDRESS",
+      "Type, then name. Together they form the address",
       "aws_vpc.main",
     ],
     [
@@ -1147,13 +1168,13 @@ describe("/terraform covers Terraform's own documented topics", () => {
       "A read, not a resource. It asks the provider a question",
       'data "aws_ami" "ubuntu"',
     ],
-    ["Variables", "An input. type is worth writing", 'variable "region"'],
-    ["Locals", "A name for an expression you use more than once", "locals"],
     [
-      "Outputs",
-      "A value this stack publishes: to you on screen, to a script",
-      'output "vpc_id"',
+      "Variables",
+      "catches at plan time what would otherwise be a confusing API error",
+      'variable "region"',
     ],
+    ["Locals", "A name for an expression used more than once", "locals"],
+    ["Outputs", "A value the stack publishes", 'output "vpc_id"'],
     [
       "Modules",
       "A module is a folder with inputs and outputs",
@@ -1167,33 +1188,33 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ["Meta-arguments: count", "One object per number, addressed", "count"],
     [
       "Meta-arguments: depends_on",
-      "For the dependency you cannot express as a reference",
+      "For a dependency you cannot write as a reference, such as an IAM",
       "depends_on",
     ],
     [
       "Meta-arguments: lifecycle",
-      "make the new object before taking the old one away",
+      "On a replacement, create the new object before removing the old one",
       "lifecycle",
     ],
     [
       "Meta-arguments: provider version",
-      "and leaving it off means a stranger can change your infrastructure",
+      "Without it, a new upstream release can change your infrastructure",
       "version",
     ],
     [
       "Sensitive data",
-      "Treat it like a secret, because it is one",
+      "with every attribute of every object, including any database password",
       "terraform.tfstate",
     ],
     [
       "Backends",
-      "State in a bucket instead of beside the file",
+      "State in a bucket instead of next to the file",
       'backend "s3"',
     ],
     ["Search and import", "Adopt an existing object into state", "import {"],
     [
       "State",
-      "mapping every address in your file to an ID at the provider",
+      "a JSON file mapping every address to an ID at the provider",
       "terraform state list",
     ],
     [
@@ -1218,12 +1239,12 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "State: workspaces",
-      "Workspaces share a backend and a configuration",
+      "Workspaces share a backend and configuration, so they suit production",
       "one state per environment",
     ],
     [
       "Expressions",
-      "a list built from a collection",
+      "A for expression builds a list from a collection",
       "[for s in aws_subnet.public : s.id]",
     ],
     [
@@ -1238,7 +1259,7 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Files and configuration structure",
-      "the exact provider versions, with checksums",
+      "exact provider versions with checksums",
       ".terraform.lock.hcl",
     ],
     [
@@ -1248,12 +1269,12 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Automating Terraform",
-      "plan once, review the file, apply exactly that plan",
+      "plan once, review, apply exactly that plan",
       "-out=tfplan",
     ],
     [
       "Managing Plugins",
-      "Run it once per directory, and again whenever you change a provider",
+      "Run it once per directory, and again after changing a provider or",
       "required_providers",
     ],
     [
@@ -1266,15 +1287,11 @@ describe("/terraform covers Terraform's own documented topics", () => {
       "the API can change this argument without making a new one",
       "~",
     ],
-    [
-      "Plan: destroy",
-      "Deleting code is an instruction to delete infrastructure",
-      "-",
-    ],
+    ["Plan: destroy", "It is in state but no longer in your file", "-"],
     ["Plan: replace", "so Terraform destroys it and creates a new one", "-/+"],
     [
       "Variable precedence",
-      "a default is a floor, not a value",
+      "A default is the lowest level, used only when nothing else is set",
       "terraform.tfvars",
     ],
     [
@@ -1282,10 +1299,14 @@ describe("/terraform covers Terraform's own documented topics", () => {
       "How many objects may be worked on at once",
       "-parallelism",
     ],
-    ["drift", "The real world changing underneath you", "-refresh-only"],
+    [
+      "drift",
+      "The next refresh finds them, and the following plan reverts them to",
+      "-refresh-only",
+    ],
     [
       "errors and partial applies",
-      "What succeeded is in state. Fix the file and run again",
+      "Fix the file and run again",
       "Error: creating",
     ],
     [
@@ -1295,30 +1316,33 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Intro to Terraform",
-      "written down as a file, so the file is the answer to all three",
+      "Terraform writes the setup down as a file, which answers all three",
       "Terraform",
     ],
   ];
 
   /** what a reader cannot do without, and must meet without clicking */
   const CORE: [string, string][] = [
-    ["resource", "A resource block is a noun, not a verb"],
-    [
-      "provider",
-      "How to reach the API: region, and credentials it finds from the environment",
-    ],
+    ["resource", "A resource block says what should exist, not what to do"],
+    ["provider", "the region, and credentials from the environment"],
     ["plan", "works out what it would do, and changes nothing"],
     ["apply", "shows the same plan, asks once, then does it"],
-    ["state", "mapping every address in your file to an ID at the provider"],
-    ["the address", "Type, then name. Together they make the ADDRESS"],
-    ["the graph", "a reference IS a dependency"],
-    ["variables", "An input. type is worth writing"],
-    ["outputs", "A value this stack publishes: to you on screen, to a script"],
+    ["state", "a JSON file mapping every address to an ID at the provider"],
+    ["the address", "Type, then name. Together they form the address"],
+    ["the graph", "A reference is a dependency"],
+    [
+      "variables",
+      "catches at plan time what would otherwise be a confusing API error",
+    ],
+    ["outputs", "A value the stack publishes"],
     ["modules", "A module is a folder with inputs and outputs"],
     ["remote state and locking", "so only one run holds it at a time"],
     ["replacement", "so Terraform destroys it and creates a new one"],
-    ["drift", "The real world changing underneath you"],
-    ["convergence", "The file is a destination, not a journey"],
+    [
+      "drift",
+      "The next refresh finds them, and the following plan reverts them to",
+    ],
+    ["convergence", "The file describes an end state, not steps"],
   ];
 
   /** the sections of those guides that are deliberately not here */
@@ -1706,25 +1730,25 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "IPv4 · time to live",
-      "Every router subtracts one, and at zero the packet is dropped",
+      "at zero the packet is dropped and an ICMP message is sent back",
       "TTL",
     ],
     [
       "IPv4 · header checksum (RFC 1071)",
-      "It has to be recomputed at every single hop",
+      "It is recomputed at every hop, because the TTL inside it changes",
     ],
     [
       "IPv4 · fragmentation and Don't Fragment",
-      "A flag asking routers not to cut the packet up",
+      "A flag asking routers not to fragment the packet",
       "Don't fragment",
     ],
     [
       "IPv4 · total length",
-      "Ethernet carries no length of its own, so this field is the only place",
+      "Ethernet has no length field, so the size is written only here",
     ],
     [
       "ICMP · Time Exceeded (RFC 792)",
-      "Traceroute abuses the hop counter, one packet per hop",
+      "Traceroute sends packets with TTL 1, 2, 3 and so on, and prints each",
       "Time Exceeded",
     ],
     [
@@ -1751,10 +1775,14 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "DNS · recursive resolution (RFC 1034)",
-      "The machine that does the asking around on your behalf",
+      "The server that does the lookups for you",
       "dig +trace",
     ],
-    ["DNS · UDP, and when TCP", "do not need a connection", "1.1.1.1#53"],
+    [
+      "DNS · UDP, and when TCP",
+      "53, over UDP, because one question and one answer each fit in a packet",
+      "1.1.1.1#53",
+    ],
     [
       "DNS · how a resolver is chosen",
       "put there by DHCP, from the router, when the laptop joined",
@@ -1762,52 +1790,49 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "Ports · the well-known range (RFC 6335)",
-      "Anything under 1024 is a well-known port that only root may bind",
+      "Ports under 1024 are well-known ports that only root may bind",
       "443",
     ],
     [
       "Ports · the ephemeral range",
-      "picked at random by the laptop out of its ephemeral range",
+      "The source port, picked at random from the laptop's ephemeral range",
       "32768-60999",
     ],
     [
       "Ports · the connection four-tuple",
-      "it is what the kernel looks a packet up by",
+      "the kernel looks up each packet by them, and they keep two downloads",
     ],
     [
       "TCP · the three-way handshake (RFC 9293)",
-      "three packets carrying no data at all",
+      "It starts with three packets that carry no data and only agree where",
       "Flags [S.]",
     ],
     [
       "TCP · sequence numbers",
-      "Counts BYTES, not packets, and starts from a random number",
+      "Counts bytes, not packets, and starts from a random number, because a",
     ],
-    [
-      "TCP · acknowledgement",
-      "The next byte expected, not the last one received",
-    ],
+    ["TCP · acknowledgement", "The next byte expected, not the last received"],
     [
       "TCP · flow control and the window",
-      "How many more bytes this side is willing to accept",
+      "How many more bytes this side can accept before it replies",
       "Window",
     ],
     [
       "TCP · maximum segment size",
-      "the one piece of arithmetic worth memorising",
+      "The largest segment this side will accept, offered as a TCP option on",
       "mss 1460",
     ],
     [
       "TCP · the pseudo-header checksum",
-      "It is the one place two layers are deliberately not independent",
+      "Covers the TCP header, the data and a pseudo-header holding both IP",
     ],
     [
       "TCP · reset, and a refused connection",
-      "a machine answered with RST, and nothing was listening on that port",
+      "The machine answered with RST because nothing listens on that port",
     ],
     [
       "TLS · the ClientHello (RFC 8446)",
-      "the versions and ciphers on offer, a random number",
+      "the versions and ciphers offered, a random number, and in TLS 1.3 a",
       "ClientHello",
     ],
     [
@@ -1816,15 +1841,19 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "TLS · certificates and verification",
-      "signed by someone your machine already trusts, within its dates",
+      "signed by an authority your machine trusts, within its dates, and for",
       "Verify return code: 0",
     ],
     [
       "TLS · server name indication",
-      "the hostname, sent in the clear in that first message",
+      "the hostname, sent in the clear in the first message so a server with",
       "SNI",
     ],
-    ["TLS · ALPN", "The protocol is chosen before the first request", "ALPN"],
+    [
+      "TLS · ALPN",
+      "The protocol is settled before the first request, saving a round trip",
+      "ALPN",
+    ],
     [
       "TLS · the record layer",
       "The length is in the clear; the contents are not",
@@ -1832,46 +1861,42 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "TLS · session resumption and 0-RTT",
-      "at the cost of the first request being replayable",
+      "Resuming an earlier session can take zero round trips, but the first",
     ],
     [
       "HTTP · the request line (RFC 9112)",
-      "the first time in this whole sequence that the thing you are asking for is named",
+      "the path names what you want, for the first time in this whole",
       "GET / HTTP/1.1",
     ],
     [
       "HTTP · the Host header (RFC 9110)",
-      "the reason one IP address can serve a thousand sites",
+      "this header says which site on it, so one IP address can serve a",
       "Host: example.com",
     ],
-    [
-      "HTTP · status codes",
-      "Four classes, and the first digit is most of what you need",
-      "200 OK",
-    ],
+    ["HTTP · status codes", "The first digit is usually enough", "200 OK"],
     [
       "HTTP · message framing",
-      "cannot tell the end of this response from the start of the next",
+      "Without it the receiver cannot tell where this response ends and the",
       "Content-Length",
     ],
     [
       "HTTP/2 and HTTP/3 (RFC 9113, RFC 9114)",
-      "binary, compressed, many requests interleaved on one connection",
+      "binary, compressed, with many requests interleaved on one connection",
       "HTTP/3",
     ],
     [
       "NAT · address and port translation (RFC 3022)",
-      "there is one public address out there and several machines behind it",
+      "At the router it gets new MACs, as at every hop, plus a new source",
       "203.0.113.7",
     ],
     [
       "NAT · the translation table",
-      "anything arriving for 61001 is turned back into 54312",
+      "anything arriving for 61001 is changed back to 54312 and sent to",
       "conntrack",
     ],
     [
       "NAT · why inbound needs a forwarded port",
-      "an unannounced connection from outside matches nothing and is dropped",
+      "There is no row until a machine inside starts a connection, so an",
     ],
     [
       "Troubleshooting · reading a failure by layer",
@@ -1889,31 +1914,28 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "Performance · round trips and latency",
-      "four separate exchanges have to complete in sequence",
+      "The cost is four exchanges that must complete in sequence before any",
       "time_appconnect",
     ],
     [
       "MTU and header overhead",
-      "seventy-five bytes, of which fifty-four are addressing",
+      "The frame on the first cable is 75 bytes, 54 of them addressing",
       "mtu 1500",
     ],
     [
       "Performance · connection reuse",
-      "skips DNS, TCP and TLS entirely and costs one round trip instead of four",
+      "A second request on the same connection skips DNS, TCP and TLS and",
     ],
   ];
 
   /** what a reader must meet in standing prose, without a click */
   const CORE: [string, string][] = [
-    [
-      "two addresses, not one",
-      "The MAC addresses a cable. The IP addresses a machine",
-    ],
+    ["two addresses, not one", "The MAC address is for this cable"],
     [
       "the next hop is not the destination",
-      "the destination MAC is the router's, and the destination IP is the server's",
+      "In the same frame, the destination MAC is the router's and the",
     ],
-    ["ARP comes before anything", "Layer 3 cannot move a byte on its own"],
+    ["ARP comes before anything", "IP cannot send a packet on its own"],
     [
       "DNS is a separate request",
       "DNS is a separate request that must finish before yours starts",
@@ -1924,12 +1946,15 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "the handshake costs a round trip",
-      "TCP's guarantee costs one full round trip before a byte of data moves",
+      "TCP costs one round trip before any data moves",
     ],
-    ["TLS makes two promises", "TLS proves who, then hides what"],
+    [
+      "TLS makes two promises",
+      "TLS proves who the server is, then encrypts the traffic",
+    ],
     [
       "encryption does not hide the conversation",
-      "Encryption hides the bytes. It does not hide the conversation",
+      "Encryption hides the content, not who is talking, when, or how much",
     ],
     [
       "HTTP is a line and some headers",
@@ -1937,13 +1962,13 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "what NAT actually does",
-      "Four fields rewritten, two checksums redone, one row in a table",
+      "Four fields rewritten, two checksums recomputed, one row added to a",
     ],
-    ["a packet is not a parcel", "It is rewritten at every hop"],
     [
-      "the addressing is most of a small packet",
-      "Every layer costs bytes at the front",
+      "a packet is not a parcel",
+      "Every hop rewrites the packet, and the NAT also changes its return",
     ],
+    ["the addressing is most of a small packet", "Every layer adds a header"],
     ["an error names its layer", "The error names the layer"],
     ["distance is the cost", "Nearly all of a page load is distance and setup"],
   ];

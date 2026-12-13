@@ -80,7 +80,7 @@ export const HOSTS: Host[] = [
     role: "where the playbook is, and all the thinking",
     groups: [],
     about:
-      "This is the only machine with Ansible installed. It holds the inventory, works out every variable, fills in every template, builds every module and reads every reply. The managed hosts only receive finished Python; they know nothing about the play they are part of. Nothing is installed on them to make this work, which is what agentless means.",
+      "This is the only machine with Ansible installed. It holds the inventory, resolves variables, renders templates, builds modules and reads replies. The managed hosts only receive finished Python and know nothing about the play. Nothing is installed on them for this, which is why Ansible is called agentless.",
     python: "/usr/bin/python3.12",
     facts: [],
     x: 0.07,
@@ -90,10 +90,10 @@ export const HOSTS: Host[] = [
     id: "web1",
     name: "web1",
     fqdn: "web1.example.net",
-    role: "bare — every task has work to do",
+    role: "new: every task has work to do",
     groups: ["webservers", "prod", "all"],
     about:
-      "A fresh host. nginx is not installed, no config file exists, the port is shut, and the service has never started. So all four tasks change something, and the handler fires. This is the only host here where the run looks like the tutorial.",
+      "A fresh host: nginx is not installed, no config file exists, the port is closed and the service has never started. All four tasks change something and the handler runs.",
     python: "/usr/bin/python3.9",
     facts: [
       { key: "ansible_facts.distribution", value: "Rocky" },
@@ -118,10 +118,10 @@ export const HOSTS: Host[] = [
     id: "web2",
     name: "web2",
     fqdn: "web2.example.net",
-    role: "already done — same tasks, different answers",
+    role: "already configured: same tasks, different results",
     groups: ["webservers", "prod", "all"],
     about:
-      "The same operating system as web1, and the opposite result. nginx is installed, running and enabled, and the port is already open. Three of its four tasks report ok without touching anything. The tasks did not change; the host did, on an earlier run. A verdict describes the host.",
+      "The same OS as web1, with the opposite result. nginx is installed, running and enabled, and the port is open, so three of the four tasks report ok without changing anything. The host changed on an earlier run; the tasks did not.",
     python: "/usr/bin/python3.9",
     facts: [
       { key: "ansible_facts.distribution", value: "Rocky" },
@@ -165,7 +165,7 @@ export const HOSTS: Host[] = [
     role: "another play, another region",
     groups: ["dbservers", "prod", "all"],
     about:
-      "In a second play, so nothing it does overlaps the web tier. Plays always run one after another. It is also in another region, and its link costs twelve times what the others do. That matters because a task without pipelining pays that cost four times instead of once.",
+      "In a second play, so it does not overlap the web tier; plays run in order. It is also in another region, with a link twelve times slower. Without pipelining a task pays that latency four times instead of once.",
     python: "/usr/bin/python3.11",
     facts: [
       { key: "ansible_facts.distribution", value: "Debian" },
@@ -193,14 +193,14 @@ export type Link = {
 export const LINKS: Link[] = [
   {
     host: "web1",
-    medium: "SSH, multiplexed — ControlPersist holds it open for 60s",
+    medium: "SSH, multiplexed: ControlPersist keeps it open for 60s",
     ms: 1.2,
   },
   { host: "web2", medium: "SSH, multiplexed", ms: 1.2 },
   { host: "web3", medium: "SSH, multiplexed", ms: 1.4 },
   {
     host: "db1",
-    medium: "SSH, multiplexed — another region, and it shows",
+    medium: "SSH, multiplexed, to another region",
     ms: 14,
   },
 ];
@@ -220,7 +220,7 @@ export const GROUPS: { name: string; members: string[]; note: string }[] = [
   {
     name: "prod",
     members: ["webservers", "dbservers"],
-    note: "a group made of other groups — `prod:children`",
+    note: "a group whose members are groups: `prod:children`",
   },
   {
     name: "all",
@@ -675,7 +675,7 @@ const transport = (
       name: "Run",
       where: "target",
       summary:
-        "The script unpacks itself into a temp directory, imports `AnsibleModule`, reads the arguments inside it, does the work, and prints exactly one JSON object. Then it deletes itself.",
+        "The script unpacks itself into a temp directory, imports `AnsibleModule`, reads its arguments, does the work, and prints one JSON object. Then it deletes itself.",
       lines: [
         { text: `${h.python} -c "import sys; …"`, note: "run as root" },
         {
@@ -695,7 +695,7 @@ const verdictStage = (
   name: "Verdict",
   where: "control",
   summary:
-    "The control node reads one key. `changed` decides the colour, the recap column, and whether a handler is queued. The module decides what it holds, not the playbook.",
+    "The control node reads one key. `changed` sets the colour, the recap column, and whether a handler is queued. The module sets its value, not the playbook.",
   lines: [
     { text: `"changed": ${verdict === "changed"}`, note: why },
     ...(notified

@@ -421,7 +421,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     o("plain", "  the page      3 ms   actually moving the bytes"),
     o(
       "note",
-      "four round trips before one byte of HTML. that is what Part II draws",
+      "four round trips before one byte of HTML. the simulation below draws them",
     ),
   ],
 };
@@ -466,49 +466,49 @@ export type Step = {
 export const STEPS: Step[] = [
   {
     n: 1,
-    title: "One name, one wish",
-    lead: "You type `example.com` and press return. Nothing in that sentence is an address. It does not say which cable, which machine, or which program on that machine; the far end has never heard of you, and the two of you have no language in common yet. Everything on this page exists to close that gap, and nearly all of it finishes before a single byte of the page comes back.",
+    title: "One name",
+    lead: "You type `example.com` and press return. That is not an address: it does not say which cable, which machine or which program. The server has never heard of you. This page covers how that gap is closed, and nearly all of it happens before the first byte of the page comes back.",
     keywords: [
       {
         word: "the stack",
         idea: true,
-        what: "Four or five layers, each solving exactly one problem and handing the rest down. Nobody designed it in one go, which is why it fits together the way a town does rather than the way a machine does.",
+        what: "Four or five layers, each solving one problem and passing the rest down. It grew piece by piece rather than being designed at once.",
       },
       {
         word: "encapsulation",
         idea: true,
-        what: "Each layer wraps what the one above handed it, adds its own header, and does not look inside. That is why a router can forward a packet it cannot read, and why a switch can forward one addressed to a country it has never heard of.",
+        what: "Each layer wraps what the layer above gave it in its own header and does not look inside. That is why a router can forward a packet it cannot read.",
       },
     ],
     takeaway:
-      "A URL is a wish. The stack is the machinery that turns it into bytes on one specific wire.",
+      "A URL names what you want. The stack turns it into bytes on one specific wire.",
   },
   {
     n: 2,
     title: "The URL, taken apart",
-    lead: "Before anything leaves the machine, the browser splits that line into parts, and each part is answered by a different piece of the stack. Two of them never leave the laptop at all. Knowing which is which is the difference between guessing at a failure and reading it.",
+    lead: "Before anything is sent, the browser splits the URL into parts, and a different layer handles each. Two parts never leave the laptop. Knowing which is which turns a failure from a guess into a reading.",
     keywords: [
       {
         word: "https",
-        what: "The scheme. It decides two things at once: the default port (443) and that there will be a TLS handshake before a word of HTTP is spoken.",
+        what: "The scheme. It sets the default port (443) and means a TLS handshake comes before any HTTP.",
       },
       {
         word: "example.com",
-        what: "The host, and the only part of the line that needs DNS. It is also the only part the server is told about explicitly, in the `Host:` header, because one address may serve hundreds of names.",
+        what: "The host, the only part that needs DNS. It is also sent to the server in the `Host:` header, because one address may serve hundreds of names.",
       },
       {
         word: ":443",
-        what: "The port. Usually absent, because the scheme implies it. Write `:8443` and the browser connects there instead and TLS still happens — the scheme decides the protocol, not the number.",
+        what: "The port. Usually left out, because the scheme implies it. With `:8443` the browser connects there and still uses TLS: the scheme sets the protocol, not the port.",
       },
       {
         word: "/index.html",
-        what: "The path. Meaningless until a connection exists: it is the first line of the request, not part of the addressing.",
+        what: "The path. It is the first line of the request, not part of the addressing.",
         without:
-          "A path is not a file. The server may serve a file, or a database row, or nothing at all, and the URL cannot tell you which.",
+          "A path is not a file. The server may return a file, a database row or nothing, and the URL cannot tell you which.",
       },
       {
         word: "#top",
-        what: "The fragment. It is never sent. The browser keeps it, fetches the whole document and then scrolls — which is why a server log can never tell you which section someone read.",
+        what: "The fragment. It is never sent: the browser fetches the whole document and then scrolls. A server log cannot show which section someone read.",
       },
     ],
     insets: [
@@ -524,7 +524,7 @@ export const STEPS: Step[] = [
           "    │          └ host · the only part DNS is asked about",
           "    └ scheme · which protocol, and therefore which default port",
         ],
-        note: "Two of the seven parts never cross a wire. The fragment stays in the browser, and the port is usually implied rather than written.",
+        note: "Two of the seven parts never cross a wire: the fragment stays in the browser, and the port is usually implied.",
       },
     ],
     takeaway:
@@ -532,8 +532,8 @@ export const STEPS: Step[] = [
   },
   {
     n: 3,
-    title: "Two addresses, and why there are two",
-    lead: "Every interface here has two addresses, and they are not alternatives. A MAC address is burned into the card, flat, and means nothing beyond the cable it is plugged into. An IP address is handed out, hierarchical, and means the same thing everywhere on earth. The first three fields of the frame are the near one — so the rail starts there.",
+    title: "Two addresses",
+    lead: "Every interface has two addresses, and both are needed. A MAC address is fixed in the card, flat, and means nothing beyond its own cable. An IP address is handed out, hierarchical, and means the same thing everywhere. The frame's first three fields are the MAC part, so the rail starts there.",
     shell: [
       { text: "$ ip -br link show eth0", note: "the address of the card" },
       { text: "$ ip -br addr show eth0", note: "the address of the machine" },
@@ -541,31 +541,31 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "a4:83:e7:1c:9d:40",
-        what: "Six bytes. The first three are the OUI, bought from the IEEE by whoever made the card; the last three are theirs to assign. There is no structure to route on, which is exactly why MACs do not leave the cable.",
+        what: "Six bytes. The first three are the OUI, bought from the IEEE by the card's maker; the maker assigns the last three. There is no structure to route on, so MACs stay on their cable.",
       },
       {
         word: "Destination MAC",
-        what: "The next device on this wire — here the router, not the server. The server's address is nowhere in this header and will not appear until the IP one does.",
+        what: "The next device on this wire: the router, not the server. The server's address is not in this header; it appears in the IP header.",
         without:
-          "This is the field people get wrong. The destination MAC and the destination IP almost never name the same machine.",
+          "A common mistake: the destination MAC and the destination IP almost never name the same machine.",
       },
       {
         word: "EtherType",
-        what: "Two bytes saying what the next header is: `0x0800` for IPv4, `0x0806` for ARP, `0x86dd` for IPv6. Without it the rest of the frame is a pile of bytes with no grammar.",
+        what: "Two bytes saying what the next header is: `0x0800` for IPv4, `0x0806` for ARP, `0x86dd` for IPv6. Without it the receiver cannot parse the rest.",
       },
       {
         word: "192.168.1.42/24",
-        what: "The address, and how much of it is the network. `/24` means the first 24 bits — so 192.168.1.anything is on this wire, and everything else is not.",
+        what: "The address, and how much of it is the network. `/24` means the first 24 bits, so 192.168.1.anything is on this wire and everything else is not.",
       },
       {
         word: "a broadcast domain",
         idea: true,
-        what: "Everything one frame can reach without a router. The switch extends it; the router ends it. That boundary is the one that matters, and it is invisible in every diagram that draws the house as a cloud.",
+        what: "Everything one frame can reach without a router. A switch extends it; a router ends it. Diagrams that draw the house as a cloud hide this boundary.",
       },
     ],
     insets: [
       {
-        title: "same wire, or not: the only sum that matters",
+        title: "same wire or not",
         body: [
           "  address   192.168.1.42    11000000 10101000 00000001 00101010",
           "  mask /24                  ████████ ████████ ████████",
@@ -574,16 +574,16 @@ export const STEPS: Step[] = [
           "  192.168.1.1     first 24 bits match  → same wire, speak directly",
           "  93.184.216.34   they do not          → give it to the router",
         ],
-        note: "The laptop does this sum for every packet it sends. The answer decides whether the destination MAC is the server's or the router's, and nothing else in the frame changes.",
+        note: "The laptop does this check for every packet. The result decides whether the destination MAC is the server's or the router's; nothing else in the frame changes.",
       },
     ],
     takeaway:
-      "The MAC addresses a cable. The IP addresses a machine. A frame carries both because both questions have to be answered.",
+      "The MAC address is for this cable; the IP address is for the machine. A frame carries both.",
   },
   {
     n: 4,
     title: "ARP · who has 192.168.1.1?",
-    lead: "The laptop has just worked out that the frame must go to the router, and it has a problem: it knows the router's IP address and cannot put an IP address on a cable. Ethernet carries MACs. So before anything else happens, it shouts the question at every machine on the segment and waits for one of them to own up.",
+    lead: "The frame must go to the router, but the laptop only knows the router's IP address, and Ethernet carries MACs. So it shouts the question at every machine on the segment and waits for the owner to answer.",
     shell: [
       {
         text: "$ ip neigh",
@@ -597,26 +597,26 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "ff:ff:ff:ff:ff:ff",
-        what: "The broadcast address. A switch does not look this one up — it floods it out of every port it has, which is the one thing a switch does that costs everybody something.",
+        what: "The broadcast address. A switch does not look it up; it floods it out of every port, which costs every machine on the segment.",
       },
       {
         word: "who-has 192.168.1.1 tell 192.168.1.42",
-        what: "The whole of an ARP request: here is my IP and my MAC, whoever holds that IP please answer. Opcode 1 is the question, opcode 2 the reply.",
+        what: "The whole ARP request: my IP and MAC are these, whoever holds that IP please answer. Opcode 1 is the question, opcode 2 the reply.",
       },
       {
         word: "REACHABLE",
-        what: "The cache state. Confirmed recently, so it is used without asking. `STALE` means it has not been confirmed lately and will be checked before it is trusted again.",
+        what: "The cache state. Confirmed recently, so it is used without asking. `STALE` means it will be checked again before use.",
         without:
-          "Without a cache every single packet would begin with a broadcast, and a busy segment would spend most of its time shouting.",
+          "Without a cache every single packet would begin with a broadcast, and a busy segment would be mostly broadcasts.",
       },
       {
         word: "ip neigh",
-        what: "Modern Linux for what `arp -a` used to print. Same table, and the same table IPv6 fills in with Neighbour Discovery instead.",
+        what: "The modern Linux form of `arp -a`. IPv6 fills the same table with Neighbour Discovery.",
       },
       {
         word: "trust",
         idea: true,
-        what: "Nothing here is authenticated. Whoever answers first is believed, and a machine that answers for an address it does not hold now sees that traffic. That is ARP spoofing, and the protocol has no defence against it.",
+        what: "Nothing here is authenticated. Whoever answers first is believed, so a machine that answers for an address it does not hold receives that traffic. That is ARP spoofing, and the protocol cannot prevent it.",
       },
     ],
     insets: [
@@ -628,16 +628,16 @@ export const STEPS: Step[] = [
           "  3     f0:9f:c2:11:aa:01   the router's reply",
           "  4     —                   the printer has never spoken",
         ],
-        note: "A switch learns from source addresses alone, and it never learns about a machine that stays silent. A frame for the printer is flooded out of every port, every time, until it says something.",
+        note: "A switch learns from source addresses alone, so it never learns a machine that stays silent. Frames for the printer are flooded out of every port until it sends something.",
       },
     ],
     takeaway:
-      "Layer 3 cannot move a byte on its own. Every IP packet needs a layer-2 answer first, and ARP is how it is got.",
+      "IP cannot send a packet on its own. Each one needs a MAC address first, and ARP finds it.",
   },
   {
     n: 5,
     title: "DNS · the name becomes an address",
-    lead: "Now the other address. `example.com` is not routable; 93.184.216.34 is. Turning one into the other is a complete request of its own — its own packets, its own server, its own round trip — and it has to finish before the real request can begin. That is why a slow resolver makes every site feel slow.",
+    lead: "Now the other address. `example.com` is not routable; 93.184.216.34 is. Turning one into the other is a complete request of its own, with its own packets, server and round trip, and it must finish before the real request starts. A slow resolver makes every site slow.",
     shell: [
       {
         text: "$ cat /etc/resolv.conf",
@@ -649,30 +649,30 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "A",
-        what: 'The record type: a name to an IPv4 address. `AAAA` is the same thing for IPv6, `CNAME` says "ask about this other name instead", `MX` says where mail goes.',
+        what: "The record type: a name to an IPv4 address. `AAAA` is the same for IPv6, `CNAME` points to another name, `MX` says where mail goes.",
       },
       {
         word: "86400",
-        what: "The TTL, in seconds — how long this answer may be cached. One day here. It is also why a DNS change does not take effect everywhere at once, and why the TTL is lowered before a planned move.",
+        what: "The TTL in seconds: how long this answer may be cached. One day here. This is why a DNS change spreads slowly, and why the TTL is lowered before a planned move.",
       },
       {
         word: "1.1.1.1#53",
-        what: "The resolver that was asked, and the port. Port 53, over UDP, because a question and an answer that fit in one packet each do not need a connection.",
+        what: "The resolver that was asked, and its port: 53, over UDP, because one question and one answer each fit in a packet.",
         without:
-          "An answer too big for one datagram sets the truncated bit, and the resolver asks again over TCP. DNS has always had both.",
+          "An answer too big for one datagram sets the truncated bit, and the resolver retries over TCP.",
       },
       {
         word: "a recursive resolver",
         idea: true,
-        what: "The machine that does the asking around on your behalf. Your laptop asks one question; the resolver may ask three, and caches the answers so the next person asks none.",
+        what: "The server that does the lookups for you. Your laptop asks one question; the resolver may ask three, and caches the answers for the next client.",
       },
       {
         word: "/etc/resolv.conf",
-        what: "Where the laptop was told which resolver to use — usually by DHCP, from the router, at the moment it joined the network.",
+        what: "Where the laptop's resolver is set, usually by the router's DHCP when the laptop joined the network.",
       },
       {
         word: "Source address",
-        what: "Now that there is an address for the far end, the IP header can be written: where this packet is from, where it is going, and which protocol is inside. Those three never change between here and the server — unlike the MACs, which change at every hop.",
+        what: "With the server's address known, the IP header can be written: source, destination, and which protocol is inside. These stay the same all the way to the server, unlike the MACs, which change at every hop.",
       },
     ],
     insets: [
@@ -685,16 +685,16 @@ export const STEPS: Step[] = [
           "  com.         NS   a.gtld-servers.net.      who handles example.com?",
           "  example.com. A    93.184.216.34            and the answer",
         ],
-        note: "Three questions, from the most general to the most specific, and none of the three servers knows the whole answer. The resolver did all of this once; the TTL means nobody repeats it for a day.",
+        note: "Three questions, from most general to most specific; none of the three servers knows the whole answer. The TTL means the resolver does this once a day.",
       },
     ],
     takeaway:
-      "DNS is a separate request that must finish before yours starts. It is also the one most often at fault.",
+      "DNS is a separate request that must finish before yours starts, and the most common thing to fail.",
   },
   {
     n: 6,
     title: "The next hop is not the destination",
-    lead: "Here is the sentence that unlocks everything else: the destination MAC is the router's, and the destination IP is the server's, in the same frame, at the same time. The IP addresses say where this is ultimately going. The MACs say who hands it on next. Only one of the two is rewritten at every hop.",
+    lead: "In the same frame, the destination MAC is the router's and the destination IP is the server's. The IP addresses say where the packet is going; the MACs say who handles it next. Only the MACs are rewritten at every hop.",
     shell: [
       { text: "$ ip route", note: "the whole decision, two lines long" },
       { text: "$ traceroute -n example.com", note: "the hops, made to answer" },
@@ -702,33 +702,33 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "default via 192.168.1.1",
-        what: "The route of last resort. Anything that matches no other line goes here — which, on a laptop, is the entire internet.",
+        what: "The route of last resort. Anything that matches no other line goes here, which on a laptop is the whole internet.",
       },
       {
         word: "longest prefix match",
         idea: true,
-        what: "When two routes match, the more specific one wins. `192.168.1.0/24` beats `0.0.0.0/0` for a local address, and that single rule is how every routing table on earth is read.",
+        what: "When two routes match, the more specific one wins. `192.168.1.0/24` beats `0.0.0.0/0` for a local address. Every routing table is read this way.",
       },
       {
         word: "TTL",
-        what: "Time to live: a hop counter, not a clock. Every router subtracts one, and at zero the packet is dropped and an ICMP message is sent back. It is the only thing standing between a routing loop and a packet that circles forever.",
+        what: "Time to live: a hop counter, not a clock. Each router subtracts one; at zero the packet is dropped and an ICMP message is sent back. It stops packets circling forever in a routing loop.",
       },
       {
         word: "Header checksum",
-        what: "Covers the IP header only, not the data. It has to be recomputed at every single hop, because the TTL that was just decremented is inside it.",
+        what: "Covers the IP header only, not the data. It is recomputed at every hop, because the TTL inside it changes.",
       },
       {
         word: "Don't fragment",
-        what: "A flag asking routers not to cut the packet up. If one is too big for the next link, it is dropped and an ICMP message says so — which is how a sender discovers the smallest link on the path.",
+        what: "A flag asking routers not to fragment the packet. If it is too big for the next link it is dropped and an ICMP message says so, which is how a sender finds the smallest link on the path.",
       },
       {
         word: "Total length",
-        what: "Header plus payload, in bytes. Ethernet carries no length of its own, so this field is the only place the size is written down.",
+        what: "Header plus payload, in bytes. Ethernet has no length field, so the size is written only here.",
       },
     ],
     insets: [
       {
-        title: "how traceroute makes a router confess",
+        title: "how traceroute works",
         body: [
           "  send with TTL 1   →  first router drops it, replies: Time Exceeded",
           "  send with TTL 2   →  second router drops it, replies: Time Exceeded",
@@ -736,38 +736,38 @@ export const STEPS: Step[] = [
           "  ...                                                              ",
           "  send with TTL 9   →  the server answers for itself",
         ],
-        note: "There is no trace protocol. Traceroute abuses the hop counter, one packet per hop, and prints whoever complains. A row of asterisks means a router chose not to complain — it is forwarding fine and simply declining to speak.",
+        note: "There is no trace protocol. Traceroute sends packets with TTL 1, 2, 3 and so on, and prints each router that reports the drop. A row of asterisks means that router forwards traffic but does not reply.",
       },
     ],
     takeaway:
-      "The MACs change at every hop. The IP addresses do not. That is the entire division of labour between layers 2 and 3.",
+      "The MACs change at every hop. The IP addresses do not. That is the split between layers 2 and 3.",
   },
   {
     n: 7,
     title: "Ports · one address, many programs",
-    lead: "The packet can now reach the right machine, which has perhaps forty programs on it waiting for something. The address gets it through the door; the port says which desk. And because the laptop picks its own number for each conversation, two connections to the same server stay separate without either end having to think about it.",
+    lead: "The packet can now reach the server, which may have forty programs waiting. The address finds the machine; the port finds the program. The laptop picks its own port for each connection, so two connections to the same server stay separate.",
     shell: [
       { text: "$ ss -tnp", note: "every open connection, and whose it is" },
     ],
     keywords: [
       {
         word: "443",
-        what: "The destination port — where a listening web server is. Anything under 1024 is a well-known port that only root may bind, which is a convention from a time when that still meant something.",
+        what: "The destination port, where the web server listens. Ports under 1024 are well-known ports that only root may bind.",
       },
       {
         word: "54312",
-        what: "The source port, picked at random by the laptop out of its ephemeral range (`32768-60999` on Linux, in `/proc/sys/net/ipv4/ip_local_port_range`). Nobody chose it and nothing depends on it except this one conversation.",
+        what: "The source port, picked at random from the laptop's ephemeral range (`32768-60999` on Linux, in `/proc/sys/net/ipv4/ip_local_port_range`). Only this connection uses it.",
       },
       {
         word: "the four-tuple",
         idea: true,
-        what: "Source address, source port, destination address, destination port. That quadruple IS the connection — it is what the kernel looks a packet up by, and the only reason two downloads from the same site do not get mixed together.",
+        what: "Source address, source port, destination address, destination port. These four identify the connection: the kernel looks up each packet by them, and they keep two downloads from the same site apart.",
       },
       {
         word: "Protocol",
-        what: "In the IP header, `6` means a TCP header comes next and `17` means UDP. Ports are a transport-layer idea; IP itself has none, which is why this field has to exist.",
+        what: "In the IP header, `6` means a TCP header follows and `17` means UDP. IP has no ports, so this field says which transport to hand the packet to.",
         without:
-          "UDP has ports and nothing else — no ordering, no retries, no connection. That is why DNS used it: one question, one answer, no setup worth paying for.",
+          "UDP has ports and nothing else: no ordering, retries or connection. DNS uses it because one question and one answer need no setup.",
       },
     ],
     insets: [
@@ -779,16 +779,16 @@ export const STEPS: Step[] = [
           "   80  HTTP        3306  MySQL",
           "  123  NTP         5432  PostgreSQL",
         ],
-        note: "A number under 1024 is assigned by IANA and means something. A number above 32768 was almost certainly picked at random a moment ago and means nothing at all.",
+        note: "Numbers under 1024 are assigned by IANA. Numbers above 32768 are almost always random source ports.",
       },
     ],
     takeaway:
-      "An address finds the machine. A port finds the program. Both ends of both is the connection itself.",
+      "An address finds the machine. A port finds the program. Both addresses and both ports together identify the connection.",
   },
   {
     n: 8,
-    title: "Three packets, and a stream exists",
-    lead: "TCP promises that bytes arrive, in order, exactly once — over a network that offers none of those things. The price is paid up front: three packets carrying no data at all, whose only job is to agree where the counting starts. Watch a capture of them and the rest of TCP stops being mysterious.",
+    title: "The TCP handshake",
+    lead: "TCP delivers bytes in order, exactly once, over a network that guarantees none of that. It starts with three packets that carry no data and only agree where counting starts. Read these in a capture and the rest of TCP follows.",
     shell: [
       {
         text: "$ tcpdump -ni eth0 'tcp port 443'",
@@ -798,29 +798,29 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "Flags",
-        what: "One byte of them. `SYN` opens, `ACK` acknowledges, `FIN` closes politely, `RST` slams the door, `PSH` says deliver this to the program now rather than waiting for more.",
+        what: "One byte. `SYN` opens, `ACK` acknowledges, `FIN` closes, `RST` aborts, `PSH` asks for immediate delivery to the program.",
       },
       {
         word: "Sequence number",
-        what: "Counts BYTES, not packets, and starts from a random number rather than zero — because a predictable start is a connection a stranger can inject into.",
+        what: "Counts bytes, not packets, and starts from a random number, because a predictable start lets an outsider inject data.",
       },
       {
         word: "Acknowledgement",
-        what: "The next byte expected, not the last one received. Everything below it has arrived; anything above it has not, or not yet.",
+        what: "The next byte expected, not the last received. Everything below it has arrived; anything above it has not yet.",
         without:
-          'Nothing is acknowledged individually. One number says "everything up to here", which is why a single lost segment stalls the ones behind it.',
+          "Nothing is acknowledged individually. One number means everything up to here, so one lost segment holds up those behind it.",
       },
       {
         word: "Window",
-        what: "How many more bytes this side is willing to accept before it hears back. It is free space in a buffer, published on every packet, and it is how a fast sender is kept from drowning a slow reader.",
+        what: "How many more bytes this side can accept before it replies: the free buffer space, sent on every packet. It keeps a fast sender from overwhelming a slow reader.",
       },
       {
         word: "mss 1460",
-        what: "The largest segment this side will accept, offered in a TCP option on the SYN. It is 1500 minus 20 bytes of IP header and 20 of TCP — the one piece of arithmetic worth memorising.",
+        what: "The largest segment this side will accept, offered as a TCP option on the SYN. 1500 minus 20 bytes of IP header and 20 of TCP.",
       },
       {
         word: "Checksum",
-        what: "Covers the TCP header, the data, AND a pseudo-header made of the two IP addresses. It is the one place two layers are deliberately not independent, and it is why a NAT that rewrites an address must fix this number too.",
+        what: "Covers the TCP header, the data and a pseudo-header holding both IP addresses. So a NAT that rewrites an address must also fix this checksum.",
       },
     ],
     insets: [
@@ -833,16 +833,16 @@ export const STEPS: Step[] = [
           "  ────",
           "  1460   MSS, the most data one segment can hold",
         ],
-        note: "Add a VPN or a tunnel and every one of those packets grows a second header, so the real MSS drops. A path that works for small requests and hangs on large ones is almost always this.",
+        note: "A VPN or tunnel adds a second header to every packet, so the real MSS is smaller. When small requests work and large ones hang, this is usually why.",
       },
     ],
     takeaway:
-      "TCP's guarantee costs one full round trip before a byte of data moves. Everything after it is bookkeeping on those numbers.",
+      "TCP costs one round trip before any data moves. After that it is bookkeeping on these numbers.",
   },
   {
     n: 9,
-    title: "A key agreed in the open",
-    lead: "Everything so far has been readable by every device it passed. TLS fixes that, over the same connection, with an exchange in which both sides end up holding the same key without ever sending it — and in which the server has to prove, before anything is trusted, that it really is the name you asked for. Two different promises, often confused for one.",
+    title: "TLS encrypts the connection",
+    lead: "Everything so far is readable by every device on the path. TLS fixes that on the same connection. Both sides derive the same key without sending it, and the server proves it owns the name you asked for. These are two separate guarantees.",
     shell: [
       {
         text: "$ openssl s_client -connect example.com:443 -servername example.com",
@@ -852,29 +852,29 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "ClientHello",
-        what: "The first TLS message: the versions and ciphers on offer, a random number, and — in TLS 1.3 — a key share sent speculatively so the whole thing fits in one round trip.",
+        what: "The first TLS message: the versions and ciphers offered, a random number, and in TLS 1.3 a key share sent early so the handshake takes one round trip.",
       },
       {
         word: "SNI",
-        what: "Server Name Indication: the hostname, sent in the clear in that first message, so a server holding a hundred certificates knows which one to present. It is the thing a tap still learns about you after everything else is encrypted.",
+        what: "Server Name Indication: the hostname, sent in the clear in the first message so a server with many certificates knows which to present. An observer can still read it after everything else is encrypted.",
       },
       {
         word: "TLSv1.3",
-        what: "One round trip to a working connection, against two for TLS 1.2, and the certificate itself is now encrypted. Everything before 1.2 is broken and has been turned off.",
+        what: "One round trip to a working connection, against two for TLS 1.2, and the certificate is now encrypted. Versions before 1.2 are broken and disabled.",
         without:
-          "Resuming an earlier session can cost zero round trips, at the cost of the first request being replayable. That trade is why 0-RTT is usually allowed only for reads.",
+          "Resuming an earlier session can take zero round trips, but the first request can then be replayed, so 0-RTT is usually allowed only for reads.",
       },
       {
         word: "Verify return code: 0",
-        what: "The chain checked out: signed by someone your machine already trusts, within its dates, and the name matches the one you asked for. Any other number is a refusal, and browsers refuse by default.",
+        what: "The chain checked out: signed by an authority your machine trusts, within its dates, and for the name you asked for. Any other code is a failure, and browsers refuse by default.",
       },
       {
         word: "ALPN",
-        what: "Negotiated inside the handshake: `h2` for HTTP/2, `http/1.1` otherwise. The protocol is chosen before the first request, which saves a round trip of asking.",
+        what: "Negotiated in the handshake: `h2` for HTTP/2, otherwise `http/1.1`. The protocol is settled before the first request, saving a round trip.",
       },
       {
         word: "Record type",
-        what: "`23` is application data — the only record type a tap sees after the handshake. The length is in the clear; the contents are not.",
+        what: "`23` is application data, the only record type visible after the handshake. The length is in the clear; the contents are not.",
       },
     ],
     insets: [
@@ -886,10 +886,10 @@ export const STEPS: Step[] = [
           "  ←  Certificate   the proof of the name, already encrypted in TLS 1.3",
           "  →  Finished      both sides hold the same key. one round trip has passed",
         ],
-        note: "Neither side ever sends the key. Each combines its own secret with the other's public share and arrives at the same number — which is why watching every byte of this exchange does not help an eavesdropper.",
+        note: "Neither side sends the key. Each combines its own secret with the other's public share and gets the same number, so recording the exchange does not help an eavesdropper.",
       },
       {
-        title: "what a tap still learns, with TLS working perfectly",
+        title: "what an observer still sees, with TLS working",
         body: [
           "  both IP addresses      who is talking to whom",
           "  both port numbers      that it is HTTPS",
@@ -897,16 +897,16 @@ export const STEPS: Step[] = [
           "  record sizes           roughly how big the page is",
           "  timing                 when, how often, and for how long",
         ],
-        note: "Encryption hides the bytes. It does not hide the conversation. Every one of these is visible to anything on the path, which is most of what traffic analysis is.",
+        note: "Encryption hides the content, not who is talking, when, or how much. Anything on the path sees these; that is what traffic analysis uses.",
       },
     ],
     takeaway:
-      "TLS proves who, then hides what. The certificate is the first promise and the key exchange is the second.",
+      "TLS proves who the server is, then encrypts the traffic. The certificate does the first; the key exchange does the second.",
   },
   {
     n: 10,
     title: "The request, and the page",
-    lead: "Fifty-four bytes of addressing and one handshake later, the thing you actually wanted goes out: a line, a few headers, a blank line. It is the oldest and plainest protocol in the stack, and on this wire it is inside a TLS record, so the rail shows it greyed — the laptop knows it, the cable never carried it.",
+    lead: "After 54 bytes of addressing and the handshake, the request goes out: a line, a few headers, a blank line. On this wire it is inside a TLS record, so the rail shows it greyed: the laptop has it, but the cable carries only ciphertext.",
     shell: [
       {
         text: "$ curl -v --http1.1 https://example.com/",
@@ -916,46 +916,46 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "GET / HTTP/1.1",
-        what: "Method, path, version. The method says what kind of thing you want done; the path is the first time in this whole sequence that the thing you are asking for is named.",
+        what: "Method, path, version. The method says what to do; the path names what you want, for the first time in this whole sequence.",
       },
       {
         word: "Host: example.com",
-        what: "Required since HTTP/1.1, and the reason one IP address can serve a thousand sites. The connection reached a machine; this header says which site on it you meant.",
+        what: "Required since HTTP/1.1. The connection reached a machine; this header says which site on it, so one IP address can serve a thousand sites.",
         without:
-          "Leave it out of an HTTP/1.1 request and a correct server answers `400 Bad Request`, because it genuinely cannot know what you asked for.",
+          "Without it, a correct server answers an HTTP/1.1 request with `400 Bad Request`, because it cannot know which site you meant.",
       },
       {
         word: "200 OK",
-        what: "The status line. `2xx` worked, `3xx` go elsewhere, `4xx` your fault, `5xx` theirs. Four classes, and the first digit is most of what you need.",
+        what: "The status line. `2xx` worked, `3xx` go elsewhere, `4xx` client error, `5xx` server error. The first digit is usually enough.",
       },
       {
         word: "Content-Length",
-        what: "How many bytes of body follow the blank line. Without it the receiver cannot tell the end of this response from the start of the next one on the same connection.",
+        what: "How many bytes of body follow the blank line. Without it the receiver cannot tell where this response ends and the next begins on the same connection.",
       },
       {
         word: "HTTP/2",
-        what: "Same methods, same headers, same status codes — a different way of putting them on the wire: binary, compressed, many requests interleaved on one connection. HTTP/3 does the same over QUIC, on UDP, with TLS built in.",
+        what: "The same methods, headers and status codes, encoded differently: binary, compressed, with many requests interleaved on one connection. HTTP/3 does the same over QUIC on UDP, with TLS built in.",
       },
     ],
     insets: [
       {
-        title: "the part of the rail the wire never carried",
+        title: "what the wire did not carry",
         body: [
           "  on the wire     14 B Ethernet + 20 B IPv4 + 20 B TCP + the TLS record",
           "  in the laptop   GET / HTTP/1.1, Host:, User-Agent:, Accept:, blank line",
           "",
           "  a capture shows the first line. It cannot show the second.",
         ],
-        note: "The rail greys those five fields and counts them as zero bytes, for the same reason: they are what the program meant, not what the cable carried. Every byte count on this page is of the wire.",
+        note: "The rail greys those five fields and counts them as zero bytes, because the cable carried only ciphertext. Every byte count on this page is of the wire.",
       },
     ],
     takeaway:
-      "The whole of HTTP is a line, some headers, a blank line and a body. Everything else is delivery.",
+      "The whole of HTTP is a line, some headers, a blank line and a body.",
   },
   {
     n: 11,
     title: "One address for the whole house",
-    lead: "The frame that leaves the laptop is not the frame that leaves the house. At the router it gets new MACs, as at every hop — and also a new source address and a new source port, because there is one public address out there and several machines behind it. Four fields rewritten, two checksums redone, one row in a table.",
+    lead: "The frame that leaves the laptop is not the frame that leaves the house. At the router it gets new MACs, as at every hop, plus a new source address and port, because several machines share one public address. Four fields rewritten, two checksums recomputed, one row added to a table.",
     shell: [
       {
         text: "$ conntrack -L -p tcp --dport 443",
@@ -965,24 +965,24 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "sport=54312",
-        what: "What the laptop chose, kept in the table. Outbound it becomes 61001; inbound, anything arriving for 61001 is turned back into 54312 and sent to 192.168.1.42.",
+        what: "The laptop's port, kept in the table. Outbound it becomes 61001; anything arriving for 61001 is changed back to 54312 and sent to 192.168.1.42.",
       },
       {
         word: "203.0.113.7",
-        what: "The one address the rest of the internet sees. Every machine in the house shares it, and the port number in the table is the only thing that tells their conversations apart.",
+        what: "The one address the rest of the internet sees. Every machine in the house shares it; the port number in the table tells their connections apart.",
       },
       {
         word: "Checksum",
-        what: "Both of them have to be fixed. The IP header checksum because the source address changed; the TCP checksum because its pseudo-header includes that same address. A NAT that forgot the second would produce packets every receiver silently drops.",
+        what: "Both must be recomputed: the IP header checksum because the source address changed, the TCP checksum because its pseudo-header contains that address. Without the second fix every receiver would drop the packets.",
       },
       {
         word: "inbound",
         idea: true,
-        what: "There is no row until someone inside starts a conversation, so an unannounced connection from outside matches nothing and is dropped. That is a side effect of NAT, not a firewall — but it is why a home machine is not reachable until a port is forwarded on purpose.",
+        what: "There is no row until a machine inside starts a connection, so an unsolicited connection from outside matches nothing and is dropped. This is a side effect of NAT, not a firewall, and it is why a home machine is unreachable until a port is forwarded.",
       },
       {
         word: "IPv6",
-        what: "Enough addresses that no machine has to share one, so the table disappears and a reply finds its own way back. The reason NAT exists at all is that IPv4 ran out of addresses in 2011.",
+        what: "Enough addresses that no machine has to share one, so there is no NAT table and replies route directly. NAT exists because IPv4 ran out of addresses in 2011.",
       },
     ],
     insets: [
@@ -993,16 +993,16 @@ export const STEPS: Step[] = [
           "  switch → router    dst MAC router   src 192.168.1.42:54312   TTL 64",
           "  router → ISP       dst MAC ISP      src 203.0.113.7:61001    TTL 63",
         ],
-        note: "The switch changed nothing at all — it reads layer 2 and forwards. The router rewrote the layer-2 addresses because the old ones were only ever meaningful on the last cable, decremented the hop counter, and swapped the source for its own.",
+        note: "The switch changed nothing: it reads layer 2 and forwards. The router rewrote the MACs, which were only valid on the last cable, decremented the TTL, and replaced the source with its own.",
       },
     ],
     takeaway:
-      "A packet is not a parcel that travels. It is rewritten at every hop, and at one of them its return address changes too.",
+      "Every hop rewrites the packet, and the NAT also changes its return address.",
   },
   {
     n: 12,
-    title: "What a tap actually sees",
-    lead: "Put all of it together and the frame on the first cable is seventy-five bytes, of which fifty-four are addressing: fourteen of Ethernet, twenty of IPv4, twenty of TCP, before one byte of anything you asked for. That ratio is why small packets are expensive and why every protocol since has tried to send fewer, larger ones.",
+    title: "What a capture shows",
+    lead: "The frame on the first cable is 75 bytes, 54 of them addressing: 14 for Ethernet, 20 for IPv4 and 20 for TCP, before any of your data. That overhead makes small packets expensive, which is why protocols try to send fewer, larger ones.",
     shell: [
       {
         text: "$ tcpdump -ni eth0 -X -c1 'tcp port 443'",
@@ -1016,41 +1016,41 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "f09f c211 aa01",
-        what: "The first six bytes of the capture, and the first field of the rail: the router's MAC. Everything on this page is in there, in that order, and the hex pane in Part II will count it out field by field.",
+        what: "The first six bytes of the capture, and the first field of the rail: the router's MAC. Every field on this page appears in the dump in this order.",
       },
       {
         word: "mtu 1500",
-        what: "The largest frame this interface will carry, and the number every other size on the page is derived from. It has been 1500 since Ethernet ran on coaxial cable, for reasons that stopped applying decades ago.",
+        what: "The largest frame this interface will carry; every other size on the page derives from it. It has been 1500 since Ethernet ran on coaxial cable.",
       },
       {
         word: "0x0030",
-        what: "The offset down the left of a hex dump, in bytes from the start of the frame. By byte 54 the addressing is finished and the TLS record has begun — `1703 03` is a record of type 23, version 3.3.",
+        what: "The offset down the left of a hex dump, in bytes from the start of the frame. By byte 54 the addressing is done and the TLS record begins: `1703 03` is record type 23, version 3.3.",
       },
       {
         word: "promiscuous mode",
         idea: true,
-        what: "A card normally discards frames not addressed to it. Told not to, it keeps everything it hears — which on a switch is only broadcasts and its own traffic, and on the old shared-cable Ethernet was everybody's.",
+        what: "A card normally discards frames not addressed to it. In promiscuous mode it keeps everything it receives, which on a switch is only broadcasts and its own traffic; on old shared-cable Ethernet it was everyone's.",
       },
     ],
     insets: [
       {
-        title: "the fifty-four byte tax",
+        title: "54 bytes of headers per packet",
         body: [
           "  bytes 0-13    Ethernet II   dst MAC, src MAC, type",
           "  bytes 14-33   IPv4          version … src and dst addresses",
           "  bytes 34-53   TCP           ports, sequence, flags, window",
           "  bytes 54-     the payload   here, one TLS record",
         ],
-        note: "Fixed, per packet, whether the payload is one byte or fourteen hundred. A protocol that sends a packet per keystroke spends 98% of the wire on envelopes, which is what Nagle's algorithm was invented to stop.",
+        note: "The same per packet, whether the payload is one byte or 1400. Sending one packet per keystroke spends 98% of the wire on headers; Nagle's algorithm was invented to prevent that.",
       },
     ],
     takeaway:
-      "Every layer costs bytes at the front. On a small packet the addressing is most of what you are paying for.",
+      "Every layer adds a header. On a small packet the headers are most of the bytes.",
   },
   {
     n: 13,
-    title: "When it breaks, which layer broke",
-    lead: "The useful thing about a stack is that failures are layered too. A handful of errors, read properly, name the layer before you have opened anything — and the single most useful distinction in the list is between a refusal and a silence, because they mean opposite things.",
+    title: "Which layer failed",
+    lead: "Failures are layered too. Most errors name the layer before you investigate anything. The key distinction is between a refusal and a timeout, because they mean opposite things.",
     shell: [
       { text: "$ curl https://nope.example.com/", note: "nothing resolved" },
       { text: "$ curl https://example.com:8443/", note: "someone said no" },
@@ -1066,25 +1066,25 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "curl: (6)",
-        what: "Could not resolve host. DNS, layer 7 — and nothing else was even attempted. Check the name, then the resolver.",
+        what: "Could not resolve host. DNS failed, so nothing else was attempted. Check the name, then the resolver.",
       },
       {
         word: "curl: (7)",
-        what: "Connection refused. A packet arrived, a machine answered with RST, and nothing was listening on that port. The whole path works; the program is not there.",
+        what: "Connection refused. The machine answered with RST because nothing listens on that port. The path works; the program is not running.",
       },
       {
         word: "curl: (28)",
-        what: "Timed out. The SYN went out and nothing at all came back. That is a firewall dropping it, or a route that goes nowhere — silence is deliberate in a way that a refusal is not.",
+        what: "Timed out. The SYN went out and nothing came back: a firewall dropped it, or the route leads nowhere. Silence is deliberate in a way a refusal is not.",
         without:
-          "Refused in milliseconds means you reached the far end. Timed out after seconds means you are not sure you reached anything.",
+          "Refused in milliseconds means you reached the far end. Timed out after seconds means you cannot tell whether you reached anything.",
       },
       {
         word: "curl: (60)",
-        what: "The certificate did not check out: expired, the wrong name, or signed by nobody your machine trusts. Layers 1 to 4 all worked perfectly.",
+        what: "The certificate failed: expired, wrong name, or signed by no authority your machine trusts. Layers 1 to 4 worked.",
       },
       {
         word: "502",
-        what: "Not a network failure at all. Every layer worked, the request arrived, and the server is telling you that something behind IT failed. A `5xx` is the far end confessing.",
+        what: "Not a network failure. Every layer worked and the request arrived; the server reports that something behind it failed.",
       },
     ],
     insets: [
@@ -1099,7 +1099,7 @@ export const STEPS: Step[] = [
           "  4xx                    layer 7        your request",
           "  5xx                    layer 7        their server",
         ],
-        note: "Work from the bottom only when the top gives you nothing. Most of the time the error has already named the layer, and the instinct to start with `ping` wastes the minute in which it told you.",
+        note: "Start from the bottom only when the error says nothing. Usually it already names the layer, and starting with `ping` ignores that.",
       },
     ],
     takeaway:
@@ -1108,7 +1108,7 @@ export const STEPS: Step[] = [
   {
     n: 14,
     title: "Where the time goes",
-    lead: "Nothing in the last thirteen steps is slow. Parsing a header is nanoseconds; a switch forwards in microseconds. What costs is that four separate exchanges have to complete in sequence before one byte of HTML exists — DNS, then TCP, then TLS, then the request — and each one of them is paid for in round trips across a distance that nothing can shorten.",
+    lead: "None of these steps is slow on its own. Parsing a header takes nanoseconds; a switch forwards in microseconds. The cost is four exchanges that must complete in sequence before any HTML arrives: DNS, TCP, TLS, then the request. Each is a round trip over a distance that cannot be shortened.",
     shell: [
       {
         text: "$ curl -o /dev/null -s -w 'dns %{time_namelookup} …' https://example.com/",
@@ -1118,24 +1118,24 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "time_namelookup",
-        what: "The clock when DNS finished. Everything else waits behind it, which is why the resolver's distance matters as much as the server's.",
+        what: "The clock when DNS finished. Everything else waits for it, so the resolver's distance matters as much as the server's.",
       },
       {
         word: "time_connect",
-        what: "The clock when the TCP handshake finished: one round trip to the server, and the first honest measurement of how far away it is.",
+        what: "The clock when the TCP handshake finished: one round trip to the server, and the first real measure of its distance.",
       },
       {
         word: "time_appconnect",
-        what: "The clock when TLS finished. One more round trip under 1.3, two under 1.2 — the single biggest argument for the newer version.",
+        what: "The clock when TLS finished: one more round trip under 1.3, two under 1.2. The main reason to use 1.3.",
       },
       {
         word: "time_starttransfer",
-        what: "The clock when the first byte of the response arrived: the request out, the server's thinking, and the answer back.",
+        what: "The clock when the first byte of the response arrived: the request out, the server's processing, and the reply back.",
       },
       {
         word: "keep-alive",
         idea: true,
-        what: "The second request on the same connection skips DNS, TCP and TLS entirely and costs one round trip instead of four. It is the cheapest performance win there is, and it is on by default.",
+        what: "A second request on the same connection skips DNS, TCP and TLS and costs one round trip instead of four. It is on by default.",
       },
     ],
     insets: [
@@ -1149,11 +1149,10 @@ export const STEPS: Step[] = [
           "",
           "  moving the page itself                  ~3 ms",
         ],
-        note: "Twenty-four times as long setting up as transferring. Halve the server's response time and you save three milliseconds; put the server a thousand kilometres closer and you save forty.",
+        note: "Setup takes 24 times as long as the transfer. Halving the server's response time saves 3 ms; moving the server 1000 km closer saves 40.",
       },
     ],
-    takeaway:
-      "Nearly all of a page load is distance and setup. Below is the same request as a clock — press play and watch the proportions.",
+    takeaway: "Nearly all of a page load is distance and setup, not transfer.",
   },
 ];
 

@@ -512,14 +512,14 @@ export const STEPS: Step[] = [
   {
     n: 1,
     title: "The problem",
-    lead: "You need a network, two machines, a firewall rule, a load balancer and a DNS record. You can click all of it into existence in twenty minutes. Then you need the same thing in a second region, and a colleague needs to know what you did, and six months later something is wrong and nobody can say what changed. Terraform is that click-through written down as a file, so the file is the answer to all three.",
+    lead: "You need a network, two machines, a firewall rule, a load balancer and a DNS record. Clicking them together in the console takes twenty minutes. Then you need a copy in a second region, a colleague needs to know what you did, and six months later nobody can say what changed. Terraform writes the setup down as a file, which answers all three.",
     takeaway:
-      "You describe what should exist. Terraform works out what to do about it.",
+      "You describe what should exist; Terraform works out the changes.",
   },
   {
     n: 2,
     title: "One resource, one file",
-    lead: "Start with the smallest thing that is still real: a network. Three blocks — which provider, how to reach it, and what you want. Then three commands, which are the only three you will type for the rest of your life.",
+    lead: "Start with one network. Three blocks: which provider to use, how to reach the API, and the resource itself. Then three commands, the ones you will use every day.",
     shell: [
       {
         text: "$ terraform init",
@@ -537,34 +537,33 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "terraform { }",
-        what: "Settings for Terraform itself, not for your infrastructure. `required_version` stops a colleague on an older CLI from writing a state file yours cannot read.",
+        what: "Settings for Terraform itself. `required_version` stops a colleague on an older CLI from writing a state file yours cannot read.",
       },
       {
         word: "required_providers",
-        what: "Where a provider comes from and which versions are acceptable. `~> 5.60` means 5.60 and up, but not 6.0 — the version that is allowed to break things.",
+        what: "Where a provider comes from and which versions are allowed. `~> 5.60` means 5.60 or later but below 6.0, the next version allowed to break things.",
         without:
-          "Leave it out and Terraform takes the newest provider there is, which is a different stack on a different day.",
+          "Without it Terraform installs the newest provider, so the same file can build a different stack next month.",
       },
       {
         word: 'provider "aws"',
-        what: "How to reach the API: region, and credentials it finds from the environment. Never write a key in here.",
+        what: "How to reach the API: the region, and credentials from the environment. Never put a key here.",
       },
       {
         word: 'resource "aws_vpc" "main"',
-        what: "Type, then name. Together they make the ADDRESS `aws_vpc.main`, which is what Terraform calls this object everywhere — in the plan, in state, on the command line.",
+        what: "Type, then name. Together they form the address `aws_vpc.main`, which names this object in the plan, in state and on the command line.",
       },
       {
         word: "terraform init",
-        what: "Run it once per directory, and again whenever you change a provider or module. It is the only command that touches the network before a plan.",
+        what: "Run it once per directory, and again after changing a provider or module. It is the only command that downloads anything before a plan.",
       },
     ],
-    takeaway:
-      "A resource block is a noun, not a verb. It says what should exist, not what to do.",
+    takeaway: "A resource block says what should exist, not what to do.",
   },
   {
     n: 3,
     title: "Read the plan",
-    lead: "Add a tag to the network and run `terraform plan` again. Nothing is created this time — the object already exists, and a tag is something the API can change where it stands. That is the difference the plan's symbols carry, and reading them is most of the skill.",
+    lead: "Add a tag to the network and run `terraform plan` again. Nothing is created: the object exists, and the API can change a tag in place. The plan's symbols show this difference, and reading them is most of the skill.",
     keywords: [
       {
         word: "+",
@@ -576,7 +575,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "-",
-        what: "Destroy. It is in state and no longer in your file. Deleting code is an instruction to delete infrastructure.",
+        what: "Destroy. It is in state but no longer in your file. Deleting code deletes infrastructure.",
       },
       {
         word: "-/+",
@@ -584,20 +583,19 @@ export const STEPS: Step[] = [
       },
       {
         word: "(known after apply)",
-        what: "A value that does not exist yet, because the API has not handed it out. Half a first plan is this, and it is not an error.",
+        what: "A value the API has not returned yet. A first plan is full of these; it is not an error.",
       },
       {
         word: "Plan: 0 to add, 1 to change, 0 to destroy.",
-        what: "The line to read first. If the numbers surprise you, stop and find out why before you type yes.",
+        what: "Read this line first. If the numbers surprise you, find out why before typing yes.",
       },
     ],
-    takeaway:
-      "Four symbols. Everything Terraform can do to one object is one of them.",
+    takeaway: "Four symbols cover everything Terraform can do to one object.",
   },
   {
     n: 4,
     title: "Run it twice",
-    lead: "Apply the same file again, immediately. Nothing happens, and the reason is worth saying carefully: Terraform does not remember that it already ran. It asks the API what is there, compares that with your file, and finds nothing to do.",
+    lead: "Apply the same file again. Nothing happens. Terraform does not remember that it already ran: it asks the API what exists, compares that with your file, and finds nothing to do.",
     shell: [
       {
         text: "$ terraform apply",
@@ -607,24 +605,23 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "refresh",
-        what: "Before planning, Terraform reads every object it is holding and updates its own record of them. That is the `Refreshing state...` line, and on a big stack it is most of the wait.",
+        what: "Before planning, Terraform reads every object it tracks and updates its record. That is the `Refreshing state...` line, and on a big stack it is most of the wait.",
       },
       {
         word: "convergence",
-        what: "The file is a destination, not a journey. Run it ten times from ten different starting points and you land in the same place.",
+        what: "The file describes an end state, not steps. Applied from any starting point, it ends in the same place.",
       },
       {
         word: "No changes.",
-        what: "The sentence you want in CI. It is also how you prove the thing in front of you really is what the file says.",
+        what: "The line you want in CI. It also proves the real infrastructure matches the file.",
       },
     ],
-    takeaway:
-      "Applying twice is safe, because the second run compares rather than repeats.",
+    takeaway: "Applying twice is safe because the second run only compares.",
   },
   {
     n: 5,
     title: "Where it remembers",
-    lead: "Terraform needs to know which real object belongs to `aws_vpc.main`, and no API will tell it. So it writes that down in STATE: a JSON file mapping every address in your file to an ID at the provider. State is the reason the second run knew it had nothing to do, and the reason losing it hurts.",
+    lead: "Terraform needs to know which real object belongs to `aws_vpc.main`, and no API can tell it. So it records that in STATE: a JSON file mapping every address to an ID at the provider. State is how the second run knew there was nothing to do, and why losing it hurts.",
     shell: [
       { text: "$ terraform state list", note: "every address it is holding" },
       {
@@ -635,39 +632,39 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "terraform.tfstate",
-        what: "The file. JSON, readable, and containing every attribute of every object — including the ones a database password lands in. Treat it like a secret, because it is one.",
+        what: "The file. Readable JSON with every attribute of every object, including any database password. Treat it as a secret.",
         without:
-          "Delete it and Terraform forgets everything it made. The infrastructure is still there; it just no longer belongs to anybody.",
+          "Delete it and Terraform forgets everything it made. The infrastructure keeps running, but nothing manages it.",
       },
       {
         word: "terraform state mv",
-        what: "Rename an address in state without touching anything real. The hand-operated version of the `moved` block in step 13.",
+        what: "Rename an address in state without touching anything real. The manual form of the `moved` block in step 13.",
       },
       {
         word: "terraform state rm",
-        what: "Forget an object without destroying it. The next plan will want to create it again, because as far as the file is concerned it is missing.",
+        what: "Forget an object without destroying it. The next plan will want to create it again, because it is in the file but not in state.",
       },
       {
         word: "never edit it by hand",
-        what: "Every unhappy Terraform story starts here. Use the state commands, which keep the serial number and the lock honest.",
+        what: "Never edit it by hand. Use the state commands, which keep the serial number and the lock correct.",
       },
     ],
     takeaway:
-      "Three things must agree: your file, the state, and the real world. Terraform's whole job is noticing when they do not.",
+      "Your file, the state and the real world must agree. Terraform's job is to notice when they do not.",
   },
   {
     n: 6,
     title: "One thing refers to another",
-    lead: "Add a gateway and a route table. Neither says `depends_on`, and yet Terraform will not try to make the route table before the gateway exists — because the route table's configuration contains `aws_internet_gateway.gw.id`, and a reference IS a dependency. Write enough of them and you have a graph, which is the thing Part II walks.",
+    lead: "Add a gateway and a route table. Neither uses `depends_on`, yet Terraform creates the gateway first, because the route table refers to `aws_internet_gateway.gw.id`. A reference is a dependency. Enough of them form a graph, which the apply below walks.",
     graph: true,
     shell: [
       {
         text: "$ terraform graph | dot -Tsvg > graph.svg",
-        note: "draw your own; it is the same picture as the one below",
+        note: "draws your graph; the same one as the figure below",
       },
       {
         text: "$ terraform apply -parallelism=20",
-        note: "ten at once by default, and raising it past the width of the graph buys nothing",
+        note: "10 at once by default; raising it past the width of the graph does nothing",
       },
     ],
     insets: [
@@ -682,42 +679,42 @@ export const STEPS: Step[] = [
           "  depends_on = [aws_iam_role_policy.app]",
           "}",
         ],
-        note: "…but the software on the machine will fail at boot without it. A dependency the arguments cannot express is the only kind `depends_on` is for. Every other use of it is a reference somebody did not write.",
+        note: "…but the software on the machine fails at boot without it. `depends_on` is only for a dependency the arguments cannot express. Any other use means a reference went unwritten.",
       },
     ],
     keywords: [
       {
         word: "aws_vpc.main.id",
-        what: "A reference to another resource's attribute. Terraform cannot know this value until the VPC exists, so it orders the work accordingly.",
+        what: "A reference to another resource's attribute. Terraform cannot know it until the VPC exists, so it orders the work.",
       },
       {
         word: "depends_on",
-        what: "For the dependency you cannot express as a reference — an IAM policy that must exist before a service can assume a role, say. Needing it often means a reference was available and went unused.",
+        what: "For a dependency you cannot write as a reference, such as an IAM policy that must exist before a service assumes a role. Often a reference was available instead.",
       },
       {
         word: "the graph",
-        what: "Every reference is an edge. Terraform builds it, checks it for cycles, and walks it. `terraform graph | dot -Tsvg` draws it, if you want to see yours.",
+        what: "Every reference is an edge. Terraform builds the graph, checks it for cycles and walks it. `terraform graph | dot -Tsvg` draws yours.",
       },
       {
         word: "-parallelism=10",
-        what: "How many objects may be worked on at once. Ten by default, and raising it does nothing at all when your graph is a chain.",
+        what: "How many objects may be worked on at once. 10 by default; it does nothing when the graph is a chain.",
       },
     ],
     takeaway:
-      "You never write the order. You write the references, and the order falls out of them.",
+      "You never write the order. You write references, and Terraform derives the order from them.",
   },
   {
     n: 7,
     title: "Variables and outputs",
-    lead: "The file has a region and an instance size baked into it, which means a second copy of this stack means a second copy of the file. Pull them out into variables. Then publish the things other people need to know with outputs.",
+    lead: "The file hard-codes a region and an instance size, so a second copy of the stack needs a second copy of the file. Move them into variables, and publish what others need as outputs.",
     shell: [
       {
         text: "$ terraform apply -var instance_type=t3.small",
-        note: "highest precedence of all: the command line wins",
+        note: "highest precedence: the command line wins",
       },
       {
         text: "$ TF_VAR_region=eu-central-1 terraform plan",
-        note: "how CI passes a value in without writing a file",
+        note: "how CI passes a value without writing a file",
       },
       {
         text: "$ terraform output vpc_id",
@@ -727,31 +724,31 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "variable",
-        what: "An input. `type` is worth writing — `map(string)` catches at plan time what would otherwise be a confusing API error.",
+        what: "An input. Write the `type`: `map(string)` catches at plan time what would otherwise be a confusing API error.",
       },
       {
         word: "default",
-        what: "The lowest level of precedence there is. It is what happens when nobody says anything, not a value you can rely on.",
+        what: "The lowest precedence. Used only when nothing else sets the value.",
       },
       {
         word: "terraform.tfvars",
-        what: "Values for this copy of the stack, loaded automatically. Anything on the command line beats it.",
+        what: "Values for this copy of the stack, loaded automatically. The command line overrides it.",
       },
       {
         word: "TF_VAR_name",
-        what: "An environment variable for `name`. Above the tfvars files is a common misreading — it is below them, and below the command line.",
+        what: "An environment variable for `name`. It is often assumed to beat the tfvars files; it is below them, and below the command line.",
       },
       {
         word: "output",
-        what: "A value this stack publishes: to you on screen, to a script through `terraform output -json`, and to another stack through its remote state.",
+        what: "A value the stack publishes: on screen, to scripts through `terraform output -json`, and to other stacks through remote state.",
       },
       {
         word: "locals",
-        what: "A name for an expression you use more than once. Not an input — nobody can set it from outside.",
+        what: "A name for an expression used more than once. Not an input; nothing outside can set it.",
       },
     ],
     takeaway:
-      "Variables in, outputs out. The file stops describing one stack and starts describing a kind of stack.",
+      "Variables in, outputs out. The file now describes a kind of stack rather than one stack.",
   },
   {
     n: 8,
@@ -764,30 +761,30 @@ export const STEPS: Step[] = [
       },
       {
         word: "count",
-        what: "One object per number, addressed `[0]`, `[1]`. Remove the middle one and everything after it shifts down a slot — which Terraform reads as four replacements rather than one deletion.",
+        what: "One object per number, addressed `[0]`, `[1]`. Remove the middle one and the rest shift down, which Terraform plans as four replacements rather than one deletion.",
         without:
           "`for_each` keys do not shift, so removing a key removes exactly that object.",
       },
       {
         word: "each.value.id",
-        what: "`for_each = aws_subnet.public` iterates over the objects made by another block, which is how the instances line up one per subnet without anybody writing the pairing down.",
+        what: "`for_each = aws_subnet.public` iterates over another block's objects, so the instances line up one per subnet without writing the pairing.",
       },
       {
         word: "data",
-        what: "A read, not a resource. It asks the provider a question — here, the newest Ubuntu image — and nothing is created or destroyed by it.",
+        what: "A read, not a resource. It asks the provider a question, here the newest Ubuntu image, and creates nothing.",
       },
     ],
     takeaway:
-      "One block, many objects, each with an address of its own. The key you choose becomes part of that address, so choose a stable one.",
+      "One block, many objects, each with its own address. The key becomes part of the address, so choose a stable one.",
   },
   {
     n: 9,
     title: "Change, update, replace",
-    lead: "Now edit something. Which of the four symbols you get depends entirely on what the API will let the provider do. Change the instance size and it is an update in place. Change the subnet and the same machine cannot follow — so Terraform destroys it and makes another, which on a live system is an outage you did not ask for.",
+    lead: "Now edit something. Which symbol you get depends on what the API allows. Change the instance size and it is an update in place. Change the subnet and the machine cannot move, so Terraform destroys it and creates another: an outage on a live system.",
     shell: [
       {
         text: "$ terraform apply -replace='aws_instance.web[\"eu-west-1a\"]'",
-        note: "replace one object on purpose, because it is sick rather than because the file changed",
+        note: "replace one object on purpose, because it is broken rather than because the file changed",
       },
     ],
     insets: [
@@ -810,27 +807,27 @@ export const STEPS: Step[] = [
           "  }",
           "}",
         ],
-        note: "`prevent_destroy` makes the plan fail rather than the database disappear. `ignore_changes` hands one argument over to whatever else writes it. `replace_triggered_by` replaces this object when something else moves, which is how a machine picks up a new launch template.",
+        note: "`prevent_destroy` fails the plan instead of deleting the database. `ignore_changes` leaves one argument to whatever else writes it. `replace_triggered_by` replaces this object when another changes, which is how a machine picks up a new launch template.",
       },
     ],
     keywords: [
       {
         word: "# forces replacement",
-        what: "The comment beside the guilty argument. It is the single most important thing in a plan, and the reason to read a plan to the end rather than count the numbers at the bottom.",
+        what: "The comment next to the argument that caused it. The most important line in a plan, and the reason to read the whole plan rather than only the totals.",
       },
       {
         word: "create_before_destroy",
-        what: "Make the new object before taking the old one away. It does not make the apply faster — it removes the window in which nothing is serving.",
+        what: "Create the new object before removing the old one. The apply is no faster, but there is no gap with nothing serving.",
         without:
-          "A security group also needs `name_prefix` rather than `name` for this to work, because two of them cannot hold the same name at once.",
+          "A security group also needs `name_prefix` instead of `name`, because two cannot share a name at once.",
       },
       {
         word: "prevent_destroy",
-        what: "Refuse any plan that would destroy this object. The guard rail for a database. It errors at plan time, which is exactly where you want to find out.",
+        what: "Refuse any plan that would destroy this object. Use it on a database. It fails at plan time.",
       },
       {
         word: "ignore_changes",
-        what: "Stop planning updates for an argument something else owns — a tag a cost tool writes, an image ID a deploy pipeline moves.",
+        what: "Stop planning updates for an argument something else owns, such as a tag a cost tool writes or an image ID a deploy pipeline changes.",
       },
       {
         word: "replace_triggered_by",
@@ -838,56 +835,56 @@ export const STEPS: Step[] = [
       },
       {
         word: "terraform apply -replace=ADDRESS",
-        what: "Replace one object on purpose, because it is sick rather than because its configuration changed. This is what `terraform taint` used to be.",
+        what: "Replace one object on purpose, because it is broken rather than because its configuration changed. It replaces `terraform taint`.",
       },
     ],
     takeaway:
-      "You do not choose update or replace. The provider does, and the plan tells you which before anything happens.",
+      "The provider decides between update and replace, and the plan shows which before anything happens.",
   },
   {
     n: 10,
     title: "The slow ones",
-    lead: "The last two objects are the load balancer and the DNS record that points at it. They are also, between them, nearly all of the time this stack takes: ninety-two seconds and thirty-one, one after the other, because the record cannot be written until the balancer has a name. Everything else happens while they wait.",
+    lead: "The last two objects are the load balancer and its DNS record. Together they take nearly all of this stack's time: 92 seconds and 31, in sequence, because the record needs the balancer's name. Everything else runs while they wait.",
     graph: true,
     shell: [
       {
         text: "$ terraform apply -target=aws_lb.app",
-        note: "apply one corner of the graph; for emergencies, and the docs say so themselves",
+        note: "apply one part of the graph; for emergencies, as the docs say",
       },
       {
         text: "$ terraform plan -out=tfplan && terraform apply tfplan",
-        note: "the CI shape: plan once, review the file, apply exactly that plan and nothing newer",
+        note: "the CI pattern: plan once, review, apply exactly that plan",
       },
     ],
     keywords: [
       {
         word: "[for s in aws_subnet.public : s.id]",
-        what: "A `for` expression: a list built from a collection. The load balancer takes every subnet the other block made, however many that turns out to be.",
+        what: "A `for` expression builds a list from a collection. The load balancer gets every subnet the other block made.",
       },
       {
         word: "the critical path",
-        what: "The longest chain of references in the graph. It sets the length of the apply, and no amount of parallelism shortens it.",
+        what: "The longest chain of references in the graph. It sets how long the apply takes; parallelism cannot shorten it.",
       },
       {
         word: "Still creating... [1m30s elapsed]",
-        what: "Terraform printing every ten seconds so you know it has not hung. Some objects really do take minutes.",
+        what: "Terraform prints this every ten seconds so you know it has not hung. Some objects take minutes.",
       },
       {
         word: "alias",
-        what: "A Route 53 record pointing at an AWS object rather than an address. It takes `aws_lb.app.dns_name`, which is the reference that makes it last in the graph.",
+        what: "A Route 53 record that points at an AWS object instead of an address. It reads `aws_lb.app.dns_name`, which puts it last in the graph.",
       },
       {
         word: "-target=ADDRESS",
-        what: "Apply part of the graph. It exists for emergencies and it lies to you about the rest of the plan — the docs say as much.",
+        what: "Apply part of the graph. Meant for emergencies: the plan leaves out everything else, and the docs warn against routine use.",
       },
     ],
     takeaway:
-      "The shape of the graph decides how long an apply takes. The knobs only decide how much of that shape you use.",
+      "The graph's shape sets how long an apply takes. The settings only change how much of it runs in parallel.",
   },
   {
     n: 11,
     title: "Reuse: modules",
-    lead: "Every stack after your first one wants the same network, the same tagging, the same opinions. A MODULE is a folder of `.tf` files called from another one, with variables as its inputs and outputs as its returns. The file you have been writing is already a module — the ROOT module — so there is less to learn here than it looks.",
+    lead: "Every new stack wants the same network, tagging and conventions. A MODULE is a folder of `.tf` files called from another, with variables as inputs and outputs as return values. The file you have been writing is already one, the ROOT module.",
     insets: [
       {
         title: "calling one",
@@ -911,34 +908,34 @@ export const STEPS: Step[] = [
           "module.network.aws_subnet.public[0]",
           "module.service.aws_instance.web",
         ],
-        note: "A module's objects keep their own addresses under a `module.` prefix. That is the whole difference: the same resources, named one level deeper.",
+        note: "A module's objects keep their addresses under a `module.` prefix: the same resources, one level deeper.",
       },
     ],
     keywords: [
       {
         word: "source",
-        what: "Where the module is: a local path, a registry name, a Git URL. A local path is re-read every init; a registry module is downloaded and pinned.",
+        what: "Where the module lives: a local path, a registry name or a Git URL. A local path is re-read on every init; a registry module is downloaded and pinned.",
       },
       {
         word: "version",
-        what: "Only works for registry modules, and leaving it off means a stranger can change your infrastructure. Pin it.",
+        what: "Registry modules only. Without it, a new upstream release can change your infrastructure. Pin it.",
       },
       {
         word: "module.network.public_subnets",
-        what: "An output of the module, which is the only way to read anything out of it. A module's internals are not addressable from outside.",
+        what: "A module output, the only way to read a value out of it. A module's internals cannot be addressed from outside.",
       },
       {
         word: "terraform init",
-        what: "Also what fetches modules. Change a `source` or a `version` and you must init again before plan will work.",
+        what: "Also fetches modules. After changing a `source` or `version`, run init again before plan.",
       },
     ],
     takeaway:
-      "A module is a folder with inputs and outputs. Your root directory is one already.",
+      "A module is a folder with inputs and outputs. Your root directory is already one.",
   },
   {
     n: 12,
     title: "A team, and the lock",
-    lead: "Local state works until the second person runs apply. Then two runs read the same state, each plans against a world the other is changing, and the loser's work disappears. A remote backend fixes both halves: one copy of state everybody shares, and a lock so only one run holds it at a time.",
+    lead: "Local state works until a second person runs apply. Then two runs read the same state, each plans against a world the other is changing, and one run's work is lost. A remote backend gives everyone one shared state, and a lock so only one run holds it at a time.",
     insets: [
       {
         title: "one stack reading another",
@@ -960,44 +957,43 @@ export const STEPS: Step[] = [
           "# envs/production/   its own backend key, its own lock",
           "# envs/staging/      the same modules, different values",
         ],
-        note: "Only OUTPUTS cross the boundary, which is what keeps two stacks from becoming one. The network team can rebuild everything behind `subnet_ids` without the application stack noticing.",
+        note: "Only outputs cross between stacks, which keeps them separate. The network team can rebuild anything behind `subnet_ids` and the application stack does not notice.",
       },
     ],
     keywords: [
       {
         word: 'backend "s3"',
-        what: "State in a bucket instead of beside the file. Versioning on the bucket is your undo.",
+        what: "State in a bucket instead of next to the file. Bucket versioning is your undo.",
       },
       {
         word: "use_lockfile = true",
-        what: "Locking through S3 itself, with a small `.tflock` object beside the state. This is the current way.",
+        what: "Locking in S3 itself, with a small `.tflock` object next to the state. The current method.",
         without:
-          "`dynamodb_table` is the old way, and the backend's documentation now marks DynamoDB-based locking deprecated and due for removal.",
+          "`dynamodb_table` is the old method; the backend docs mark DynamoDB-based locking deprecated and due for removal.",
       },
       {
         word: "terraform init -migrate-state",
-        what: "What you run after adding a backend block. It offers to copy your existing local state up, once.",
+        what: "Run it after adding a backend block. It offers to copy your local state up, once.",
       },
       {
         word: "Error acquiring the state lock",
-        what: "Somebody else is applying. The message names who and since when. Wait — `force-unlock` is for a run that died, not a run that is slow.",
+        what: "Someone else is applying; the message says who and since when. Wait. `force-unlock` is for a run that died, not a slow one.",
       },
       {
         word: "terraform_remote_state",
-        what: "A data source that reads another stack's outputs. How a service stack finds the network stack's subnet IDs without either one owning the other.",
+        what: "A data source that reads another stack's outputs. This is how a service stack finds the network stack's subnet IDs without either owning the other.",
       },
       {
         word: "one state per environment",
-        what: "Separate directories, separate backends, separate blast radius. Workspaces share a backend and a configuration, which makes them a poor fit for production versus staging.",
+        what: "Separate directories and backends, so one mistake breaks one stack. Workspaces share a backend and configuration, so they suit production and staging poorly.",
       },
     ],
-    takeaway:
-      "Shared state and a lock are what turn a personal tool into a team one.",
+    takeaway: "Shared state and a lock make Terraform usable by a team.",
   },
   {
     n: 13,
     title: "Drift, import and moved",
-    lead: "Somebody opened port 22 in the console at three in the morning. The world no longer matches the file, and the next plan will quietly put it back — which is right, but you want to see it first. These are the three commands for when reality and the file have come apart.",
+    lead: "Someone opened port 22 in the console at 3 a.m. The real world no longer matches the file, and the next plan will revert it. That is correct, but you want to see it first. These three commands handle drift between reality and the file.",
     insets: [
       {
         title: "adopting something that already exists",
@@ -1010,7 +1006,7 @@ export const STEPS: Step[] = [
           "# then, if you do not want to write the resource block yourself:",
           "# terraform plan -generate-config-out=generated.tf",
         ],
-        note: "An `import` block adopts a real object into state. The flag that writes the matching configuration for you is still marked experimental.",
+        note: "An `import` block adopts a real object into state. The flag that also writes its configuration is still experimental.",
       },
       {
         title: "renaming without destroying",
@@ -1020,21 +1016,21 @@ export const STEPS: Step[] = [
           '  to   = aws_instance.web["eu-west-1a"]',
           "}",
         ],
-        note: "Rename a resource and Terraform sees one object gone from the file and one new one: a destroy and a create. A `moved` block tells it the truth — same object, new address — and nothing is destroyed.",
+        note: "Rename a resource and Terraform sees one object removed and one added: a destroy and a create. A `moved` block says it is the same object at a new address, and nothing is destroyed.",
       },
     ],
     keywords: [
       {
         word: "drift",
-        what: "The real world changing underneath you. Terraform notices on the next refresh, and the plan that follows pulls it back to what the file says.",
+        what: "Changes made outside Terraform. The next refresh finds them, and the following plan reverts them to match the file.",
       },
       {
         word: "terraform plan -refresh-only",
-        what: "Show what drifted and do nothing about it. The safe thing to run first thing on a Monday.",
+        what: "Show what drifted and change nothing. Safe to run first thing Monday.",
       },
       {
         word: "import",
-        what: "Adopt an existing object into state. The block form is reviewable and goes in the repository; the old `terraform import` command did it invisibly from the shell.",
+        what: "Adopt an existing object into state. The block form is reviewable and lives in the repository; the old `terraform import` command did it from the shell with no record.",
       },
       {
         word: "moved",
@@ -1042,38 +1038,38 @@ export const STEPS: Step[] = [
       },
       {
         word: "removed",
-        what: "The opposite: take something out of the file and out of state while leaving the real object alone.",
+        what: "The opposite: remove something from the file and from state, leaving the real object running.",
       },
     ],
   },
   {
     n: 14,
     title: "When it fails",
-    lead: "An apply is not a transaction. It is a walk over a graph, and when one object fails the objects already made stay made — they are in state, they are real, and the run stops wherever it got to. That is better than it sounds, because the next apply picks up from there.",
+    lead: "An apply is not a transaction. It walks a graph, and when one object fails, objects already created stay: they are real and in state, and the run stops there. The next apply continues from that point.",
     keywords: [
       {
         word: "Error: creating …",
-        what: "The provider's own words, with the address and the file line beneath them. Read the second line: it says which object, and that is usually the whole answer.",
+        what: "The provider's error, with the address and file line below it. The second line names the object, which is usually enough.",
       },
       {
         word: "a partial apply",
-        what: "What succeeded is in state. Fix the file and run again; Terraform plans only what is still missing.",
+        what: "Whatever succeeded is in state. Fix the file and run again; Terraform plans only what is missing.",
       },
       {
         word: "terraform apply -replace=ADDRESS",
-        what: "For an object that exists but is wrong — a machine that came up broken. Replaces exactly that one.",
+        what: "For an object that exists but is broken, such as a machine that booted badly. Replaces only that one.",
       },
       {
         word: "terraform destroy",
-        what: "Everything in state, in reverse dependency order. In a review environment this is a feature; in production it is why `prevent_destroy` exists.",
+        what: "Everything in state, in reverse dependency order. Useful for review environments; in production it is why `prevent_destroy` exists.",
       },
       {
         word: "TF_LOG=DEBUG",
-        what: "Every API call and response. Noisy, and the only way to see what the provider actually sent when its error message is not enough.",
+        what: "Logs every API call and response. Noisy, but the only way to see what the provider sent when its error is unclear.",
       },
       {
         word: "Error: Cycle",
-        what: "Two objects refer to each other. Terraform cannot order them, so it refuses to plan at all. Break it by referring to one attribute rather than the whole object, or by splitting the resource.",
+        what: "Two objects refer to each other, so Terraform cannot order them and refuses to plan. Fix it by referring to one attribute instead of the whole object, or by splitting a resource.",
       },
     ],
   },

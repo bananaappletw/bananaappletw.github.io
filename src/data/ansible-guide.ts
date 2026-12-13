@@ -290,15 +290,15 @@ export const STEPS: Step[] = [
   {
     n: 1,
     title: "The problem",
-    lead: "You have four machines. Three of them should run nginx on port 8080, with a config file, an open firewall port, and the service set to start at boot. The fourth needs a database. You could log into each one and do it by hand. Then next month you have to do it again, and remember exactly what you did.",
+    lead: "You have four machines. Three should run nginx on port 8080, with a config file, an open firewall port, and the service enabled at boot. The fourth needs a database. You could log into each and do it by hand, then do it again next month from memory.",
     keywords: [],
     takeaway:
-      "Ansible is that list of steps, written in a file. It runs the list on all four machines for you, and it is safe to run twice.",
+      "Ansible runs that list of steps, written in a file, on all four machines, and running it twice is safe.",
   },
   {
     n: 2,
     title: "One host, one module",
-    lead: "Start with no file at all. Ansible can run one module on one host straight from the command line — this is called an AD HOC command, and everything else on this page is this, repeated and written down.",
+    lead: "Start with no file. Ansible can run one module on one host from the command line. This is an AD HOC command; the rest of this page is the same thing, repeated and written down.",
     shell: [
       {
         text: "pipx install --include-deps ansible",
@@ -341,7 +341,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "plugins",
-        what: "A module runs on the target. A PLUGIN runs on the control node and extends Ansible itself. You meet several on this page without the name: an ACTION plugin, which is what `package` and `template` really are, doing work locally before any module is sent; filter, test and lookup plugins inside templates; inventory plugins that build the host list; connection and strategy plugins; and a CALLBACK plugin, which is what produces every line of output on this page. `ansible-doc -t lookup -l` lists one kind.",
+        what: "A module runs on the target. A PLUGIN runs on the control node and extends Ansible. This page uses several: ACTION plugins (what `package` and `template` really are), which work locally before any module is sent; filter, test and lookup plugins in templates; inventory plugins that build the host list; connection and strategy plugins; and a CALLBACK plugin, which prints every line of output on this page. `ansible-doc -t lookup -l` lists one kind.",
       },
       {
         word: "-b",
@@ -350,18 +350,18 @@ export const STEPS: Step[] = [
       },
       {
         word: "-K",
-        what: "Ask for the sudo password, once, at the start. If your sudo is not passwordless, every `-b` task fails with `Missing sudo password` until you add this, which is the most common first-run failure there is.",
+        what: "Ask for the sudo password once, at the start. If sudo needs a password, every `-b` task fails with `Missing sudo password` until you add this; it is the most common first-run failure.",
         without:
-          "`become_user: postgres` becomes somebody other than root — needed for PostgreSQL, whose default local auth is `peer`, so root is not a role it recognises. MySQL and most managed endpoints take credentials instead and need none of this. `become_method: doas` or `su` changes the tool. `ansible_become_password` in a vault file is the non-interactive form of `-K`.",
+          "`become_user: postgres` runs as a user other than root. PostgreSQL needs it, because its default local auth is `peer` and root is not a role it knows. MySQL and most managed databases take credentials instead. `become_method: doas` or `su` changes the tool. `ansible_become_password` in a vault file replaces `-K` for unattended runs.",
       },
     ],
     takeaway:
-      "One module, its arguments, and one host. That is the whole unit. You do not install anything on web1 first — Ansible only needs SSH and a Python.",
+      "One module, its arguments and one host is the basic unit. Nothing is installed on web1 first; Ansible only needs SSH and Python there.",
   },
   {
     n: 3,
     title: "Write it down",
-    lead: "Now put it in a file. That file is a PLAYBOOK, and it holds the whole hierarchy: a playbook is a list of plays, a play is a group of hosts plus a list of tasks, and a task is one module with its arguments. That is what you just typed on the command line, written down.",
+    lead: "Now put it in a file, a PLAYBOOK. A playbook is a list of plays; a play is a group of hosts plus a list of tasks; a task is one module with its arguments, the same as the command line above.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --limit web1",
@@ -371,29 +371,29 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "the YAML itself",
-        what: "Two shapes, and that is nearly all of it. A line starting `- ` is an item in a LIST; `key: value` is an entry in a DICTIONARY. Indentation says what belongs to what, with spaces only — a tab is a syntax error. Most first playbooks fail on YAML, not on Ansible.",
+        what: "Two shapes cover nearly all of it. A line starting `- ` is a LIST item; `key: value` is a DICTIONARY entry. Indentation, in spaces only, sets nesting; a tab is a syntax error. Most first playbooks fail on YAML, not on Ansible.",
         without:
-          'One rule beyond those: a value that STARTS with `{{` must be quoted. Bare, the `{` opens a YAML mapping and the file will not parse — `name: "{{ pkg }}"`, never `name: {{ pkg }}`. In the middle of a value it is fine. `--syntax-check` catches it before anything connects.',
+          'One more rule: a value that starts with `{{` must be quoted. Unquoted, the `{` opens a YAML mapping and the file will not parse: `name: "{{ pkg }}"`, never `name: {{ pkg }}`. In the middle of a value it is fine. `--syntax-check` catches it before anything connects.',
       },
       {
         word: "yes, no, on, off",
-        what: 'All booleans to YAML: `yes`, `on` and `true` are true; `no`, `off` and `false` are false. So a value you meant as the word "no" becomes `False`, and a Norwegian country code does the same. Quote it when you mean the word.',
+        what: 'All booleans in YAML: `yes`, `on` and `true` are true; `no`, `off` and `false` are false. So the word "no" becomes `False`, and so does Norway\'s country code. Quote it when you mean the word.',
         without:
-          "`y` and `n` are NOT YAML booleans — they stay strings. They work as module arguments only because Ansible coerces them itself, which is a different layer. Write `true` and `false`: it is what `ansible-lint` wants and what the docs use.",
+          "`y` and `n` are not YAML booleans; they stay strings. They work as module arguments only because Ansible converts them. Write `true` and `false`, as `ansible-lint` and the docs do.",
       },
       {
         word: "- name:",
-        what: "A label. Mostly it is what the output prints — but it is also the name `notify:` looks for and the one `--start-at-task` matches, so by step 9 it is load-bearing.",
+        what: "A label. The output prints it, `notify:` looks it up, and `--start-at-task` matches it, so from step 9 it matters.",
         without:
           "Without it the output shows the module name, which is much harder to read.",
       },
       {
         word: "ansible.builtin.package:",
-        what: "The module's full name: namespace, collection, module. `ansible.builtin` comes with Ansible. Others come from Galaxy. `package` is the generic one: it asks the host which manager it has and picks `dnf` on Rocky, `apt` on Ubuntu, so one task covers both. `ansible.builtin.dnf` and `ansible.builtin.apt` are the specific ones, and Part II shows the run choosing between them.",
+        what: "The module's full name: namespace, collection, module. `ansible.builtin` ships with Ansible; others come from Galaxy. `package` is the generic one: it asks the host which package manager it has and uses `dnf` on Rocky or `apt` on Ubuntu, so one task covers both. `ansible.builtin.dnf` and `ansible.builtin.apt` are the specific ones; the simulation below shows the choice.",
       },
       {
         word: "state: present",
-        what: "This says how the host should end up. It is not a command to run. That difference is what makes the next step work.",
+        what: "The state the host should end up in, not a command to run. That is what makes the next step work.",
       },
       {
         word: "hosts:",
@@ -409,19 +409,19 @@ export const STEPS: Step[] = [
       },
       {
         word: "Gathering Facts",
-        what: "A task you did not write. Every play starts by running `setup` on each host to collect its facts — around 170 top-level keys, many of them nested. Step 7 uses one. To see them: `ansible -i inventory/hosts.ini web1 -m setup`, or `-a 'filter=ansible_os*'` to narrow it.",
+        what: "A task you did not write. Every play starts by running `setup` on each host to collect facts: about 170 top-level keys, many nested. Step 7 uses one. To see them: `ansible -i inventory/hosts.ini web1 -m setup`, or `-a 'filter=ansible_os*'` to narrow it.",
         without:
-          "That command prints `ansible_os_family`, while this page writes `ansible_facts.os_family`. Same fact, two spellings — the flat `ansible_*` names are injected as top-level variables for compatibility, and `ansible_facts.*` is the modern form. Either works; prefer the second. `gather_facts: false` turns the whole thing off, and then anything reading a fact breaks.",
+          "That command prints `ansible_os_family`, while this page writes `ansible_facts.os_family`. Same fact: the flat `ansible_*` names are kept for compatibility, and `ansible_facts.*` is the current form. Prefer it. `gather_facts: false` turns gathering off, and anything that reads a fact then breaks.",
       },
     ],
     output: "one",
     takeaway:
-      "A task is a module call with a label, and it lives in a play. The file says the same thing as the command line you used before.",
+      "A task is a module call with a label, inside a play. The file says what the command line said.",
   },
   {
     n: 4,
     title: "Run it twice",
-    lead: "Run the same file again, right away. Nginx is not installed a second time. The module checks the host first, finds nginx already there, and reports `ok` instead of `changed`. This is called idempotent, and it is why you can run Ansible on a schedule, or from CI, without worrying.",
+    lead: "Run the same file again. Nginx is not installed twice: the module checks the host, finds nginx present, and reports `ok` instead of `changed`. This is idempotence, and it is why Ansible can run on a schedule or from CI safely.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --limit web1",
@@ -440,12 +440,12 @@ export const STEPS: Step[] = [
       },
     ],
     takeaway:
-      "Idempotent means running it twice does the same as running it once. Most `state:` values give you this — but not all: `state: reloaded` and `restarted` always act, and so always report `changed`. `command` and `shell` never give it to you at all.",
+      "Idempotent means running twice has the same effect as once. Most `state:` values are idempotent, but `state: reloaded` and `restarted` always act and always report `changed`, and `command` and `shell` are never idempotent on their own.",
   },
   {
     n: 5,
     title: "More than one machine",
-    lead: "Remove `--limit`. Nothing in the file changes. It already said `hosts: webservers`, and that one line is what spreads the work across machines. The task you wrote once now runs on three hosts, and comes back with three different answers.",
+    lead: "Remove `--limit`. The file already says `hosts: webservers`, so the same task now runs on three hosts and returns three different results.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml",
@@ -457,11 +457,11 @@ export const STEPS: Step[] = [
         word: "hosts: webservers",
         what: "A group from the inventory. Ansible expands it to web1, web2 and web3, and runs every task on all of them.",
         without:
-          "`--limit` narrows it from the command line, without editing the file. That is what the last two steps did.",
+          "`--limit` narrows it from the command line without editing the file, as the last two steps did.",
       },
       {
         word: "web2 says ok",
-        what: "Same task, same file, different answer. web2 already had nginx. A verdict describes the host, not the task.",
+        what: "Same task, different result: web2 already had nginx. A result describes the host, not the task.",
       },
       {
         word: "patterns",
@@ -470,7 +470,7 @@ export const STEPS: Step[] = [
     ],
     insets: [
       {
-        title: "patterns — the ways to name hosts",
+        title: "patterns for naming hosts",
         yaml: [
           "all                   every host in the inventory",
           "webservers            one group",
@@ -488,18 +488,18 @@ export const STEPS: Step[] = [
           "ok: [web1]",
           "ok: [web2]",
         ],
-        note: "Quote any pattern with `!` or `&` in it, or the shell eats it before Ansible sees it. `--list-hosts` prints who a pattern matches without running anything.",
+        note: "Quote any pattern containing `!` or `&`, or the shell interprets it first. `--list-hosts` shows which hosts a pattern matches without running anything.",
       },
     ],
     output: "one",
     grid: true,
     takeaway:
-      "One line picks the machines. The answers differ because the machines differ.",
+      "One line picks the machines. Results differ because the machines differ.",
   },
   {
     n: 6,
     title: "More than one task",
-    lead: "Add a second task. Tasks run from top to bottom. Every host finishes a task before any host starts the next one, so the grid grows downward, one row at a time.",
+    lead: "Add a second task. Tasks run top to bottom, and every host finishes a task before any host starts the next.",
     keywords: [
       {
         word: "state: started",
@@ -507,18 +507,17 @@ export const STEPS: Step[] = [
       },
       {
         word: "enabled: true",
-        what: "Running again after a reboot. These are two separate checks, and one `changed` covers both.",
+        what: "Started again after a reboot. These are two separate checks, and one `changed` covers both.",
       },
     ],
     output: "one",
     grid: true,
-    takeaway:
-      "Tasks run in file order. A play is a stack of task rows, and each row runs on every host.",
+    takeaway: "Tasks run in file order, each on every host.",
   },
   {
     n: 7,
     title: "Hosts differ",
-    lead: "web3 runs Debian. The other two run Red Hat. Ansible already knows, because of the facts it gathered. So you can give a task a condition, and put a variable in the file instead of a fixed number.",
+    lead: "web3 runs Debian; the other two run Red Hat. Ansible knows from the gathered facts, so a task can have a condition, and the file can use a variable instead of a fixed number.",
     keywords: [
       {
         word: "vars:",
@@ -526,11 +525,11 @@ export const STEPS: Step[] = [
       },
       {
         word: "{{ nginx_port }}",
-        what: "Jinja2. It is filled in on YOUR machine, before anything is sent. The host never sees the braces.",
+        what: "Jinja2. It is filled in on your machine before anything is sent; the host never sees the braces.",
       },
       {
         word: "| default",
-        what: "A Jinja filter. `{{ app_root | default('/srv/app') }}` uses the variable if it is set, and that value if it is not. There are hundreds more: `| length`, `| join`, `| to_json`, `| b64encode`.",
+        what: "A Jinja filter. `{{ app_root | default('/srv/app') }}` uses the variable if set, and the fallback if not. Others include `| length`, `| join`, `| to_json`, `| b64encode`.",
         without:
           "Without it, reading a variable nobody set fails the task with `undefined variable`.",
       },
@@ -540,25 +539,25 @@ export const STEPS: Step[] = [
       },
       {
         word: "inventory_hostname",
-        what: "A magic variable — one Ansible sets itself. `inventory_hostname` is this host's name in the inventory, `groups` holds every group and its members, `hostvars` reaches another host's variables, and `ansible_play_hosts_all` is every host the play targets — which is what makes `ansible_play_hosts_all[0]` mean \"the first one\".",
+        what: "A magic variable, set by Ansible. `inventory_hostname` is this host's inventory name, `groups` holds every group and its members, `hostvars` reaches another host's variables, and `ansible_play_hosts_all` lists every host the play targets, so `ansible_play_hosts_all[0]` is the first one.",
       },
       {
         word: "lookup()",
-        what: "Reads something from YOUR machine while the template renders: `lookup('file', 'tls.key')`, `lookup('env', 'HOME')`, `lookup('password', ...)`.",
+        what: "Reads something from your machine while the template renders: `lookup('file', 'tls.key')`, `lookup('env', 'HOME')`, `lookup('password', ...)`.",
       },
       {
         word: 'mode: "0644"',
-        what: "Always put quotes around it. YAML reads a bare `0644` as octal, which happens to be right, and a bare `644` as the decimal number 644 — which is `0o1204`, a different mode with a sticky bit on it. Quoting is the only form that cannot be misread.",
+        what: "Always quote it. YAML reads a bare `0644` as octal, which happens to work, but a bare `644` as decimal 644, which is `0o1204`, a different mode with the sticky bit set. Only the quoted form is unambiguous.",
       },
       {
         word: "when:",
-        what: "A condition, tested on your machine against the facts. If it is false the task is skipped, with no connection opened at all.",
+        what: "A condition, tested on your machine against the facts. If false, the task is skipped without connecting.",
         without:
-          "Do NOT write `when: \"{{ x }} == 'y'\"`. A `when:` is ALREADY a Jinja expression, so the braces are a second layer and the comparison breaks. Bare names: `when: x == 'y'`. This is the commonest mistake there is with conditionals.",
+          "Do not write `when: \"{{ x }} == 'y'\"`. `when:` is already a Jinja expression, so the braces add a second layer and break the comparison. Write bare names: `when: x == 'y'`. This is the most common mistake with conditionals.",
       },
       {
         word: "template:",
-        what: "Fills in a `.j2` file on your machine, compares the result with the file on the host, and only sends it if they differ.",
+        what: "Renders a `.j2` file on your machine, compares it with the file on the host, and sends it only if they differ.",
       },
     ],
     insets: [
@@ -593,18 +592,18 @@ export const STEPS: Step[] = [
           "    # peer 10.4.0.13",
           "}",
         ],
-        note: "`{{ }}` inserts a value. `{% %}` is logic: the tag prints nothing, but what is inside it does — the three peer lines come from one `{% for %}`, and the `include` appears only because web3 is Debian. `| default(...)` is the filter you will use most: `app_root` is set nowhere on this page, so without it this template would fail the task with `undefined variable` instead of falling back.",
+        note: "`{{ }}` inserts a value. `{% %}` is logic: the tag prints nothing, but its contents can. The three peer lines come from one `{% for %}`, and the `include` appears only because web3 is Debian. `| default(...)` is the most-used filter: `app_root` is set nowhere on this page, so without it the task would fail with `undefined variable`.",
       },
     ],
     output: "one",
     grid: true,
     takeaway:
-      "Facts describe the host. Variables describe what you want. `when:` joins the two. One file, three different runs.",
+      "Facts describe the host; variables describe what you want; `when:` connects them. One file, three different runs.",
   },
   {
     n: 8,
     title: "Repeat, capture, look",
-    lead: "Three things you will use all the time. This file does not need any of them, so they are shown on their own rather than added to `site.yml`.",
+    lead: "Things you will use often. This file does not need them, so they are shown separately rather than added to `site.yml`.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --limit web1 -v",
@@ -618,36 +617,36 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "stdout_callback",
-        what: "Every `ok:`, `changed:` and `PLAY RECAP` you have seen is drawn by a callback plugin, and you can change it: `stdout_callback = yaml` in `ansible.cfg` prints module results as readable YAML instead of one long JSON line, which is the single best change you can make to reading failures.",
+        what: "Every `ok:`, `changed:` and `PLAY RECAP` is printed by a callback plugin, and you can change it. `stdout_callback = yaml` in `ansible.cfg` prints module results as readable YAML instead of one long JSON line, which makes failures much easier to read.",
         without:
-          "`ANSIBLE_STDOUT_CALLBACK=yaml` does it for one run. `ansible-doc -t callback -l` lists the rest — `minimal`, `oneline`, `json`, and the timing ones.",
+          "`ANSIBLE_STDOUT_CALLBACK=yaml` does it for one run. `ansible-doc -t callback -l` lists the others: `minimal`, `oneline`, `json`, and the timing ones.",
       },
       {
         word: "-v",
-        what: "Verbosity. `-v` prints each module's JSON reply. `-vv` adds the task's file and line. `-vvv` adds the SSH commands. This is the fastest way to find out why something said `changed`.",
+        what: "Verbosity. `-v` prints each module's JSON reply, `-vv` adds the task's file and line, `-vvv` adds the SSH commands. The fastest way to see why something reported `changed`.",
       },
       {
         word: "environment:",
-        what: "Environment variables for the task's own process on the target: `http_proxy`, `PATH`, `JAVA_HOME`. It does not change the host's login shell, only this one command.",
+        what: "Environment variables for the task's process on the target, such as `http_proxy`, `PATH`, `JAVA_HOME`. Only this command sees them.",
       },
       {
         word: "creates:",
-        what: "The simplest way to make `command` and `shell` idempotent. With `creates: /path` the module does not run the command when that path exists — it reports `ok`, not `skipped` — and `removes:` is its mirror. `changed_when:` is the other way, and writing a command that is safe to repeat is the best way.",
+        what: "The simplest way to make `command` and `shell` idempotent. With `creates: /path` the command is not run when that path exists, and the task reports `ok`, not `skipped`. `removes:` is the reverse. `changed_when:` is another option; a command that is safe to repeat is better still.",
       },
       {
         word: "loop_control:",
-        what: 'Tidies a loop. `label: "{{ item.name }}"` stops the output printing a whole dictionary per item, and `loop_var:` renames `item` so nested loops do not collide.',
+        what: 'Tidies a loop. `label: "{{ item.name }}"` prints a short label instead of each item\'s whole dictionary, and `loop_var:` renames `item` so nested loops do not collide.',
       },
       {
         word: "set_fact",
-        what: "Makes a new variable during the run, from anything you already have. `register` captures what a module returned; `set_fact` computes a value yourself.",
+        what: "Creates a variable during the run from values you already have. `register` captures a module's result; `set_fact` computes a value.",
         without:
-          "It lasts for the rest of the RUN, not just the play — it is written into the host's facts, so a later play sees it. `cacheable: true` goes further and puts it in the fact cache, where the next run will find it. It sits near the top of the precedence list, so it beats almost anything you set in a file.",
+          "It lasts for the rest of the run, not just the play: it is stored in the host's facts, so later plays see it. `cacheable: true` also stores it in the fact cache for the next run. It ranks near the top of precedence, above almost anything set in a file.",
       },
     ],
     insets: [
       {
-        title: "loop — one task, many items",
+        title: "loop: one task, many items",
         yaml: [
           "- name: Install the tools",
           "  ansible.builtin.package:",
@@ -672,10 +671,10 @@ export const STEPS: Step[] = [
           "ok: [web1] => (item=curl)",
           "changed: [web1] => (item=jq)",
         ],
-        note: '`item` is the loop variable. The task reports once per item, and the whole task counts as `changed` if any item did. Register a looping task and the variable holds `.results` — a list with one entry per item — not the `.stdout` and `.rc` a single task gives you. You will meet `with_items:` in anything written before 2019. Nearly the same thing: `with_items` flattens one level of nesting and `loop` does not, so a list of lists needs `loop: "{{ x | flatten(levels=1) }}"`.',
+        note: '`item` is the loop variable. The task reports once per item and counts as `changed` if any item changed. A registered loop holds `.results`, one entry per item, instead of the `.stdout` and `.rc` of a single task. Older playbooks use `with_items:`, which is nearly the same except that it flattens one level of nesting; with `loop`, a list of lists needs `loop: "{{ x | flatten(levels=1) }}"`.',
       },
       {
-        title: "register + debug — see what came back",
+        title: "register and debug: see what came back",
         yaml: [
           "- name: Check the config",
           "  ansible.builtin.command: nginx -t",
@@ -694,10 +693,10 @@ export const STEPS: Step[] = [
           '    "result.stdout": "syntax is ok"',
           "}",
         ],
-        note: "`register` saves a module's full JSON reply into a variable. `debug` prints it, and runs on your machine, so it costs nothing. `changed_when: false` stops a read-only command from saying `changed` every time.",
+        note: "`register` saves a module's full JSON reply in a variable. `debug` prints it and runs on your machine, so it costs nothing. `changed_when: false` stops a read-only command reporting `changed` every time.",
       },
       {
-        title: "set_fact — work a value out yourself",
+        title: "set_fact: compute a value",
         yaml: [
           "- name: Decide where the app lives",
           "  ansible.builtin.set_fact:",
@@ -716,10 +715,10 @@ export const STEPS: Step[] = [
           "TASK [Use it] ***************************",
           "changed: [web1]",
         ],
-        note: "`set_fact` never reports `changed`, because it does nothing to the host. The variable lives for the rest of the run on that host — later plays see it too, which is not true of `vars:`.",
+        note: "`set_fact` never reports `changed`, because it does nothing to the host. The variable lasts for the rest of the run on that host, so later plays see it, unlike `vars:`.",
       },
       {
-        title: "command and shell — the escape hatch, and its price",
+        title: "command and shell: arbitrary commands",
         yaml: [
           "- name: command — no shell, no pipes, safest",
           "  ansible.builtin.command: /srv/app/migrate --once",
@@ -748,10 +747,10 @@ export const STEPS: Step[] = [
           "ok: [web1]",
           "  msg: \"Did not run command since '/srv/app/.migrated' exists\"",
         ],
-        note: "Neither module knows what your command does, so both report `changed` every single time. `creates:` is the fix — the module does not run the command when that path exists, and reports `ok` — and `removes:` is its mirror. `changed_when:` takes any Jinja expression, not only `false`. Prefer `command`: `shell` runs through `/bin/sh`, so a variable in it is an injection risk.",
+        note: "Neither module knows what your command does, so both report `changed` every time. `creates:` fixes that: the command is skipped when the path exists and the task reports `ok`. `removes:` is the reverse. `changed_when:` takes any Jinja expression, not only `false`. Prefer `command`: `shell` runs through `/bin/sh`, so variables in it risk injection.",
       },
       {
-        title: "block — group, and recover",
+        title: "block: group and recover",
         yaml: [
           "- name: Try the fast path",
           "  block:",
@@ -774,28 +773,28 @@ export const STEPS: Step[] = [
       },
     ],
     takeaway:
-      "`loop` repeats. `register` saves. `debug` prints. `block` recovers. Add `-v` and you have a way to debug.",
+      "`loop` repeats, `register` saves, `debug` prints, `block` recovers. With `-v`, that is enough to debug most runs.",
   },
   {
     n: 9,
     title: "React to a change",
-    lead: "Nginx needs a reload when its config changes, but only then. A handler is a task that waits. It does nothing until another task notifies it. Then it runs once, at the end of the play.",
+    lead: "Nginx needs a reload when its config changes, and only then. A handler is a task that runs only when another task notifies it, once, at the end of the play.",
     keywords: [
       {
         word: "handlers:",
-        what: "Tasks that are written down but do not run yet. They sit next to `tasks:` in the play.",
+        what: "Tasks that run only when notified. They sit next to `tasks:` in the play.",
       },
       {
         word: "force_handlers",
-        what: "A failure before the flush point throws the queue away: your config changed, the reload never ran, and nginx is still serving the old one. `force_handlers: true` on the play, or `--force-handlers`, runs them anyway.",
+        what: "A failure before handlers run discards the queue: the config changed, the reload never ran, and nginx still serves the old config. `force_handlers: true` on the play, or `--force-handlers`, runs them anyway.",
       },
       {
         word: "listen:",
-        what: "Lets one `notify:` fire several handlers. Give each handler `listen: restart web stack` and notify that string instead of a task name — which is also how a role exposes a handler without you knowing its internal names.",
+        what: "Lets one `notify:` trigger several handlers. Give each handler `listen: restart web stack` and notify that string instead of a task name. Roles use this to expose handlers without exposing their names.",
       },
       {
         word: "notify: Reload nginx",
-        what: "Queues the handler by name. It only fires if this task reported `changed`.",
+        what: "Queues the handler by name, only if this task reported `changed`.",
         without:
           "A task that reports `ok` notifies nothing. web3's config already matched, so web3 does not reload.",
       },
@@ -853,16 +852,16 @@ export const STEPS: Step[] = [
           "RUNNING HANDLER [Reload the cache] *****",
           "changed: [web1]",
         ],
-        note: "`meta: flush_handlers` drains the queue where you put it instead of at the end of the play. Without it the health check below it runs against the old config, passes, and tells you nothing. `serial` flushes handlers at the end of every batch too, which is the real reason a rolling restart works.",
+        note: "`meta: flush_handlers` runs queued handlers at that point instead of at the end of the play. Without it, the health check below runs against the old config and passes for the wrong reason. `serial` also runs handlers at the end of each batch, which is what makes a rolling restart work.",
       },
     ],
     takeaway:
-      "A handler runs only when something changed, once per host, at the end of the play — or wherever you put `meta: flush_handlers`.",
+      "A handler runs only when something changed, once per host, at the end of the play or at `meta: flush_handlers`.",
   },
   {
     n: 10,
     title: "A second play, and running it for real",
-    lead: "The database is a different group doing different work, so it gets its own play. Plays always run one after another. That is the whole file. Here is how you set it going.",
+    lead: "The database is a different group with different work, so it gets its own play. Plays run in order. That completes the file; these are the commands to run it.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml",
@@ -870,7 +869,7 @@ export const STEPS: Step[] = [
       },
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --check --diff",
-        note: "change nothing; show what WOULD change, and the diffs",
+        note: "change nothing; show what would change, with diffs",
       },
       {
         text: "--- before: /etc/nginx/conf.d/site.conf\n+++ after: /etc/nginx/conf.d/site.conf\n@@ -1,4 +1,4 @@\n-    listen 80;\n+    listen 8080;",
@@ -886,40 +885,40 @@ export const STEPS: Step[] = [
       },
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --tags nginx",
-        note: "only tasks tagged nginx — nothing in this file is tagged yet; step 13 adds them",
+        note: "only tasks tagged nginx; nothing here is tagged until step 13",
       },
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --start-at-task 'Open the port'",
-        note: "start again after a failure, without redoing the slow part",
+        note: "resume after a failure without redoing the slow part",
       },
       {
         text: "ansible-playbook site.yml --syntax-check",
-        note: "is the YAML even valid; parses, runs nothing",
+        note: "check that the YAML parses; runs nothing",
       },
       {
         text: "ansible-playbook site.yml --list-tasks --list-hosts",
-        note: "what would run, and where, without running it",
+        note: "list what would run, and where, without running it",
       },
       {
         text: "ansible-lint site.yml",
-        note: "the separate tool that catches what is legal but unwise",
+        note: "a separate tool that flags legal but risky code",
       },
       {
         text: "ansible-config dump --only-changed",
-        note: "which settings are not at their defaults, and where each came from",
+        note: "settings changed from their defaults, and where each was set",
       },
       {
         text: "# put `inventory = inventory/hosts.ini` in ansible.cfg",
-        note: "and stop typing -i on every command, which nobody does in practice",
+        note: "set the inventory once instead of typing -i every time",
         out: true,
       },
       {
         text: "ansible-pull -U https://git.example.net/cfg.git site.yml",
-        note: "the other direction: the host clones the repo and runs it on itself, from cron. No control node, which is how you manage ten thousand of them",
+        note: "the reverse: each host clones the repo and runs it on itself from cron, with no control node. This scales to thousands of hosts",
       },
       {
         text: "ansible-navigator run site.yml --execution-environment-image …",
-        note: "run inside a container image that pins Ansible, the collections and the Python — an execution environment, so CI and your laptop agree",
+        note: "run inside a container image that pins Ansible, the collections and Python (an execution environment), so CI and your laptop match",
       },
       {
         text: "ansible-doc ansible.builtin.service",
@@ -929,11 +928,11 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "--check",
-        what: "A dry run. A module that does not declare `supports_check_mode` is skipped rather than guessed at, which is a fair number across the collections. `command` and `shell` do declare it, and then skip themselves unless `creates:` or `removes:` gives them something to check.",
+        what: "A dry run. Modules that do not declare `supports_check_mode` are skipped, and many collection modules do not. `command` and `shell` declare it, but skip themselves unless `creates:` or `removes:` gives them something to check.",
       },
       {
         word: "--limit",
-        what: "Picks fewer hosts, without editing the inventory. Reach for this first when something goes wrong.",
+        what: "Runs on fewer hosts without editing the inventory. Try this first when something goes wrong.",
       },
     ],
     output: "one",
@@ -942,7 +941,7 @@ export const STEPS: Step[] = [
   {
     n: 11,
     title: "Secrets",
-    lead: "A real playbook needs a database password, an API token, a private key. You cannot put those in a file you commit. Ansible Vault encrypts a file in place, and the playbook reads it as if nothing happened.",
+    lead: "A real playbook needs passwords, API tokens and private keys, which cannot go in a committed file. Ansible Vault encrypts a file in place, and playbooks read it as usual.",
     shell: [
       {
         text: "ansible-vault create group_vars/prod/vault.yml",
@@ -972,29 +971,29 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "ansible-vault",
-        what: "Encrypts a whole file with a password. The file still lives in git, but as ciphertext. Ansible decrypts it in memory when it reads the variables.",
+        what: "Encrypts a whole file with a password. The file stays in git as ciphertext; Ansible decrypts it in memory when loading variables.",
       },
       {
         word: "vars_files:",
         what: "Loads variables from files at the start of the play. Files under `group_vars/` and `host_vars/` are already loaded for you, so this is for vault files kept anywhere else.",
         without:
-          "Do not point it at a `group_vars/` file: it is loaded twice, it reaches every host in the play rather than the group, and it jumps from level 7 to level 14 — where it starts beating `host_vars/`.",
+          "Do not point it at a `group_vars/` file: it would load twice, apply to every host in the play instead of the group, and move from precedence level 7 to 14, above `host_vars/`.",
       },
       {
         word: "encrypt_string",
-        what: "Encrypts a single value rather than a whole file. The output pastes straight into a normal vars file, so the rest of that file stays readable in a diff.",
+        what: "Encrypts a single value instead of a whole file. The output pastes into a normal vars file, so the rest of the file stays readable in a diff.",
       },
       {
         word: "--vault-id",
-        what: "More than one vault password at a time, each with a label: `--vault-id dev@prompt --vault-id prod@~/.prod-pass`. Developers can then hold the dev key and not the production one.",
+        what: "Several vault passwords at once, each labelled: `--vault-id dev@prompt --vault-id prod@~/.prod-pass`. Developers can hold the dev key without the production one.",
       },
       {
         word: "vars_prompt:",
-        what: "Ask for a value when the run starts, instead of storing it. Good for a one-off password; no use in CI, where nobody is there to type.",
+        what: "Asks for a value when the run starts instead of storing it. Fine for a one-off password; useless in CI, where nobody can type.",
       },
       {
         word: "no_log: true",
-        what: "Stops a task printing its arguments and its result. Without it a password you pass to a module appears in the output, and in anything that captures the output.",
+        what: "Stops a task printing its arguments and result. Otherwise a password passed to a module appears in the output and in anything that captures it.",
         without:
           "Without it, `-v` and most CI logs will show the secret in full.",
       },
@@ -1032,14 +1031,14 @@ export const STEPS: Step[] = [
           'ok: [db1] => {"censored": "the output has been hidden',
           '  due to the fact that no_log is set for this task"}',
         ],
-        note: "The common pattern: keep the secret in the vault file under a `vault_` name, and point a plain variable at it. That way you can read `vars.yml` to see WHAT is set without decrypting anything.",
+        note: "The usual pattern: keep the secret in the vault file under a `vault_` name, and point a plain variable at it. Then `vars.yml` shows what is set without decrypting anything.",
       },
     ],
   },
   {
     n: 12,
     title: "Reuse: roles",
-    lead: "Copying tasks between playbooks stops working quickly. A ROLE is a folder with a fixed layout, and Ansible loads the parts by name. Part III below draws the folder layout; this is what goes in it and how a play uses one.",
+    lead: "Copying tasks between playbooks does not scale. A ROLE is a folder with a fixed layout, and Ansible loads its parts by name. The folder layout is drawn further down; this step covers what goes in it and how a play uses it.",
     shell: [
       {
         text: "ansible-galaxy init roles/webserver",
@@ -1059,7 +1058,7 @@ export const STEPS: Step[] = [
       },
       {
         text: "# a collections/ folder beside the playbook is searched first",
-        note: "which is how a repository pins its own without touching your home",
+        note: "so a repository pins its own versions without touching your home directory",
         out: true,
       },
     ],
@@ -1070,11 +1069,11 @@ export const STEPS: Step[] = [
       },
       {
         word: "import_playbook",
-        what: "Joins whole playbooks: a `site.yml` that is nothing but `- import_playbook: webservers.yml` and `- import_playbook: dbservers.yml`. That is how most repositories are laid out — one file per tier, one file that runs them all.",
+        what: "Combines whole playbooks: a `site.yml` containing only `- import_playbook: webservers.yml` and `- import_playbook: dbservers.yml`. Most repositories use this layout: one file per tier and one that runs them all.",
       },
       {
         word: "import_tasks / include_tasks",
-        what: "Split a long playbook across files without making a role. `import_tasks: web.yml` is read when the playbook is parsed; `include_tasks:` is read when the play reaches it, so its filename can be a variable. Same static-versus-dynamic split as the role pair below.",
+        what: "Splits a long playbook across files without a role. `import_tasks: web.yml` is read when the playbook is parsed; `include_tasks:` is read when the play reaches it, so its filename can be a variable. The same static/dynamic split as the role pair below.",
       },
       {
         word: "import_role",
@@ -1082,33 +1081,33 @@ export const STEPS: Step[] = [
       },
       {
         word: "meta/argument_specs.yml",
-        what: "Declares what a role takes: which variables are required, their types, their defaults. Ansible then validates them before the role's first task runs, so a missing variable fails immediately with a clear message instead of halfway through as `undefined`.",
+        what: "Declares a role's inputs: which variables are required, their types and defaults. Ansible validates them before the role's first task, so a missing variable fails at once with a clear message instead of midway as `undefined`.",
         without:
           "`meta/main.yml` accepts a spec too, and `argument_specs.yml` wins when both exist. Use the separate file: the `meta/main.yml` form does not work before ansible-core 2.11.",
       },
       {
         word: "two groups, one variable",
-        what: "The precedence ladder answers which LEVEL wins. It does not answer which GROUP wins when a host is in several, and that has an order of its own: `all` lowest, then a parent group, then its children, then the host itself. So `webservers` beats `prod` because `[prod:children]` makes `prod` its parent — not for any alphabetical reason.",
+        what: "Precedence decides which level wins, not which group wins when a host is in several. Groups have their own order: `all` lowest, then parent groups, then child groups, then the host. So `webservers` beats `prod` because `[prod:children]` makes `prod` its parent, not because of alphabetical order.",
         without:
-          "Alphabetical order only breaks ties between groups at the SAME level, once that is settled. `ansible_group_priority` overrides the tie-break and must be set in the inventory itself — in `group_vars/` it is silently ignored. And when two of them set a dictionary, the winner REPLACES it rather than merging: reach for the `combine` filter on that variable, not the discouraged global `hash_behaviour = merge`.",
+          "Alphabetical order only breaks ties between groups at the same level. `ansible_group_priority` overrides the tie-break, and only works in the inventory itself; in `group_vars/` it is silently ignored. When two groups set a dictionary, the winner replaces it instead of merging. Use the `combine` filter for that variable, not the discouraged global `hash_behaviour = merge`.",
       },
       {
         word: "pre_tasks / post_tasks",
-        what: "Roles run between them: `pre_tasks`, then `roles:`, then `tasks:`, then `post_tasks`. Handlers are flushed three times — after `pre_tasks`, after roles and tasks together, and after `post_tasks` — not between roles and tasks.",
+        what: "Roles run between them: `pre_tasks`, then `roles:`, then `tasks:`, then `post_tasks`. Handlers run three times: after `pre_tasks`, after roles and tasks together, and after `post_tasks`. Not between roles and tasks.",
       },
       {
         word: "collections:",
-        what: "Lists collections to search, so tasks in this play can say `postgresql_db` instead of `community.postgresql.postgresql_db`. Convenient, and the full name is still the safer habit.",
+        what: "Lists collections to search, so tasks can say `postgresql_db` instead of `community.postgresql.postgresql_db`. Convenient, but the full name is safer.",
       },
       {
         word: "module_defaults:",
-        what: "Set an argument once for every call of a module in the play. Credentials for a cloud module are the usual case, instead of repeating them on twenty tasks.",
+        what: "Sets an argument once for every call of a module in the play, typically cloud credentials, instead of repeating them on twenty tasks.",
       },
       {
         word: "include_role",
         what: "Dynamic. The tasks are read when the play reaches that line, so the role name can be a variable or sit in a loop. Tags do not reach inside.",
         without:
-          "This is the whole static-versus-dynamic split, and it applies to `import_tasks` and `include_tasks` in exactly the same way.",
+          "The same static/dynamic split applies to `import_tasks` and `include_tasks`.",
       },
     ],
     insets: [
@@ -1163,7 +1162,7 @@ export const STEPS: Step[] = [
           "RUNNING HANDLER [webserver : Reload nginx] *",
           "changed: [web1]",
         ],
-        note: "It is the same tasks you already wrote, moved into files whose names Ansible knows. `src: site.conf.j2` needs no path because `templates/` is searched automatically, and the handler is found because it is in `handlers/main.yml`. That is the whole of what a role is.",
+        note: "The same tasks you already wrote, moved into files with names Ansible knows. `src: site.conf.j2` needs no path because `templates/` is searched automatically, and the handler is found because it is in `handlers/main.yml`.",
       },
       {
         title: "three ways to use the same role",
@@ -1195,18 +1194,18 @@ export const STEPS: Step[] = [
           "TASK [webserver : Write the site config] *",
           "changed: [web1]",
         ],
-        note: "The task name is prefixed with the role, which is how you find out where a task you did not write came from. A value passed next to `role:` is a role parameter, and those sit near the top of the precedence list.",
+        note: "Task names are prefixed with the role, which shows where a task came from. A value passed next to `role:` is a role parameter, which ranks near the top of precedence.",
       },
     ],
   },
   {
     n: 13,
     title: "Rolling it out safely",
-    lead: "Three hosts is fine. Three hundred behind a load balancer is not: you do not want every one of them restarting nginx at the same second. These are the controls for that, and for deciding what counts as a failure.",
+    lead: "Three hosts are fine. With three hundred behind a load balancer, you do not want all of them restarting nginx at once. These settings control that, and what counts as a failure.",
     keywords: [
       {
         word: "serial: 1",
-        what: 'Run the whole play on one host at a time, finish it, then move to the next. This is a rolling deploy. `serial: "25%"` works too, and a list like `[1, 5, 10]` ramps up.',
+        what: 'Runs the whole play on one host at a time before moving to the next: a rolling deploy. `serial: "25%"` also works, and a list like `[1, 5, 10]` ramps up.',
       },
       {
         word: "tags:",
@@ -1214,41 +1213,41 @@ export const STEPS: Step[] = [
       },
       {
         word: "always / never",
-        what: "Two tag names Ansible treats specially. A task tagged `always` runs whatever `--tags` you pass, which is what you want for a task that sets variables everything else needs. A task tagged `never` only runs if you ask for it by name.",
+        what: "Two tag names with special meaning. A task tagged `always` runs whatever `--tags` you pass, which suits a task that sets variables others need. A task tagged `never` runs only when its tag is requested.",
         without:
           "`--list-tags` prints every tag in the playbook, and `apply:` pushes tags down into an `include_role` that would not otherwise inherit them.",
       },
       {
         word: "failed_when:",
-        what: "Decides what counts as a failure. A command that exits 2 is not always broken, and a command that exits 0 is not always fine.",
+        what: "Decides what counts as a failure. An exit code of 2 is not always an error, and 0 is not always success.",
       },
       {
         word: "any_errors_fatal: true",
-        what: "If any host fails, stop the whole play on every host. Without it, the failed host drops out and the others carry on.",
+        what: "If any host fails, stop the play on every host. Otherwise the failed host drops out and the rest continue.",
       },
       {
         word: "run_once: true",
-        what: "Run this task on one host only — one host per BATCH, which is the part that catches people. With `serial: 1` every host is its own batch, so a `run_once` task runs once per host after all.",
+        what: "Runs this task on one host per batch. With `serial: 1` every host is its own batch, so a `run_once` task runs on every host.",
         without:
-          "To run something exactly once whatever `serial` says, gate it instead: `when: inventory_hostname == ansible_play_hosts_all[0]`.",
+          "To run something exactly once regardless of `serial`, use a condition instead: `when: inventory_hostname == ansible_play_hosts_all[0]`.",
       },
       {
         word: "delegate_to:",
-        what: "Run this task somewhere else, but with the current host's variables. Taking a host out of a load balancer is the usual reason.",
+        what: "Runs this task on another machine, with the current host's variables. Usually used to take a host out of a load balancer.",
       },
       {
         word: "ignore_errors: true",
-        what: "Carry on even if this task fails. The task still reports `failed` in red; the host just is not removed from the play.",
+        what: "Continue even if this task fails. The task still shows `failed`; the host just stays in the play.",
         without:
-          "Reach for `failed_when` first. `ignore_errors` hides every failure, including the ones you did want to know about.",
+          "Use `failed_when` first. `ignore_errors` hides every failure, including ones you need to see.",
       },
       {
         word: "until:",
-        what: "Retry a task until a condition holds. With `retries` and `delay`, it is how you wait for something to come up instead of guessing with a sleep.",
+        what: "Retries a task until a condition holds. With `retries` and `delay`, this waits for a service to come up instead of guessing with a sleep.",
       },
       {
         word: "async:",
-        what: "Start a long task without holding the connection open for it. `poll: 0` fires and forgets, and a later task with `async_status` collects the result. This is how a job that takes an hour survives an SSH timeout.",
+        what: "Starts a long task without holding the connection open. `poll: 0` returns immediately, and a later `async_status` task collects the result. This lets an hour-long job survive an SSH timeout.",
       },
     ],
     insets: [
@@ -1286,7 +1285,7 @@ export const STEPS: Step[] = [
           "TASK [Take it out of the pool] **********",
           "changed: [web2]",
         ],
-        note: "With `serial: 1` the whole play repeats, once per batch, so the PLAY banner appears again for each one — the clearest sign in the output that a rolling deploy is happening. (The banner itself never names the host; only the task lines do.) Note what the migration does NOT say: `run_once` is once per batch, and under `serial: 1` every host is a batch, so `run_once` there would have migrated the database once per machine. The `when:` gate is the form that survives `serial`.",
+        note: "With `serial: 1` the whole play repeats once per batch, so the PLAY banner appears for each host; the banner does not name the host, only the task lines do. The migration does not use `run_once`: under `serial: 1` every host is a batch, so it would have migrated the database once per machine. The `when:` condition works with `serial`.",
       },
       {
         title: "waiting, and deciding what counts as broken",
@@ -1318,16 +1317,16 @@ export const STEPS: Step[] = [
           "fatal: [web1]: FAILED! => {...}",
           "...ignoring",
         ],
-        note: "`until` needs `register`, because the condition reads the variable the task just set. Ten retries three seconds apart is thirty seconds of patience — and far better than `sleep 30`, which is both too long and too short.",
+        note: "`until` needs `register`, because the condition reads the variable the task just set. Ten retries three seconds apart wait up to thirty seconds, unlike `sleep 30`, which always waits the full time even when it is not enough.",
       },
     ],
     takeaway:
-      "`serial` controls how many hosts at once. `tags` control which tasks. `failed_when` and `any_errors_fatal` control what stops the run.",
+      "`serial` sets how many hosts at once, `tags` which tasks run, and `failed_when` and `any_errors_fatal` what stops the run.",
   },
   {
     n: 14,
     title: "When it fails",
-    lead: "Everything above assumed it worked. It will not, and reading the failure is the skill you will use more than any other on this page. Ansible prints one JSON object when a task fails, and three of its keys answer almost every question.",
+    lead: "So far everything worked. When a task fails, Ansible prints one JSON object, and three of its keys answer most questions.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --limit web1",
@@ -1337,11 +1336,11 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "msg",
-        what: "Ansible's own summary of what went wrong. Read this first; it is right more often than it looks.",
+        what: "Ansible's summary of what went wrong. Read it first.",
       },
       {
         word: "stderr / stdout",
-        what: "What the command itself printed. `command` and `shell` failures live here, not in `msg` — and `stderr_lines` is the same thing split up, which is far easier to read.",
+        what: "What the command printed. `command` and `shell` failures appear here, not in `msg`; `stderr_lines` is the same split into lines, which is easier to read.",
       },
       {
         word: "rc",
@@ -1349,7 +1348,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "ansible.builtin.assert",
-        what: "Fail on purpose, before the damage. `assert` checks a condition and stops with your message; `fail` stops unconditionally. Both are better than discovering it halfway through a rolling deploy.",
+        what: "Fails on purpose before damage is done. `assert` checks a condition and stops with your message; `fail` stops unconditionally. Better than finding out halfway through a rolling deploy.",
       },
     ],
     insets: [
@@ -1380,7 +1379,7 @@ export const STEPS: Step[] = [
           '    "stdout_lines": []',
           "}",
         ],
-        note: "A module failure puts its reason in `msg`. A `command` or `shell` failure puts it in `stderr_lines`, and `msg` says only that the command returned non-zero — which is why so many people conclude Ansible told them nothing. Note `changed: true` on the second one: it ran, it did damage, and then it failed.",
+        note: "A module failure puts its reason in `msg`. A `command` or `shell` failure puts it in `stderr_lines`, and `msg` only says the command returned non-zero, which is why Ansible errors often look empty. Note `changed: true` on the second: it ran, changed something, then failed.",
       },
       {
         title: "fail before you break something",
@@ -1404,11 +1403,11 @@ export const STEPS: Step[] = [
           '    "msg": "build_sha and a known app_env are required"',
           "}",
         ],
-        note: "`assert` prints which of the conditions failed, which is the whole reason to prefer it over a `when:` that silently skips. A failing host leaves the play; the others carry on unless `any_errors_fatal` says otherwise.",
+        note: "`assert` prints which condition failed, unlike a `when:` that silently skips. A failing host leaves the play; the others continue unless `any_errors_fatal` is set.",
       },
     ],
     takeaway:
-      "`msg` for module failures, `stderr_lines` for command failures, `rc` for the exit status. `assert` to stop before the damage rather than after.",
+      "`msg` for module failures, `stderr_lines` for command failures, `rc` for the exit status. `assert` stops a run before it does damage.",
   },
 ];
 

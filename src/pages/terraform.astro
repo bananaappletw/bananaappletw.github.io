@@ -61,7 +61,7 @@ import {
 
 const title = "Terraform";
 const description =
-  "One stack, written a few lines at a time with the plan beside it, then applied as a graph: thirteen objects, every dependency drawn, and a schedule that shows where the two minutes actually go.";
+  "A Terraform stack written a few lines at a time with its plan alongside, then applied as a graph: 13 objects, every dependency drawn, and a schedule showing where the two minutes go.";
 
 /* ── escaping and colour ──────────────────────────────────────────────────
    Every pre on this page is filled with set:html, because JSX inside a pre
@@ -256,8 +256,8 @@ const CREATE_END = buildSchedule({
     <div class="app-prose intro">
       <p>
         A stack is a graph. You write what should exist and what refers to what;
-        Terraform works out the order, and the longest chain of references
-        decides how long it all takes.
+        Terraform works out the order, and the longest chain of references sets
+        how long the apply takes.
       </p>
     </div>
   </Main>
@@ -390,9 +390,9 @@ const CREATE_END = buildSchedule({
   <section class="part" id="part-2">
     <h2>What actually happens</h2>
     <p class="part-lead">
-      That file, applied. Thirteen objects, every edge a reference somebody
-      wrote, and a walk over them that takes {Math.round(CREATE_END)} seconds — nearly
-      all of it waiting for two of the thirteen.
+      The file above, applied: 13 objects, each edge a reference in the file.
+      The apply takes {Math.round(CREATE_END)} seconds, nearly all of it waiting on
+      two objects.
     </p>
   </section>
 
@@ -430,11 +430,10 @@ const CREATE_END = buildSchedule({
         }
       </svg>
       <figcaption>
-        Four columns, because nothing in one can start until something in the
-        one before it has finished. The marked chain is the critical path: the
-        network, the firewall rule, the load balancer, the record. Those four
-        are the whole {Math.round(CREATE_END)} seconds. The other nine objects are
-        made while they wait, and cost nothing at all.
+        Each column waits for something in the column before it. The marked
+        chain is the critical path: network, firewall rule, load balancer,
+        record. Those four take the full {Math.round(CREATE_END)} seconds; the other
+        nine are created in parallel and add no time.
       </figcaption>
     </figure>
   </section>
@@ -451,9 +450,8 @@ const CREATE_END = buildSchedule({
         <dd id="recap">{RECAP.create}</dd>
       </dl>
       <p class="hint">
-        The fastest any of these forty-eight combinations manages is {
-          BEST.toFixed(1)
-        }s, and it is not the one with the biggest number on the knob.
+        The fastest of these 48 combinations takes {BEST.toFixed(1)}s, and it is
+        not the one with the highest parallelism.
       </p>
     </div>
 
@@ -492,8 +490,8 @@ const CREATE_END = buildSchedule({
           }
         </div>
         <p class="knob-note">
-          How many objects may be worked on at once. Ten by default. Raising it
-          past the width of the graph buys nothing at all.
+          How many objects may be worked on at once. 10 by default. Raising it
+          past the width of the graph does nothing.
         </p>
       </div>
 
@@ -507,8 +505,8 @@ const CREATE_END = buildSchedule({
           >
         </div>
         <p class="knob-note">
-          On a replacement, make the new object first. Watch the total: it does
-          not move. What moves is the window in which nothing is serving.
+          On a replacement, create the new object first. The total time stays
+          the same; the time with nothing serving shrinks.
         </p>
       </div>
 
@@ -523,8 +521,8 @@ const CREATE_END = buildSchedule({
           </button>
         </div>
         <p class="knob-note">
-          Reading every object back before planning. It is why a plan on a large
-          estate is slow even when the answer is that nothing changed.
+          Read every object back before planning. This is why a plan on a large
+          estate is slow even when nothing changed.
         </p>
       </div>
     </div>
@@ -536,8 +534,7 @@ const CREATE_END = buildSchedule({
         role="img"
         aria-label="A schedule of the apply, one bar per object"></svg>
       <p class="scale">
-        Seconds. The durations are plausible API times, not measured ones; the
-        order is the real one.
+        Seconds. Durations are made-up API times; the order is real.
       </p>
     </div>
   </section>
@@ -567,8 +564,8 @@ const CREATE_END = buildSchedule({
         }
       </dl>
       <p class="ref-note">
-        Four, and no more. A data source is read while the plan is made rather
-        than acted on, so it has no action of its own.
+        Four, no more. A data source is read during planning, not acted on, so
+        it has no action of its own.
       </p>
     </figure>
 
@@ -586,8 +583,8 @@ const CREATE_END = buildSchedule({
         }
       </ol>
       <p class="ref-note">
-        Highest first. Six levels against Ansible's twenty-two, and the only
-        trap is at the bottom: a <code>default</code> is a floor, not a value.
+        Highest first. Six levels, against Ansible's 22. A <code>default</code> is
+        the lowest level, used only when nothing else is set.
       </p>
     </figure>
 
