@@ -23,11 +23,11 @@
     font-weight: 400;
     /* Sized by x-height like body copy, not by cap height like a title,
        because the label voice is set in sentence case and is read rather
-       than glanced at. 16.5px of Alegreya is a 7.5px x-height, which is
+       than glanced at. 15px of Literata is a 7.6px x-height, which is
        where the label already sat and about as low as it can go. Hierarchy
-       against a 32.5px heading carries it; the tracking and --text-4 do
+       against a 31.5px heading carries it; the tracking and --text-4 do
        the rest. */
-    font-size: clamp(14.5px, 0.31vw + 13.34px, 16.5px);
+    font-size: clamp(13px, 0.31vw + 11.84px, 15px);
     letter-spacing: 0.06em;
     color: var(--text-4);
     font-variant-numeric: tabular-nums;

@@ -22,12 +22,12 @@
 
 @layer base {
   :root {
-    /* The two families every rule reads. Alegreya first, so Latin is always
-       Alegreya; Noto Serif TC second, for the Han characters Alegreya lacks;
+    /* The two families every rule reads. Literata first, so Latin is always
+       Literata; Noto Serif TC second, for the Han characters Literata lacks;
        its own fallbacks (Palatino, Georgia, serif) close the stack. See the
-       Noto entry in astro.config.ts for why Alegreya carries no fallbacks. */
-    --font-display: var(--font-alegreya-display), var(--font-noto-serif-tc);
-    --font-body: var(--font-alegreya-body), var(--font-noto-serif-tc);
+       Literata entry in astro.config.ts for why it carries no fallbacks. */
+    --font-display: var(--font-latin-display), var(--font-noto-serif-tc);
+    --font-body: var(--font-latin-body), var(--font-noto-serif-tc);
 
     /* Content width, and the width the atmosphere is built around —
        `app-layout` and `.air` both read it so they cannot drift. The
@@ -54,11 +54,11 @@
     color: var(--text-2);
     font-family: var(--font-body);
     /* Sized by x-height, not by font-size, because x-height is what the eye
-       resolves and the em box is what font-size names. Alegreya's x-height
-       is 0.452em, so 16.5px on a phone and 20.5px at the hall's full width
-       put it at 7.5px and 9.3px, the band iOS body text and newspaper
+       resolves and the em box is what font-size names. Literata's x-height
+       is 0.507em, so 15px on a phone and 18.5px at the hall's full width
+       put it at 7.6px and 9.4px, the band iOS body text and newspaper
        serifs sit in. See design.md section 5 before changing any of these. */
-    font-size: clamp(16.5px, 0.62vw + 14.19px, 20.5px);
+    font-size: clamp(15px, 0.54vw + 12.98px, 18.5px);
     line-height: 1.8;
     -webkit-font-smoothing: antialiased;
   }
@@ -205,8 +205,9 @@
 }
 
 @utility measure {
-  /* 52ch, not 60ch. `ch` is the width of the zero, which in Alegreya is
-     0.533em, while its average advance including spaces is 0.4057em. 52ch
-     therefore sets 68 characters to the line, mid-band; 60ch would set 79. */
-  max-width: 52ch;
+  /* 56ch. `ch` is the width of the zero, which in Literata is 0.579em,
+     while its average advance including spaces is 0.4761em. 56ch therefore
+     sets 68 characters to the line, mid-band. Re-solve it whenever the
+     family changes: ch tracks the zero and nothing else. */
+  max-width: 56ch;
 }

@@ -203,9 +203,9 @@ Four levels per world. `--text-4` sits near 3.0:1 on ground and is legal for orn
 
 ### Faces
 
-**One family: Alegreya**, for display and for body alike. Drawn by Huerta Tipografica for long-form literature, Renaissance-rooted and deliberately a little irregular, it keeps the air of an old book without the fragility of one. Good reading with a little mystery.
+**One family: Literata**, for display and for body alike, since 13 December 2026. Drawn by TypeTogether for Google Play Books — for long reading on screens at body size, which is the job here. It is sturdy, open and even: a large x-height, low stroke contrast, and none of the calligraphic irregularity that made its predecessor read as texture over a long page.
 
-Display sits at **400**: Alegreya at regular weight is already substantial at title size, and the theme's own rule is that space and size carry hierarchy, not weight. Bold is **700**. Tailwind's prose defaults `strong` to 600; that is overridden to 700 rather than left to a weight the static family does not ship.
+Display sits at **400**: Literata at regular weight is already substantial at title size, and the theme's own rule is that space and size carry hierarchy, not weight. Bold is **700**. Tailwind's prose defaults `strong` to 600; that is overridden to 700 rather than left to a weight the static family does not ship.
 
 Dropping the second family is deliberate rather than thrifty. A display face exists to contrast with a body face; this theme argues that _space_ creates hierarchy, and running two faces to say what clearance already says is the same duplication as putting a rule under a heading that has 90px above it. Mono still appears, but only inside code.
 
@@ -221,13 +221,28 @@ Thirteen faces were measured the same way. Alegreya runs **1.49:1**, the lowest 
 
 **The check to run before adopting any face here:** thin stroke, in CSS pixels, at the size that gives the intended x-height. Under 1.0px it will not hold on `--ground`. Contrast alone is not the test and neither is x-height alone; it is the two together, resolved into pixels.
 
-**Chinese: Noto Serif TC, second in the stack.** Thirteen posts are Traditional Chinese, and Alegreya has no Han glyphs, so until 13 December 2026 their text fell to whatever the reader's system called `serif` — usually a sans such as Microsoft JhengHei beside Alegreya's Latin. Noto Serif TC (思源宋體) is a Ming face, the Han counterpart of the book register Alegreya carries, and is the usual pick for long Chinese reading on screen.
+**Why Alegreya came off, 13 December 2026.** Alegreya passed the stroke check below and was chosen for register — a literature face, Renaissance-rooted and a little irregular by design. Read at length, that irregularity was the problem: the reader's verdict was that the site's type was not good for reading. Eight serifs were measured from the files Google serves, by the same scanline method for all of them, with the thin stroke resolved at the x-height prose is set to:
 
-- **Order is the whole trick.** `--font-display` and `--font-body` are composed in `global.css` as Alegreya, then Noto Serif TC, then Palatino, Georgia, `serif`. Alegreya is registered with **no fallbacks**, because a generic family ends the search: browsers resolve `serif` per script, so it always has a Han glyph and Noto would never be reached. Noto must come second, not first — Google's most common slice carries basic Latin, and first it would set every English word in Noto.
+| Face           | x-height | thin stroke | contrast | thin stroke vs Alegreya at equal x-height |
+| -------------- | -------- | ----------- | -------- | ----------------------------------------- |
+| **Literata**   | 0.507em  | 0.0580em    | 1.76:1   | **+7%**                                   |
+| Faustina       | 0.494em  | 0.0579em    | 1.55:1   | +11%                                      |
+| Alegreya (was) | 0.456em  | 0.0485em    | 1.69:1   | —                                         |
+| Source Serif 4 | 0.492em  | 0.0520em    | 1.90:1   | −1%                                       |
+| Vollkorn       | 0.460em  | 0.0482em    | 2.10:1   | −1%                                       |
+| Merriweather   | 0.556em  | 0.0569em    | 2.04:1   | −3%                                       |
+| PT Serif       | 0.500em  | 0.0442em    | 2.17:1   | −16%                                      |
+| Lora           | 0.500em  | 0.0380em    | 2.69:1   | −28%                                      |
+
+Faustina edges it on the number, but it is a compact newspaper face; Literata was drawn for exactly this — long-form reading on screen — and is the one reading-focused face that also clears the stroke check with room. (These x-heights are the `x` glyph's bounding box, so Alegreya reads 0.456 here against 0.452 below; compare within a table, not across.)
+
+**Chinese: Noto Serif TC, second in the stack.** Thirteen posts are Traditional Chinese, and the Latin face has no Han glyphs, so until 13 December 2026 their text fell to whatever the reader's system called `serif` — usually a sans such as Microsoft JhengHei beside the Latin serif. Noto Serif TC (思源宋體) is a Ming face, the Han counterpart of the book register the Latin face carries, and is the usual pick for long Chinese reading on screen.
+
+- **Order is the whole trick.** `--font-display` and `--font-body` are composed in `global.css` as Literata, then Noto Serif TC, then Palatino, Georgia, `serif`. Literata is registered with **no fallbacks**, because a generic family ends the search: browsers resolve `serif` per script, so it always has a Han glyph and Noto would never be reached. Noto must come second, not first — Google's most common slice carries basic Latin, and first it would set every English word in Noto.
 - **Cost on English pages is zero.** Google slices the face into ~100 woff2 files by `unicode-range`; a page fetches only the slices for characters it holds. A Chinese post loads about 14.
 - **Chinese posts are found by counting, not by frontmatter.** `src/utils/postLang.ts` compares Han characters against Latin words with code stripped, and tags the post's gate and article `lang="zh-Hant"`. The split is clean: every Chinese post is above 0.6 Han, every English post is at 0.
 - **`:lang(zh)` re-solves the prose for Han** (`typography.css`): line-height 1.85 against Latin's 1.65, since a Han character is a full em square with no ascenders or descenders to open the line; tracking 0.02em; and a measure of 34em — 33 characters, inside the 30–40 that Chinese long-form reads best at, where 52ch gave 27. Size is unchanged.
-- `nctu.astro` names its own CJK stack for the projector laptop and uses `--font-alegreya-body` directly, ending in the webfont Noto, because the site stack's generic `serif` would stop the search before its Japanese faces.
+- `nctu.astro` names its own CJK stack for the projector laptop and uses `--font-latin-body` directly, ending in the webfont Noto, because the site stack's generic `serif` would stop the search before its Japanese faces.
 
 **One place the family is spelled out, and it does not fail loudly.** Mermaid
 takes a family _name_, not a custom property, so `Mermaid.astro` carries the
@@ -251,21 +266,21 @@ those two widths.
 
 | Role           | 375px | Full | at full width | Tracking |
 | -------------- | ----- | ---- | ------------- | -------- |
-| Home title     | 33.5  | 48.5 | 36.0 asc      | +0.03em  |
-| Post title     | 34.5  | 50   | 37.1 asc      | +0.03em  |
-| Lead paragraph | 20.5  | 24.5 | 11.1 x        | 0        |
-| Prose          | 19.5  | 20.5 | 9.3 x         | 0        |
-| Body (chrome)  | 16.5  | 20.5 | 9.3 x         | 0        |
-| H1 / H2        | 26    | 32.5 | 24.1 asc      | +0.06em  |
-| H3             | 20.5  | 23.5 | 10.6 x        | +0.01em  |
-| H4             | 19    | 20.5 | 15.2 asc      | +0.05em  |
-| Listing title  | 24    | 28   | 20.8 asc      | +0.03em  |
-| Label / HUD    | 14.5  | 16.5 | 7.5 x         | +0.06em  |
-| Date           | 15    | 15   | 6.8 x         | +0.1em   |
+| Home title     | 32.5  | 47   | 36.0 asc      | +0.03em  |
+| Post title     | 33.5  | 48.5 | 37.2 asc      | +0.03em  |
+| Lead paragraph | 18.5  | 22   | 11.2 x        | 0        |
+| Prose          | 17.5  | 18.5 | 9.4 x         | 0        |
+| Body (chrome)  | 15    | 18.5 | 9.4 x         | 0        |
+| H1 / H2        | 25    | 31.5 | 24.1 asc      | +0.06em  |
+| H3             | 18.5  | 21   | 10.6 x        | +0.01em  |
+| H4             | 18.5  | 20   | 15.3 asc      | +0.05em  |
+| Listing title  | 23    | 27   | 20.7 asc      | +0.03em  |
+| Label / HUD    | 13    | 15   | 7.6 x         | +0.06em  |
+| Date           | 13.5  | 13.5 | 6.8 x         | +0.1em   |
 | Code (mono)    | 15.5  | 17   | 8.9 x         | 0        |
-| Table          | 16    | 18   | 8.1 x         | 0        |
+| Table          | 14.5  | 16   | 8.1 x         | 0        |
 | Table head     | 14    | 14   | 7.3 x (mono)  | +0.06em  |
-| Figcaption     | 15.5  | 15.5 | 7.0 x         | 0        |
+| Figcaption     | 14    | 14   | 7.1 x         | 0        |
 
 The Face column is gone because there is only one now (§5).
 
@@ -282,20 +297,20 @@ same change, with no design intent altered.
 
 **Sizes are a property of the face, not of the design, and px is the wrong
 unit to argue about them in.** The reader's eye resolves x-height, not the
-em box, and the em box is what `font-size` names. Both faces, measured off
+em box, and the em box is what `font-size` names. Literata's figures are in the eight-face table above; the September swap's two faces, measured off
 their shipped outlines:
 
-|                                                             | Alegreya (now) | Cardo (was) |
-| ----------------------------------------------------------- | -------------- | ----------- |
-| units per em                                                | 1000           | 2048        |
-| x-height                                                    | **0.4520em**   | 0.4395em    |
-| cap height                                                  | 0.6370em       | 0.6885em    |
-| ascender (`d`, `h`, `l`)                                    | **0.7420em**   | 0.8032em    |
-| advance of `0` (the `ch` unit)                              | **0.5330em**   | 0.5122em    |
-| average advance, letter-frequency weighted, spaces included | **0.4057em**   | 0.4218em    |
-| stem of `l`                                                 | 0.0688em       | 0.0762em    |
-| thin stroke of `o`                                          | **0.0536em**   | 0.0333em    |
-| stroke contrast                                             | **1.49:1**     | 2.45:1      |
+|                                                             | Alegreya (Sep–Dec 2026) | Cardo (to Sep) |
+| ----------------------------------------------------------- | ----------------------- | -------------- |
+| units per em                                                | 1000                    | 2048           |
+| x-height                                                    | **0.4520em**            | 0.4395em       |
+| cap height                                                  | 0.6370em                | 0.6885em       |
+| ascender (`d`, `h`, `l`)                                    | **0.7420em**            | 0.8032em       |
+| advance of `0` (the `ch` unit)                              | **0.5330em**            | 0.5122em       |
+| average advance, letter-frequency weighted, spaces included | **0.4057em**            | 0.4218em       |
+| stem of `l`                                                 | 0.0688em                | 0.0762em       |
+| thin stroke of `o`                                          | **0.0536em**            | 0.0333em       |
+| stroke contrast                                             | **1.49:1**              | 2.45:1         |
 
 Note how little the x-heights differ and how much everything else does.
 Alegreya is the compact design: a large x-height for its ascenders, a wider
@@ -329,30 +344,35 @@ Three things the old scale cost, all fixed here:
 **The line was over its ceiling on desktop and far under the floor on a
 phone.** `ch` is the zero's advance and nothing else, so it has to be
 re-solved for every family: 66ch was 80 characters in Cardo, and the cap is
-now **52ch**, which is 68 in Alegreya. On a 375px phone the gutters leave
-330px, which at 23.5px was 32 characters a line, well below the 45 floor and a
-return sweep every few words. It is now **44**.
+now **56ch**, which is 68 in Literata (it was 52ch in Alegreya, which is
+narrower). On a 375px phone the gutters leave 330px, which at 23.5px was 32
+characters a line, well below the 45 floor and a return sweep every few words.
+It reached 44 in Alegreya; Literata's wider set brings it to **40** at the
+same x-height. That is the one number the December swap made worse, and it was
+taken knowingly: shrinking phone prose to buy the characters back would drop
+the x-height under the comfortable band.
 
 **`th` was illegible.** 15px of Cardo is a 6.6px x-height, under any floor.
 It is the one place the label voice is not set in the body face: Google Sans
 Code carries a 0.523em x-height and an even, open drawing that holds at that
 size, and the mono register suits a column head.
 
-**Labels sit at their floor and stay there.** 16.5px of Alegreya is a 7.5px
+**Labels sit at their floor and stay there.** 15px of Literata is a 7.6px
 x-height, which is about as low as the label voice can go; it does not follow
-body copy up or down. Hierarchy against a 32.5px heading carries it, and the
+body copy up or down. Hierarchy against a 31.5px heading carries it, and the
 tracking and `--text-4` do the rest.
 
 **One honest caveat on the 1px floor.** It is a CSS-pixel figure and therefore
 a device-pixel-ratio-1 figure — a plain desktop monitor. At DPR 2 or 3 a
 0.77px stroke still lands on two or three device pixels and degrades rather
 than disappears, so the failure is worst on exactly the screens most likely to
-be used for long reading. Alegreya clears 1px on desktop at every role
-(**1.21px** for prose, 1.10px for chrome) and sits at 0.99px for prose on a
-375px phone, where DPR is never 1.
+be used for long reading. Alegreya cleared 1px on desktop at every role
+(**1.21px** for prose, 1.10px for chrome) and sat at 0.99px for prose on a
+375px phone, where DPR is never 1. Literata's thin stroke is 7% heavier at
+the same x-height, so every one of those figures rose with the December swap.
 
-**The measure never grows with the page.** Prose stays capped at 52ch, so a
-wider window buys room around the text rather than longer lines: 44 characters
+**The measure never grows with the page.** Prose stays capped at 56ch, so a
+wider window buys room around the text rather than longer lines: 40 characters
 a line on a phone, 68 at full width. It is **left-aligned inside the hall, not
 centred**: at 52ch the column is 624px against ~944px of usable hall, so
 breadcrumb, title, date, tags and footer all hang off the hall's left edge.

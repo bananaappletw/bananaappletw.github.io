@@ -22,10 +22,10 @@
     font-family: var(--font-body);
     /* Matched to jamesclear.com's article body by x-height, not px: Minion
        Pro at 20px (phone) and 21px (desktop) with a 0.438em x-height puts it
-       at 8.8px and 9.2px. Alegreya's 0.452em x-height reaches the same at
-       19.5px and 20.5px. Line-height is that site's 1.65. See design.md
+       at 8.8px and 9.2px. Literata's 0.507em x-height reaches the same at
+       17.5px and 18.5px. Line-height is that site's 1.65. See design.md
        section 5 before changing these. */
-    font-size: clamp(19.5px, 0.15vw + 18.94px, 20.5px);
+    font-size: clamp(17.5px, 0.15vw + 16.92px, 18.5px);
     line-height: 1.65;
     /* The measure never grows with the hall: a wider page is more room
        around the text, not longer lines.
@@ -35,23 +35,23 @@
        hangs off the hall's left edge. Centring the prose alone stepped it
        in by ~40px and the page read as two competing left margins.
 
-       52ch, and the same value the `measure` utility carries. `ch` is the
-       width of the zero, which in Alegreya is 0.533em, while its average
-       advance including spaces is 0.4057em. 52ch therefore sets 68
-       characters to the line, mid-band. The 66ch this once carried was 80
-       characters in Alegreya and 80 in Cardo before it, well over the
+       56ch, and the same value the `measure` utility carries. `ch` is the
+       width of the zero, which in Literata is 0.579em, while its average
+       advance including spaces is 0.4761em. 56ch therefore sets 68
+       characters to the line, mid-band. Alegreya needed 52ch for the same
+       68, and the 66ch carried before that was 80 characters in Alegreya
+       and in Cardo, well over the
        ceiling; the number has to be re-solved whenever the family changes,
        because ch tracks the zero and nothing else. */
-    max-width: 52ch;
+    max-width: 56ch;
     margin-inline: 0;
 
     p {
       margin-block: 0 24px;
     }
 
-    /* Tailwind's prose sets strong to 600. Alegreya ships as a variable font
-       with a 400-900 weight axis, so 600 would in fact render here, but the
-       theme's bold is 700 and this keeps it from drifting with the family. */
+    /* Tailwind's prose sets strong to 600. The theme's bold is 700, a weight
+       Literata ships, and this keeps it from drifting with the family. */
     strong,
     b {
       font-weight: 700;
@@ -65,7 +65,7 @@
     h2 {
       font-family: var(--font-display);
       font-weight: 400;
-      font-size: clamp(26px, 1vw + 22.25px, 32.5px);
+      font-size: clamp(25px, 1vw + 21.24px, 31.5px);
       letter-spacing: 0.06em;
       line-height: 1.3;
       color: var(--text-2);
@@ -75,7 +75,7 @@
     h3 {
       font-family: var(--font-body);
       font-weight: 700;
-      font-size: clamp(20.5px, 0.46vw + 18.78px, 23.5px);
+      font-size: clamp(18.5px, 0.39vw + 17.06px, 21px);
       font-style: normal;
       letter-spacing: 0.01em;
       color: var(--text);
@@ -85,7 +85,7 @@
     h4 {
       font-family: var(--font-display);
       font-weight: 400;
-      font-size: clamp(19px, 0.23vw + 18.14px, 20.5px);
+      font-size: clamp(18.5px, 0.23vw + 17.63px, 20px);
       letter-spacing: 0.05em;
       color: var(--text-3);
       margin-block: 36px 10px;
@@ -201,14 +201,14 @@
     }
 
     table {
-      font-size: clamp(16px, 0.31vw + 14.84px, 18px);
+      font-size: clamp(14.5px, 0.23vw + 13.63px, 16px);
       font-variant-numeric: tabular-nums;
     }
 
     /* The one place the label voice is not set in the body face. A column
        head is short, tracked out and small, and Cardo's 0.4395em x-height
        put 15px here at a 6.6px x-height, under any legibility floor.
-       Alegreya would fix most of that on its own, but Google Sans Code
+       Literata would fix most of that on its own, but Google Sans Code
        carries 0.523em and an even, open drawing that holds better still at
        this size, and the mono register suits a column head. */
     th {
@@ -226,7 +226,7 @@
 
     figcaption {
       color: var(--text-4);
-      font-size: 15.5px;
+      font-size: 14px;
     }
 
     hr {
@@ -259,7 +259,7 @@
 
   .app-prose > p:first-of-type {
     color: var(--text);
-    font-size: clamp(20.5px, 0.62vw + 18.19px, 24.5px);
+    font-size: clamp(18.5px, 0.54vw + 16.48px, 22px);
     line-height: 1.72;
   }
 
@@ -267,9 +267,10 @@
      or descenders to open the line, so the Latin 1.65 reads cramped; 1.85 is
      the band Chinese reading sites settle in. A light 0.02em track stops the
      squares touching. The measure is re-solved in em, because ch is
-     Alegreya's zero and says nothing about a Han character: 34em at that
+     Literata's zero and says nothing about a Han character: 34em at that
      tracking is 33 characters, inside the 30-40 that Chinese long-form
-     reads best at, where 52ch gave 27. Size is unchanged — 19.5-20.5px of
+     reads best at, where the Latin ch measure gave 27. Size is the Latin
+     prose size — 17.5-18.5px of
      Noto Serif TC is a comfortable body for Han, and English words inside
      these posts stay matched to the English posts. */
   .app-prose:lang(zh) {
