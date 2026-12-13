@@ -1446,7 +1446,7 @@ describe("/arc covers ARC's own documented topics", () => {
     ],
     [
       "How Actions Runner Controller works",
-      "The listener never makes a pod",
+      "The listener does not make pods",
       "Job Available",
     ],
     [
@@ -1544,12 +1544,9 @@ describe("/arc covers ARC's own documented topics", () => {
   const CORE: [string, string][] = [
     ["the listener", "holding a long poll open to GitHub"],
     ["the scaling formula", "min(minRunners + assigned jobs, maxRunners)"],
-    [
-      "ephemeral runners",
-      "One job, one pod, created for it and deleted after it",
-    ],
+    ["ephemeral runners", "One pod, one job, nothing left behind"],
     ["JIT configuration", "a registration that works once"],
-    ["outbound only", "GitHub never calls into your cluster"],
+    ["outbound only", "needs outbound HTTPS and nothing inbound"],
     [
       "two charts",
       "the controller once per cluster, a scale set once per kind of runner",

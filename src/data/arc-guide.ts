@@ -227,7 +227,9 @@ export type Step = {
   shell?: Shell[];
   keywords?: Keyword[];
   insets?: Inset[];
-  takeaway: string;
+  /** The step's point, when the lead has not already made it. Steps whose
+   *  lead says it all carry none, rather than say it twice. */
+  takeaway?: string;
 };
 
 const OCI = "oci://ghcr.io/actions/actions-runner-controller-charts";
@@ -264,8 +266,6 @@ export const STEPS: Step[] = [
         what: "The controller's namespace. The listeners will live here too, beside it, away from the runners.",
       },
     ],
-    takeaway:
-      "The controller is the half you install once. It does nothing until you give it a scale set.",
   },
   {
     n: 3,
@@ -293,8 +293,6 @@ export const STEPS: Step[] = [
         what: "The App's PEM key, from the file. `github_token` is the key name instead when the credential is a personal access token.",
       },
     ],
-    takeaway:
-      "The credential lives in a Secret; values.yaml carries only its name.",
   },
   {
     n: 4,
@@ -355,8 +353,6 @@ export const STEPS: Step[] = [
         what: "The runner took one job and exited, because it was registered with a JIT config that works once. ARC deletes it; it never takes a second job.",
       },
     ],
-    takeaway:
-      "One job, one pod, created for it and deleted after it. Nothing a job leaves behind reaches the next one.",
   },
   {
     n: 6,
@@ -389,8 +385,6 @@ export const STEPS: Step[] = [
         what: "The listener's whole decision. It is the number written into the EphemeralRunnerSet's replicas, and nothing else in ARC decides how many runners there are.",
       },
     ],
-    takeaway:
-      "minRunners buys latency with idle pods. The bench in Part III shows the exchange rate.",
   },
   {
     n: 8,

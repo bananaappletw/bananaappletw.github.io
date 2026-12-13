@@ -95,12 +95,12 @@ describe("the steps", () => {
     );
   });
 
-  it("each carry one idea, a transcript, and the sentence to leave with", () => {
+  it("each carry one idea and a transcript, and no closing line that repeats the lead", () => {
     every(n => {
       const step = STEPS[n - 1];
       expect(step.lead.length).toBeGreaterThan(80);
-      expect(step.takeaway.length).toBeGreaterThan(25);
       expect(outputAt(n).length, "nothing printed").toBeGreaterThan(0);
+      if (step.takeaway) expect(step.takeaway.length).toBeGreaterThan(25);
     });
   });
 

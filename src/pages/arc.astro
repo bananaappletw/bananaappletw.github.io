@@ -244,12 +244,10 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
 
   <!-- ── PART I · the diagram ──────────────────────────────────────────── -->
   <section class="part" id="part-1">
-    <p class="part-n">Part I</p>
     <h2>How a job finds a pod</h2>
     <p class="part-lead">
-      Eight things in four places, and eleven hops between them. Step through
-      them, or press play. Dashed lines are long polls: connections held open,
-      waiting for the other side to have something to say.
+      Dashed lines are long polls, held open from inside the cluster — so ARC
+      needs outbound HTTPS and nothing inbound.
     </p>
   </section>
 
@@ -376,50 +374,16 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
         ))
       }
     </ol>
-
-    <aside class="flow-note">
-      <p>
-        Three things the picture says that are easy to miss. <strong
-          >The listener never makes a pod</strong
-        > — it writes one number, and the controller does the rest. <strong
-          >GitHub never calls into your cluster</strong
-        > — both connections are opened from inside, so ARC needs outbound HTTPS and
-        nothing inbound. And <strong>a runner exists for one job</strong> — registered
-        with a key that works once, deleted when it is done.
-      </p>
-    </aside>
   </section>
 
   <!-- ── PART II · the guide ───────────────────────────────────────────── -->
   <section class="part" id="part-2">
-    <p class="part-n">Part II</p>
     <h2>Twelve steps</h2>
-    <p class="part-lead">
-      One values.yaml, built in front of you. Scroll down and it grows. The pane
-      on the left keeps up, and shows what kubectl prints each time.
-    </p>
-
-    <ol class="toc" id="toc">
-      {
-        GUIDE.map(step => (
-          <li data-step={step.n}>
-            <a href={`#step-${step.n}`}>
-              <span class="toc-n">{String(step.n).padStart(2, "0")}</span>
-              <span class="toc-t">{step.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 
   <section class="guide" id="guide">
     <div class="guide-rail">
-      <p class="label">
-        values.yaml <span class="rail-step" id="rail-step"
-          >step 1 / {LAST_STEP}</span
-        >
-      </p>
+      <p class="label">values.yaml</p>
       <pre
         class="code guide-file"
         id="guide-file"><code set:html={fileHtml} /></pre>
@@ -476,8 +440,9 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
                   </div>
                 ))
               : null}
-
-            <p class="gstep-take" set:html={ticks(step.takeaway)} />
+            {step.takeaway ? (
+              <p class="gstep-lead" set:html={ticks(step.takeaway)} />
+            ) : null}
           </li>
         ))
       }
@@ -486,7 +451,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
 
   <!-- ── PART III · the bench ──────────────────────────────────────────── -->
   <section class="part" id="part-3">
-    <p class="part-n">Part III</p>
     <h2>What the two numbers trade</h2>
     <p class="part-lead">
       Two pushes to one repository: a lint, a build, a six-way test matrix and a
@@ -605,12 +569,7 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
 
   <!-- ── PART IV · reference ───────────────────────────────────────────── -->
   <section class="part" id="part-4">
-    <p class="part-n">Part IV</p>
     <h2>Reference</h2>
-    <p class="part-lead">
-      The four resources, the values worth knowing, who may register runners,
-      what a job that wants a container gets, and what to watch.
-    </p>
   </section>
 
   <section class="ref">
@@ -867,9 +826,7 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
     /* ── Part II: the rail follows the reader ─────────────────────────── */
 
     const file = document.getElementById("guide-file");
-    const railStep = document.getElementById("rail-step");
     const steps = [...document.querySelectorAll<HTMLElement>(".gstep")];
-    const tocItems = [...document.querySelectorAll<HTMLElement>("#toc li")];
     const runs = [
       ...document.querySelectorAll<HTMLElement>("#guide-term .term-run"),
     ];
@@ -882,12 +839,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
         line.classList.toggle("fresh", s === n);
       }
       for (const run of runs) run.hidden = Number(run.dataset.step) !== n;
-      for (const item of tocItems) {
-        const s = Number(item.dataset.step);
-        item.classList.toggle("on", s === n);
-        item.classList.toggle("done", s < n);
-      }
-      if (railStep) railStep.textContent = `step ${n} / ${steps.length}`;
       if (file)
         file.dataset.empty = String(
           !lines.some(l => Number(l.dataset.step) <= n),
@@ -1070,14 +1021,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       margin-inline: auto;
       padding-inline: 16px;
       padding-block: clamp(56px, 10vh, 112px) 0;
-    }
-    .part-n {
-      font-family: var(--font-display);
-      font-size: 14px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-4);
-      margin: 0 0 10px;
     }
     .part h2 {
       font-family: var(--font-display);
@@ -1324,55 +1267,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       border-left: 1px solid var(--border-recess);
       font-size: 11.5px;
     }
-    .flow-note {
-      max-width: 72ch;
-      margin: 30px 0 0;
-      color: var(--text-3);
-      line-height: 1.65;
-    }
-    .flow-note strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ── the step index ─────────────────────────────────────────────── */
-    .toc {
-      list-style: none;
-      margin: 28px 0 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 2px 20px;
-    }
-    .toc li {
-      border-top: 1px solid var(--border-recess);
-    }
-    .toc a {
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
-      padding: 7px 0;
-      text-decoration: none;
-      color: var(--text-4);
-      font-size: 14.5px;
-    }
-    .toc a:hover {
-      color: var(--text-2);
-    }
-    .toc-n {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      opacity: 0.7;
-    }
-    .toc li.done a {
-      color: var(--text-3);
-    }
-    .toc li.on {
-      border-top-color: var(--ornament);
-    }
-    .toc li.on a {
-      color: var(--text);
-    }
 
     /* ── the guide ──────────────────────────────────────────────────── */
     .guide {
@@ -1405,11 +1299,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
     }
     .label.sub {
       margin-top: 18px;
-    }
-    .rail-step {
-      font-family: var(--font-mono);
-      letter-spacing: 0.04em;
-      text-transform: none;
     }
     .code,
     .shell,
@@ -1524,16 +1413,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       line-height: 1.68;
       margin: 0;
     }
-    .gstep-take {
-      max-width: 60ch;
-      margin: 26px 0 0;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-recess);
-      color: var(--text-3);
-      font-family: var(--font-display);
-      font-size: 17px;
-      line-height: 1.5;
-    }
     .shell {
       margin: 22px 0 0;
       padding-left: 14px;
@@ -1575,7 +1454,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
     .ref-note code,
     .gstep-lead :global(code),
     .inset-note :global(code),
-    .gstep-take :global(code),
     .kw dd :global(code) {
       font-family: var(--font-mono);
       font-size: 0.92em;
