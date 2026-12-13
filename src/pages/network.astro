@@ -1229,7 +1229,7 @@ const payload = {
               ]),
               "No translations yet.",
             ) +
-            `<p class="side-note">Two machines, one public address. Only the port in the right-hand column tells their replies apart.</p>` +
+            `<p class="side-note">Two machines, one public address.</p>` +
             `<p class="label sub">ARP cache</p>` +
             table(
               ["Address", "Hardware"],
@@ -1280,7 +1280,7 @@ const payload = {
             `<p class="side-note">Both rows are routers, not people. The server never sees a private address and cannot reach one.</p>`;
         }
         if (id === "printer") {
-          extra = `<p class="side-note">Silent since it was plugged in. Nothing here is addressed to it, and the switch has no row for it.</p>`;
+          extra = `<p class="side-note">Silent since it was plugged in. Nothing here is addressed to it.</p>`;
         }
 
         return (

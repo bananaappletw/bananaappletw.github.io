@@ -80,7 +80,7 @@ export const HOSTS: Host[] = [
     role: "holds the playbook and does all the work",
     groups: [],
     about:
-      "This is the only machine with Ansible installed. It holds the inventory, resolves variables, renders templates, builds modules and reads replies. The managed hosts only receive finished Python and know nothing about the play. Nothing is installed on them for this, which is why Ansible is called agentless.",
+      "This is the only machine with Ansible installed. It holds the inventory, resolves variables, renders templates, builds modules and reads replies. The managed hosts receive finished Python and know nothing about the play, which is why Ansible is called agentless.",
     python: "/usr/bin/python3.12",
     facts: [],
     x: 0.07,
@@ -141,7 +141,7 @@ export const HOSTS: Host[] = [
     role: "a different distribution, waiting for a free fork",
     groups: ["webservers", "prod", "all"],
     about:
-      "Debian, in a group written for Red Hat. Two things follow. First, `package` picks apt instead of dnf, so the same task builds a different program. Second, a fact makes the firewall task skip, and the control node decides that, so no connection is opened. web3 also has no fork of its own, so it starts every task late and the play waits for it.",
+      "Debian, in a group written for Red Hat. Two things follow. First, `package` picks apt instead of dnf. Second, a fact makes the firewall task skip, and the control node decides that, so no connection is opened. web3 also has no fork of its own, so it starts every task late and the play waits for it.",
     python: "/usr/bin/python3.12",
     facts: [
       { key: "ansible_facts.distribution", value: "Ubuntu" },
@@ -165,7 +165,7 @@ export const HOSTS: Host[] = [
     role: "another play, another region",
     groups: ["dbservers", "prod", "all"],
     about:
-      "In a second play, so it does not overlap the web tier; plays run in order. It is also in another region, with a link twelve times slower. Without pipelining a task pays that latency four times instead of once.",
+      "In a second play, so it does not overlap the web tier; plays run in order. It is also in another region, with a link twelve times slower.",
     python: "/usr/bin/python3.11",
     facts: [
       { key: "ansible_facts.distribution", value: "Debian" },
@@ -421,8 +421,7 @@ export const TASKS: Task[] = [
     play: 0,
     name: "Install nginx",
     module: "ansible.builtin.package",
-    summary:
-      "`package` is not a package manager. It reads `ansible_facts.pkg_mgr` and builds a different module for each host: dnf for web1 and web2, apt for web3.",
+    summary: "One task, two modules: dnf for web1 and web2, apt for web3.",
     yaml: [
       "    - name: Install nginx",
       "      ansible.builtin.package:",
@@ -437,7 +436,7 @@ export const TASKS: Task[] = [
     name: "Write the site config",
     module: "ansible.builtin.template",
     summary:
-      "Jinja2 runs on the control node, never on the target; the host receives a finished file. So `nginx_port` can be a variable, and the host is asked for its current file's checksum before anything is sent.",
+      "The host receives a finished file, so `nginx_port` can be a variable. The host is asked for its current file's checksum before anything is sent.",
     yaml: [
       "    - name: Write the site config",
       "      ansible.builtin.template:",
@@ -454,7 +453,7 @@ export const TASKS: Task[] = [
     name: "Open the port",
     module: "ansible.posix.firewalld",
     summary:
-      "`when` is tested on the control node, against facts Ansible already has. web3 is Debian, so this task is decided before any connection is opened. A skipped task costs one comparison, not a round trip.",
+      "web3 is Debian, so this task is decided before any connection is opened. A skipped task costs one comparison, not a round trip.",
     yaml: [
       "    - name: Open the port",
       "      ansible.posix.firewalld:",
@@ -514,7 +513,7 @@ export const TASKS: Task[] = [
     name: "Create the application database",
     module: "community.postgresql.postgresql_db",
     summary:
-      "Not `builtin` or `posix`: a collection installed from Galaxy and pinned in `requirements.yml`. The full name is namespace, collection, module.",
+      "Not `builtin` or `posix`: a collection installed from Galaxy and pinned in `requirements.yml`.",
     yaml: [
       "    - name: Create the application database",
       "      community.postgresql.postgresql_db:",
@@ -714,7 +713,7 @@ const skipStage = (expr: string, value: string): Stage => ({
   name: "Evaluate",
   where: "control",
   summary:
-    "A `when` is a Jinja expression, tested on the control node against facts it already has. It is false, so there is nothing to build, nothing to send, and no connection to open.",
+    "The `when` is false, so there is nothing to build, nothing to send, and no connection to open.",
   lines: [
     { text: expr, note: "evaluated here, not there" },
     { text: `-> ${value}`, note: "the task ends on the control node" },
@@ -759,7 +758,7 @@ for (const host of ["web1", "web2", "web3", "db1"] as HostId[]) {
         name: "Return",
         where: "wire",
         summary:
-          "One JSON object: about 170 top-level keys, many of them nested. Each becomes a variable for any later task or template on this host.",
+          "One JSON object. Each key becomes a variable for any later task or template on this host.",
         lines: [
           { text: `"ansible_facts": { … 174 keys … }` },
           ...h.facts.slice(0, 3).map(f => ({
@@ -826,7 +825,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         name: "Resolve",
         where: "control",
         summary:
-          "`package` is an action plugin, not a module. It reads a fact gathered a moment ago and picks the real module. So the same line of YAML becomes a different program on each host.",
+          "The action plugin reads `ansible_facts.pkg_mgr`, gathered a moment ago, and picks the real module.",
         lines: [
           { text: "ansible_facts.pkg_mgr", note: `is "${short}" on this host` },
           {
@@ -1005,7 +1004,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
 const FIREWALL: Record<string, [Verdict, string]> = {
   web1: [
     "changed",
-    "The port was not in the public zone. `permanent` writes the zone file and `immediate` applies it to the running firewall, so it is open now and after a reboot.",
+    "The port was not in the public zone, so the module opened it.",
   ],
   web2: ["ok", "8080/tcp was already enabled in the public zone."],
   web3: [
@@ -1040,7 +1039,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
       {
         key: "immediate",
         raw: "true",
-        note: "and applied to the running firewall. `permanent` alone edits the file and leaves the port closed, a common mistake, so both are set",
+        note: "and applied to the running firewall",
       },
       { key: "state", raw: "enabled" },
       {
@@ -1262,8 +1261,7 @@ push({
     {
       name: "Return",
       where: "wire",
-      summary:
-        "One round trip, 14 ms each way. Without pipelining this task would cross that link four times.",
+      summary: "One round trip, 14 ms each way.",
       lines: [
         { text: `"changed": true` },
         { text: `"db": "app"` },
@@ -1872,7 +1870,7 @@ export const VERDICTS: {
   {
     id: "skipped",
     what: "never ran on this host",
-    from: "usually a false `when:`, tested on the control node without connecting. Check mode also skips, but contacts the host first. `creates:` does not skip: the module runs and reports `ok`",
+    from: "usually a false `when:`. Check mode also skips, but contacts the host first",
   },
   {
     id: "failed",

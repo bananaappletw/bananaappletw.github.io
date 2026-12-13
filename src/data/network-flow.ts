@@ -97,7 +97,7 @@ export const NODES: Node[] = [
     role: "someone else's traffic, on the same wire",
     reads: "all seven",
     about:
-      "It sends nothing on this page, but it already has a connection through the same router, so the NAT table has a row unrelated to the laptop. Several machines share one public address, and only the port number keeps them apart.",
+      "It sends nothing on this page, but it already has a connection through the same router, so the NAT table has a row unrelated to the laptop.",
     ifaces: [
       { name: "wlan0", mac: "6e:1a:bb:04:c7:93", ip: "192.168.1.57/24" },
     ],
@@ -112,8 +112,7 @@ export const NODES: Node[] = [
     name: "Printer",
     role: "silent, so the switch cannot see it",
     reads: "layers 1–4",
-    about:
-      "It has sent nothing since the switch powered on, so the switch does not know its port. A frame for it would go out of every port until it sends something.",
+    about: "It has sent nothing since the switch powered on.",
     ifaces: [{ name: "eth0", mac: "00:17:c8:2d:41:08", ip: "192.168.1.90/24" }],
     ip: "192.168.1.90",
     mac: "00:17:c8:2d:41:08",
@@ -414,7 +413,6 @@ const ethernet = (
       name: "Destination MAC",
       value: `${dst.addr} · ${dst.name}`,
       bytes: mac(dst.addr),
-      note: "The next device on this wire, not the far end of the request.",
     },
     {
       name: "Source MAC",
@@ -425,7 +423,6 @@ const ethernet = (
       name: "EtherType",
       value: type === "IPv4" ? "0x0800 · IPv4" : "0x0806 · ARP",
       bytes: u16(type === "IPv4" ? 0x0800 : 0x0806),
-      note: "What the next header is. Without it the receiver cannot parse the rest.",
     },
   ],
 });
@@ -518,7 +515,6 @@ const ipv4 = (
         name: "Total length",
         value: `${totalLength} bytes`,
         bytes: u16(totalLength),
-        note: "Header and payload. Ethernet does not carry a length, so this is it.",
       },
       { name: "Identification", value: `0x${id.toString(16)}`, bytes: u16(id) },
       {
@@ -530,7 +526,6 @@ const ipv4 = (
         name: "TTL",
         value: `${ttl}`,
         bytes: u8(ttl),
-        note: "Every router subtracts one. At zero the packet is dropped, which is what stops a routing loop running forever.",
       },
       {
         name: "Protocol",
@@ -541,7 +536,6 @@ const ipv4 = (
         name: "Header checksum",
         value: `0x${sum.toString(16).padStart(4, "0")}`,
         bytes: u16(sum),
-        note: "Covers this header only. It is recomputed at every hop, because the TTL changed.",
       },
       { name: "Source address", value: src, bytes: ip(src) },
       { name: "Destination address", value: dst, bytes: ip(dst) },
@@ -592,7 +586,6 @@ const udp = (
         name: "Source port",
         value: `${srcPort}`,
         bytes: u16(srcPort),
-        note: "Chosen at random by the sender. It is the only thing that will match the answer to the question.",
       },
       {
         name: "Destination port",
@@ -604,7 +597,6 @@ const udp = (
         name: "Checksum",
         value: `0x${sum.toString(16).padStart(4, "0")}`,
         bytes: u16(sum),
-        note: "Covers the data as well as the header, and reaches into IPv4 for the two addresses.",
       },
     ],
   };
@@ -662,7 +654,6 @@ const tcp = (
       name: "Source port",
       value: `${srcPort}`,
       bytes: u16(srcPort),
-      note: "The port the NAT will rewrite, and the only way the router remembers which laptop asked.",
     },
     {
       name: "Destination port",
@@ -673,7 +664,6 @@ const tcp = (
       name: "Sequence number",
       value: `${seq}`,
       bytes: u32(seq),
-      note: "Counts bytes, not packets. This is how the far end puts a broken-up stream back in order.",
     },
     {
       name: "Acknowledgement",
@@ -689,13 +679,11 @@ const tcp = (
       name: "Flags",
       value: flagNames(flags),
       bytes: u8(flagWord(flags)),
-      note: "Six bits carry the whole state machine: open, acknowledge, push, close.",
     },
     {
       name: "Window",
       value: `${window} bytes`,
       bytes: u16(window),
-      note: "How much more this side can receive before it hears back. This number is TCP's flow control.",
     },
     {
       name: "Checksum",
@@ -710,7 +698,6 @@ const tcp = (
       name: "Options",
       value: `MSS ${opts.mss}, SACK permitted`,
       bytes: options,
-      note: "Carried on the handshake only: the largest segment this side will accept.",
     });
   }
 
@@ -739,7 +726,7 @@ const dnsQuery = (id: number, host: string): LayerBlock => ({
       name: "Transaction ID",
       value: `0x${id.toString(16)}`,
       bytes: u16(id),
-      note: "UDP has no connection, so this number is the only thing linking an answer to its question.",
+      note: "UDP has no connection, so this number and the source port are what link an answer to its question.",
     },
     {
       name: "Flags",
@@ -794,7 +781,6 @@ const dnsAnswer = (id: number, host: string, addr: string): LayerBlock => ({
       name: "TTL",
       value: "300 seconds",
       bytes: u32(300),
-      note: "How long everyone downstream may remember this answer.",
     },
     { name: "Data length", value: "4 bytes", bytes: u16(4) },
     { name: "Address", value: addr, bytes: ip(addr) },
@@ -823,7 +809,6 @@ const tlsClientHello = (host: string): LayerBlock => {
         name: "Record type",
         value: "22 · handshake",
         bytes: u8(22),
-        note: "TLS frames its own messages inside the stream TCP delivers.",
       },
       {
         name: "Record version",
@@ -850,7 +835,6 @@ const tlsClientHello = (host: string): LayerBlock => {
         name: "Extension: server_name",
         value: host,
         bytes: sni,
-        note: "Sent before any key exchange, so anyone on the path can read it. It is how one address can serve a thousand sites, and how a network can tell which site you asked for.",
       },
       {
         name: "Extension: supported_versions",
@@ -877,13 +861,11 @@ const httpGet = (host: string, path: string): LayerBlock => {
         name: "Request line",
         value: `GET ${path} HTTP/1.1`,
         bytes: ascii(text.split("\r\n")[0] + "\r\n"),
-        note: "Method, path and version, on one line.",
       },
       {
         name: "Host",
         value: host,
         bytes: ascii(`Host: ${host}\r\n`),
-        note: "The same name as the TLS extension, repeated inside the encryption.",
       },
       {
         name: "User-Agent",
@@ -952,7 +934,6 @@ const tlsApplicationData = (bytes: number, seed: number): LayerBlock => ({
       name: "Ciphertext",
       value: `${bytes} bytes, unreadable without the key`,
       bytes: Array.from({ length: 16 }, (_, i) => (i * seed + 97) & 0xff),
-      note: "The HTTP request is inside. The addresses and ports outside it cannot be encrypted, because routers need them.",
     },
   ],
 });
@@ -1020,7 +1001,7 @@ const dnsOut = (): Step => {
     label: "DNS query",
     phase: "name",
     summary:
-      "Nothing can be sent to example.com until it is a number. The laptop asks the resolver over UDP, since one question and one answer need no connection.",
+      "Nothing can be sent to example.com until it is a number. The laptop asks the resolver.",
     hops: [
       {
         link: "lan",
@@ -1036,7 +1017,7 @@ const dnsOut = (): Step => {
           ROUTER_LAN,
           LAPTOP,
           64,
-          "Nothing. A switch reads the destination MAC and forwards the frame unchanged; it never reads the IP address, so it cannot change it.",
+          "Nothing. The switch forwards the frame unchanged.",
         ),
       },
       {
@@ -1265,7 +1246,7 @@ const clientHello = (): Step => {
     label: "TLS ClientHello",
     phase: "secure",
     summary:
-      "The connection exists but nothing is encrypted yet. This message offers ciphers and names the host in the clear, because the server must pick a certificate before it can encrypt.",
+      "The connection exists but nothing is encrypted yet. This message offers ciphers and names the host.",
     hops: [
       {
         link: "lan",
@@ -1470,16 +1451,14 @@ const arpOut = (): Step => {
     label: "ARP · who has the router?",
     phase: "name",
     summary:
-      "Nothing has left the house yet. The laptop knows the router's IP address, but Ethernet carries MAC addresses. So it broadcasts the question to the whole segment and waits.",
+      "Nothing has left the house yet. First the laptop needs the router's MAC address.",
     hops: [
       { link: "lan", from: "laptop", to: "switch", frame: frame() },
       {
         link: "trunk",
         from: "switch",
         to: "router",
-        frame: frame(
-          "Nothing: the destination is the broadcast address, so the switch sends it out of every port without a lookup.",
-        ),
+        frame: frame("Nothing. A broadcast goes out of every port."),
       },
     ],
   };
@@ -1552,7 +1531,7 @@ export const STEPS: Step[] = [
   encrypted(
     "request",
     "GET /",
-    "The browser's request. On the wire it is a TLS record of ciphertext; the addresses and ports outside stay readable, because routers need them to deliver it.",
+    "The browser's request, as a TLS record of ciphertext.",
     "out",
     httpGet(HOST, "/"),
     "fetch",

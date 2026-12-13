@@ -351,10 +351,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
       "plain",
       "              [REPLY] src=17.253.144.10 dst=203.0.113.7 sport=443 dport=61004",
     ),
-    o(
-      "note",
-      "two machines, one public address, two rows: only the port number differs",
-    ),
+    o("note", "two machines, one public address, two rows"),
     o(
       "note",
       "with IPv6 there is no table at all: every machine has its own address and the reply finds it",
@@ -654,7 +651,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "1.1.1.1#53",
-        what: "The resolver that was asked, and its port: 53, over UDP, because one question and one answer each fit in a packet.",
+        what: "The resolver that was asked, and its port: 53, over UDP.",
         without:
           "An answer too big for one datagram sets the truncated bit, and the resolver retries over TCP.",
       },

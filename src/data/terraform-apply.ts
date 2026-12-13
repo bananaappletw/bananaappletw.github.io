@@ -667,41 +667,6 @@ export const optionKey = (opt: RunOptions) =>
 /* ── reference ─────────────────────────────────────────────────────────── */
 
 /**
- * The four actions a plan can take, in the words the CLI uses. The plan
- * command's own table lists exactly these four symbols and no more, so the
- * page does not invent a fifth.
- */
-export const SYMBOLS: {
-  sign: string;
-  name: string;
-  what: string;
-  note?: string;
-}[] = [
-  {
-    sign: "+",
-    name: "create",
-    what: "The object does not exist yet. Terraform will make it.",
-  },
-  {
-    sign: "~",
-    name: "update in place",
-    what: "The object exists and the API can change this argument without making a new one.",
-  },
-  {
-    sign: "-",
-    name: "destroy",
-    what: "The object exists in state but is no longer in the configuration.",
-    note: "A deleted block means this. Removing code removes infrastructure.",
-  },
-  {
-    sign: "-/+",
-    name: "replace",
-    what: "The changed argument cannot be updated on a live object, so Terraform destroys it and creates a new one.",
-    note: "The plan prints `# forces replacement` next to the line that caused it. With `create_before_destroy` the order reverses, and the plan shows that.",
-  },
-];
-
-/**
  * Terraform's own precedence list, highest first. Unlike Ansible's
  * twenty-two levels this one is short enough to remember, and the only
  * surprise is at the bottom: a default is a floor, not a value.
@@ -717,45 +682,22 @@ export const PRECEDENCE: { n: number; source: string; note?: string }[] = [
   {
     n: 4,
     source: "terraform.tfvars",
-    note: "The file most repositories use. Anything on the command line beats it.",
   },
   {
     n: 5,
     source: "Environment variables named TF_VAR_name",
-    note: "How CI passes a secret without writing it to a file.",
   },
   {
     n: 6,
     source: "the variable block's own default",
-    note: "The lowest level. Used only when nothing else sets the value.",
   },
 ];
 
 /** The lifecycle block, which is where you argue with the plan. */
 export const LIFECYCLE: { name: string; what: string }[] = [
   {
-    name: "create_before_destroy",
-    what: "On a replacement, create the new object before removing the old one. Prevents an outage mid-apply; a security group then needs name_prefix instead of name.",
-  },
-  {
-    name: "prevent_destroy",
-    what: "Refuse any plan that would destroy this object. Deleting the block is still allowed; the plan that follows is refused.",
-  },
-  {
-    name: "ignore_changes",
-    what: "Stop planning updates for these arguments, such as a tag something else writes or an image ID a deploy pipeline changes. `all` ignores every argument.",
-  },
-  {
-    name: "replace_triggered_by",
-    what: "Replace this object when something else changes, even though nothing about this one did.",
-  },
-  {
     name: "precondition / postcondition",
     what: "Check an assumption before the object is created, or a guarantee after. A failed postcondition stops everything downstream.",
-  },
-  {
-    name: "destroy = false",
-    what: "Remove the object from state and leave it running.",
   },
   {
     name: "action_trigger",
@@ -769,22 +711,6 @@ export const STATE_CMDS: { cmd: string; what: string }[] = [
   {
     cmd: "terraform state show aws_lb.app",
     what: "every attribute it recorded for one object",
-  },
-  {
-    cmd: "terraform state mv A B",
-    what: "rename in state without touching infrastructure; the manual form of a moved block",
-  },
-  {
-    cmd: "terraform state rm aws_instance.web",
-    what: "forget an object without destroying it; the next plan will want to create it again",
-  },
-  {
-    cmd: "terraform plan -refresh-only",
-    what: "show what drifted, and change nothing",
-  },
-  {
-    cmd: "terraform force-unlock LOCK_ID",
-    what: "last resort when a run died holding the lock",
   },
 ];
 

@@ -297,21 +297,15 @@ const TRIP_OPS = [
       "Without pipelining, Ansible first creates a temporary directory on `db1`. One round trip: " +
       TRIP_MS +
       ".",
-    about:
-      "Creates a temporary directory under the remote user's home, for this task only.",
   },
   {
     title: "put",
     what:
       "Then it copies the module into that directory. Another " + TRIP_MS + ".",
-    about:
-      "Copies the module, zipped with what it imports into one Python file, into the temporary directory.",
   },
   {
     title: "python3",
     what: "Then it runs the module there. The module does its work and replies with its result as JSON.",
-    about:
-      "Runs the file with the host's Python. What the module prints is the task's result.",
   },
   {
     title: "rm -rf",
@@ -319,7 +313,6 @@ const TRIP_OPS = [
       "Last, it deletes the directory. Four round trips, " +
       8 * LAT +
       " ms, before the module's own work is counted.",
-    about: "Deletes the temporary directory and the module in it.",
   },
   {
     title: "pipelining = True",
@@ -327,8 +320,6 @@ const TRIP_OPS = [
       "With pipelining, Ansible starts `python3` on `db1` and sends the module on its standard input. One round trip, " +
       TRIP_MS +
       ", and nothing to clean up.",
-    about:
-      "Starts Python on the host and writes the module to its standard input. Nothing is written to disk.",
   },
 ];
 /** the step a leg belongs to: the unpipelined row's trips, then the other row */
@@ -521,18 +512,6 @@ const FLOW_STEP: Record<string, number> = {
   "v-changed": 6,
   "v-failed": 6,
 };
-const verdict = (id: string) => VERDICTS.find(v => v.id === id)!;
-const sentence = (s: string) =>
-  s.charAt(0).toUpperCase() + s.slice(1) + (s.endsWith(".") ? "" : ".");
-const FLOW_ABOUT: Record<string, string> = {
-  task: "One task from the play, about to run on one host.",
-  when: "The task's `when:` condition. The control node tests it with the facts and variables it already has, before connecting.",
-  ssh: "Whether Ansible can connect and log in. A failure here is the connection's, not the module's.",
-  run: "The module, run on the managed host with the task's arguments. It reports whether it changed anything.",
-  ...Object.fromEntries(
-    VERDICTS.map(v => ["v-" + v.id, sentence(v.what) + " " + sentence(v.from)]),
-  ),
-};
 const FLOW_SLIDES: { title: string; what: string; rows?: string[] }[] = [
   {
     title: "when:",
@@ -540,10 +519,7 @@ const FLOW_SLIDES: { title: string; what: string; rows?: string[] }[] = [
   },
   {
     title: "skipped",
-    what:
-      "`when:` was false, so the host was never contacted. The task " +
-      verdict("skipped").what +
-      ".",
+    what: "`when:` was false, so the host was never contacted.",
   },
   {
     title: "reachable?",
@@ -551,7 +527,7 @@ const FLOW_SLIDES: { title: string; what: string; rows?: string[] }[] = [
   },
   {
     title: "unreachable",
-    what: "SSH failed, so the module never ran. The host leaves the play.",
+    what: "The connection failed, so the module never ran.",
   },
   {
     title: "module runs",
@@ -560,9 +536,6 @@ const FLOW_SLIDES: { title: string; what: string; rows?: string[] }[] = [
   {
     title: "ok, changed or failed",
     what: "What the module found decides the last three.",
-    rows: (["ok", "changed", "failed"] as const).map(
-      id => id + ": " + verdict(id).what,
-    ),
   },
 ];
 
@@ -1352,10 +1325,7 @@ const payload = {
         </div>
         <div>
           <dt><code>pipelining</code></dt>
-          <dd>
-            One SSH operation per task instead of four. It matters on a slow
-            link and barely on a fast one.
-          </dd>
+          <dd>One SSH operation per task instead of four.</dd>
         </div>
       </dl>
 
@@ -1491,16 +1461,8 @@ const payload = {
                     </text>
                     {row.legs.map((leg, li) => {
                       const step = tripStep(row.lean, li);
-                      const op = TRIP_OPS[step - 1];
                       return (
-                        <g
-                          class={`leg ${leg.dir}`}
-                          data-hop={step}
-                          data-about={leg.op ? ticks(op.about) : undefined}
-                          tabindex={leg.op ? "0" : undefined}
-                          role={leg.op ? "button" : undefined}
-                          aria-label={leg.op || undefined}
-                        >
+                        <g class={`leg ${leg.dir}`} data-hop={step}>
                           <line
                             x1={leg.a}
                             y1={leg.dir === "down" ? row.y : row.y + T_GAP}
@@ -1725,9 +1687,8 @@ const payload = {
       <figcaption>
         <p class="label">The five words a run can say</p>
         <p>
-          A result describes the host, not the task. Two of the five are decided
-          before the module runs; the other three depend on what the module
-          found.
+          Two of the five are decided before the module runs; the other three
+          depend on what the module found.
         </p>
       </figcaption>
 
@@ -1772,10 +1733,6 @@ const payload = {
                       class={`fnode ${nd.kind}`}
                       data-node={nd.id}
                       data-step={FLOW_STEP[nd.id]}
-                      data-about={ticks(FLOW_ABOUT[nd.id])}
-                      tabindex="0"
-                      role="button"
-                      aria-label={nd.text}
                     >
                       <rect
                         x={nd.x - nd.w / 2}

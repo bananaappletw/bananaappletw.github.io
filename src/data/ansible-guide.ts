@@ -715,7 +715,7 @@ export const STEPS: Step[] = [
           "TASK [Use it] ***************************",
           "changed: [web1]",
         ],
-        note: "`set_fact` never reports `changed`, because it does nothing to the host. The variable lasts for the rest of the run on that host, so later plays see it, unlike `vars:`.",
+        note: "`set_fact` never reports `changed`, because it does nothing to the host.",
       },
       {
         title: "command and shell: arbitrary commands",
@@ -747,7 +747,7 @@ export const STEPS: Step[] = [
           "ok: [web1]",
           "  msg: \"Did not run command since '/srv/app/.migrated' exists\"",
         ],
-        note: "Neither module knows what your command does, so both report `changed` every time. `creates:` fixes that: the command is skipped when the path exists and the task reports `ok`. `removes:` is the reverse. `changed_when:` takes any Jinja expression, not only `false`. Prefer `command`: `shell` runs through `/bin/sh`, so variables in it risk injection.",
+        note: "Neither module knows what your command does, so both report `changed` every time. `creates:` fixes that. `changed_when:` takes any Jinja expression, not only `false`. Prefer `command`: `shell` runs through `/bin/sh`, so variables in it risk injection.",
       },
       {
         title: "block: group and recover",
@@ -778,11 +778,11 @@ export const STEPS: Step[] = [
   {
     n: 9,
     title: "React to a change",
-    lead: "Nginx needs a reload when its config changes, and only then. A handler is a task that runs only when another task notifies it, once, at the end of the play.",
+    lead: "Nginx needs a reload when its config changes, and only then. A HANDLER does that: a task that runs only when another task notifies it.",
     keywords: [
       {
         word: "handlers:",
-        what: "Tasks that run only when notified. They sit next to `tasks:` in the play.",
+        what: "Where handlers go, next to `tasks:` in the play.",
       },
       {
         word: "force_handlers",
@@ -1106,8 +1106,6 @@ export const STEPS: Step[] = [
       {
         word: "include_role",
         what: "Dynamic. The tasks are read when the play reaches that line, so the role name can be a variable or sit in a loop. Tags do not reach inside.",
-        without:
-          "The same static/dynamic split applies to `import_tasks` and `include_tasks`.",
       },
     ],
     insets: [
@@ -1285,7 +1283,7 @@ export const STEPS: Step[] = [
           "TASK [Take it out of the pool] **********",
           "changed: [web2]",
         ],
-        note: "With `serial: 1` the whole play repeats once per batch, so the PLAY banner appears for each host; the banner does not name the host, only the task lines do. The migration does not use `run_once`: under `serial: 1` every host is a batch, so it would have migrated the database once per machine. The `when:` condition works with `serial`.",
+        note: "With `serial: 1` the whole play repeats once per batch, so the PLAY banner appears for each host; the banner does not name the host, only the task lines do. The migration runs once through that `when:` condition, not `run_once`.",
       },
       {
         title: "waiting, and deciding what counts as broken",

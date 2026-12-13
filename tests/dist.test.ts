@@ -581,7 +581,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "creates and removes",
-      "the command is skipped when the path exists and the task reports ok",
+      "the command is not run when that path exists, and the task reports",
       "creates:",
     ],
     [
@@ -954,10 +954,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ["plugin", "A PLUGIN runs on the control node and extends Ansible"],
     ["collection", "The module's full name: namespace, collection, module"],
     ["role", "A ROLE is a folder with a fixed layout"],
-    [
-      "handler",
-      "A handler is a task that runs only when another task notifies it",
-    ],
+    ["handler", "a task that runs only when another task notifies it"],
     [
       "facts",
       "Every play starts by running setup on each host to collect facts",
@@ -1193,7 +1190,7 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Meta-arguments: lifecycle",
-      "On a replacement, create the new object before removing the old one",
+      "Create the new object before removing the old one",
       "lifecycle",
     ],
     [
@@ -1279,19 +1276,19 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ],
     [
       "Plan: create",
-      "The object does not exist yet. Terraform will make it",
+      "Create. The object is in your file and not in state",
       "+",
     ],
     [
       "Plan: update in place",
-      "the API can change this argument without making a new one",
+      "this argument can be changed without making a new one",
       "~",
     ],
     ["Plan: destroy", "It is in state but no longer in your file", "-"],
-    ["Plan: replace", "so Terraform destroys it and creates a new one", "-/+"],
+    ["Plan: replace", "so Terraform destroys it and creates another", "-/+"],
     [
       "Variable precedence",
-      "A default is the lowest level, used only when nothing else is set",
+      "The lowest precedence. Used only when nothing else sets the value",
       "terraform.tfvars",
     ],
     [
@@ -1337,7 +1334,7 @@ describe("/terraform covers Terraform's own documented topics", () => {
     ["outputs", "A value the stack publishes"],
     ["modules", "A module is a folder with inputs and outputs"],
     ["remote state and locking", "so only one run holds it at a time"],
-    ["replacement", "so Terraform destroys it and creates a new one"],
+    ["replacement", "so Terraform destroys it and creates another"],
     [
       "drift",
       "The next refresh finds them, and the following plan reverts them to",
@@ -1675,18 +1672,25 @@ describe("diagrams as slides", () => {
    * a note, one card per step, and a note on every box a reader can point
    * at; without the script the cards are the standing text.
    */
-  const DECKS: [page: string, svgClass: string, steps: number][] = [
-    ["arc", "arc-diagram", 11],
-    ["arc", "kinds-diagram", 4],
-    ["terraform", "graph", 5],
-    ["ansible", "trips", 5],
-    ["ansible", "flow", 6],
+  /* the /ansible decks carry no notes: their slides already say what
+     each box and leg is */
+  const DECKS: [
+    page: string,
+    svgClass: string,
+    steps: number,
+    notes: boolean,
+  ][] = [
+    ["arc", "arc-diagram", 11, true],
+    ["arc", "kinds-diagram", 4, true],
+    ["terraform", "graph", 5, true],
+    ["ansible", "trips", 5, false],
+    ["ansible", "flow", 6, false],
   ];
   /** an opening tag, skipping `>` inside quoted attributes */
   const TAG = (name: string) =>
     new RegExp(`<${name}\\b(?:[^>"]|"[^"]*")*>`, "g");
 
-  for (const [page, svgClass, steps] of DECKS) {
+  for (const [page, svgClass, steps, notes] of DECKS) {
     it(`/${page} ships its ${svgClass} as ${steps} slides`, () => {
       const html = readFileSync(join(DIST, page, "index.html"), "utf8");
       const at = html.search(new RegExp(`<svg\\s+class="${svgClass}"`));
@@ -1714,6 +1718,10 @@ describe("diagrams as slides", () => {
       const noted = [...svg.matchAll(TAG("g"))]
         .map(m => m[0])
         .filter(tag => tag.includes("data-about="));
+      if (!notes) {
+        expect(noted.length, `${svgClass} has no notes`).toBe(0);
+        return;
+      }
       expect(noted.length, `${svgClass} has notes`).toBeGreaterThan(3);
       for (const tag of noted) {
         expect(tag, tag).toMatch(/data-about="[^"]{20,}"/);
@@ -1723,7 +1731,7 @@ describe("diagrams as slides", () => {
     });
   }
 
-  it("gives every box on /terraform and in the /ansible flow a note", () => {
+  it("gives every box on /terraform a note", () => {
     const tf = readFileSync(join(DIST, "terraform", "index.html"), "utf8");
     const graph = tf.slice(tf.search(/<svg\s+class="graph"/));
     const gnodes = [
@@ -1733,14 +1741,6 @@ describe("diagrams as slides", () => {
       .filter(tag => tag.includes('class="gnode'));
     expect(gnodes.length).toBe(13);
     for (const tag of gnodes) expect(tag, tag).toContain("data-about=");
-
-    const an = readFileSync(join(DIST, "ansible", "index.html"), "utf8");
-    const flow = an.slice(an.search(/<svg\s+class="flow"/));
-    const fnodes = [...flow.slice(0, flow.indexOf("</svg>")).matchAll(TAG("g"))]
-      .map(m => m[0])
-      .filter(tag => tag.includes('class="fnode'));
-    expect(fnodes.length).toBe(9);
-    for (const tag of fnodes) expect(tag, tag).toContain("data-about=");
   });
 });
 
@@ -1882,7 +1882,7 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "DNS · UDP, and when TCP",
-      "53, over UDP, because one question and one answer each fit in a packet",
+      "DNS uses it because one question and one answer need no setup",
       "1.1.1.1#53",
     ],
     [

@@ -492,7 +492,7 @@ export type Inset = {
   title: string;
   hcl: string[];
   out?: string[];
-  note: string;
+  note?: string;
 };
 
 export type Step = {
@@ -579,7 +579,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "-/+",
-        what: "Replace: destroy, then create. The plan prints `# forces replacement` beside the argument that caused it.",
+        what: "Replace: destroy, then create. With `create_before_destroy` it is `+/-`, create first.",
       },
       {
         word: "(known after apply)",
@@ -664,7 +664,7 @@ export const STEPS: Step[] = [
       },
       {
         text: "$ terraform apply -parallelism=20",
-        note: "10 at once by default; raising it past the width of the graph does nothing",
+        note: "more objects at once",
       },
     ],
     insets: [
@@ -697,7 +697,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "-parallelism=10",
-        what: "How many objects may be worked on at once. 10 by default; it does nothing when the graph is a chain.",
+        what: "How many objects may be worked on at once, 10 by default. Raising it past the width of the graph does nothing, and it cannot shorten a chain.",
       },
     ],
     takeaway:
@@ -784,7 +784,7 @@ export const STEPS: Step[] = [
     shell: [
       {
         text: "$ terraform apply -replace='aws_instance.web[\"eu-west-1a\"]'",
-        note: "replace one object on purpose, because it is broken rather than because the file changed",
+        note: "replace one broken object",
       },
     ],
     insets: [
@@ -807,13 +807,12 @@ export const STEPS: Step[] = [
           "  }",
           "}",
         ],
-        note: "`prevent_destroy` fails the plan instead of deleting the database. `ignore_changes` leaves one argument to whatever else writes it. `replace_triggered_by` replaces this object when another changes, which is how a machine picks up a new launch template.",
       },
     ],
     keywords: [
       {
         word: "# forces replacement",
-        what: "The comment next to the argument that caused it. The most important line in a plan, and the reason to read the whole plan rather than only the totals.",
+        what: "The comment the plan prints next to the argument that caused a replacement. The most important line in a plan, and the reason to read the whole plan rather than only the totals.",
       },
       {
         word: "create_before_destroy",
@@ -827,11 +826,11 @@ export const STEPS: Step[] = [
       },
       {
         word: "ignore_changes",
-        what: "Stop planning updates for an argument something else owns, such as a tag a cost tool writes or an image ID a deploy pipeline changes.",
+        what: "Stop planning updates for an argument something else owns, such as a tag a cost tool writes or an image ID a deploy pipeline changes. `all` ignores every argument.",
       },
       {
         word: "replace_triggered_by",
-        what: "Replace this object when another one changes, even though nothing about this one did.",
+        what: "Replace this object when another one changes, even though nothing about this one did. This is how a machine picks up a new launch template.",
       },
       {
         word: "terraform apply -replace=ADDRESS",
@@ -849,7 +848,7 @@ export const STEPS: Step[] = [
     shell: [
       {
         text: "$ terraform apply -target=aws_lb.app",
-        note: "apply one part of the graph; for emergencies, as the docs say",
+        note: "only part of the graph",
       },
       {
         text: "$ terraform plan -out=tfplan && terraform apply tfplan",
@@ -863,7 +862,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "the critical path",
-        what: "The longest chain of references in the graph. It sets how long the apply takes; parallelism cannot shorten it.",
+        what: "The longest chain of references in the graph.",
       },
       {
         word: "Still creating... [1m30s elapsed]",

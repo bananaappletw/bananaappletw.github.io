@@ -47,7 +47,6 @@ import {
   RECAP,
   RESOURCES,
   STATE_CMDS,
-  SYMBOLS,
   buildSchedule,
   optionKey,
 } from "@/data/terraform-apply";
@@ -440,7 +439,9 @@ const CREATE_END = buildSchedule({
                         />
                       ) : null}
                     </div>
-                    <p class="inset-note" set:html={ticks(inset.note)} />
+                    {inset.note ? (
+                      <p class="inset-note" set:html={ticks(inset.note)} />
+                    ) : null}
                   </div>
                 ))
               : null}
@@ -528,12 +529,6 @@ const CREATE_END = buildSchedule({
         </div>
         <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
       </div>
-      <figcaption>
-        Each column waits for something in the column before it. The marked
-        chain is the critical path: network, firewall rule, load balancer,
-        record. Those four take the full {Math.round(CREATE_END)} seconds; the other
-        nine are created in parallel and add no time.
-      </figcaption>
       <ol class="g-cards" data-deck-cards>
         {
           G_STEPS.map((step, i) => (
@@ -604,10 +599,6 @@ const CREATE_END = buildSchedule({
             ))
           }
         </div>
-        <p class="knob-note">
-          How many objects may be worked on at once. 10 by default. Raising it
-          past the width of the graph does nothing.
-        </p>
       </div>
 
       <div class="knob" data-knob="cbd">
@@ -620,8 +611,7 @@ const CREATE_END = buildSchedule({
           >
         </div>
         <p class="knob-note">
-          On a replacement, create the new object first. The total time stays
-          the same; the time with nothing serving shrinks.
+          The total time stays the same; the time with nothing serving shrinks.
         </p>
       </div>
 
@@ -636,8 +626,8 @@ const CREATE_END = buildSchedule({
           </button>
         </div>
         <p class="knob-note">
-          Read every object back before planning. This is why a plan on a large
-          estate is slow even when nothing changed.
+          Off is <code>-refresh=false</code>: the plan skips reading every
+          object first.
         </p>
       </div>
     </div>
@@ -661,30 +651,6 @@ const CREATE_END = buildSchedule({
 
   <section class="ref">
     <figure>
-      <figcaption class="ref-head">What a plan can say</figcaption>
-      <dl class="symbols">
-        {
-          SYMBOLS.map(symbol => (
-            <Fragment>
-              <dt>
-                <code>{symbol.sign}</code>
-                <span>{symbol.name}</span>
-              </dt>
-              <dd>
-                <span set:html={ticks(symbol.what)} />
-                {symbol.note ? <em set:html={ticks(symbol.note)} /> : null}
-              </dd>
-            </Fragment>
-          ))
-        }
-      </dl>
-      <p class="ref-note">
-        Four, no more. A data source is read during planning, not acted on, so
-        it has no action of its own.
-      </p>
-    </figure>
-
-    <figure>
       <figcaption class="ref-head">Where a value comes from</figcaption>
       <ol class="prec">
         {
@@ -697,14 +663,11 @@ const CREATE_END = buildSchedule({
           ))
         }
       </ol>
-      <p class="ref-note">
-        Highest first. Six levels, against Ansible's 22. A <code>default</code> is
-        the lowest level, used only when nothing else is set.
-      </p>
+      <p class="ref-note">Highest first. Six levels, against Ansible's 22.</p>
     </figure>
 
     <figure>
-      <figcaption class="ref-head">Arguing with the plan</figcaption>
+      <figcaption class="ref-head">More of the lifecycle block</figcaption>
       <dl class="kw ref-kw">
         {
           LIFECYCLE.map(item => (
