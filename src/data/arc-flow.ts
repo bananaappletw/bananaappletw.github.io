@@ -32,6 +32,8 @@ export type Node = {
   name: string;
   /** one line under the name, in a reader's terms */
   sub: string;
+  /** what it is, shown when the box is hovered or tapped */
+  about: string;
   /** where it lives, which is half of understanding it */
   zone: "github" | "arc-systems" | "api-server" | "arc-runners";
   x: number;
@@ -44,8 +46,10 @@ export const NODE_H = 58;
 export const NODES: Node[] = [
   {
     id: "api",
-    name: "GitHub REST API",
-    sub: "runner groups, scale sets, JIT tokens",
+    name: "Actions admin API",
+    sub: "runner groups, scale sets, JIT configs",
+    about:
+      "The Actions service's admin endpoints, under `/_apis/runtime`. ARC gets their URL and a token from api.github.com: the GitHub App's installation token, then a registration token, then `POST /actions/runner-registration`. The controller uses them to find the runner group, create the scale set, get JIT configs and remove runners.",
     zone: "github",
     x: 40,
     y: 96,
@@ -54,6 +58,8 @@ export const NODES: Node[] = [
     id: "svc",
     name: "Actions service",
     sub: "queues jobs, answers long polls",
+    about:
+      "The part of GitHub that queues workflow jobs and hands them out. The listener holds a long poll on the scale set's message queue here, and each runner holds its own to receive its job.",
     zone: "github",
     x: 40,
     y: 500,
@@ -62,6 +68,8 @@ export const NODES: Node[] = [
     id: "wf",
     name: "workflow run",
     sub: "runs-on: arc-runner-set",
+    about:
+      "A workflow run whose job says `runs-on: arc-runner-set`. GitHub, not ARC, matches that name to the scale set.",
     zone: "github",
     x: 40,
     y: 300,
@@ -70,6 +78,8 @@ export const NODES: Node[] = [
     id: "ctrl",
     name: "controller-manager",
     sub: "reconciles the four resources",
+    about:
+      "The ARC controller: one Deployment per cluster, in `arc-systems`. It watches the four custom resources and creates what they describe: the scale set on GitHub, the listener, the runners and their pods.",
     zone: "arc-systems",
     x: 450,
     y: 96,
@@ -78,6 +88,8 @@ export const NODES: Node[] = [
     id: "lis",
     name: "listener pod",
     sub: "one per scale set, decides how many",
+    about:
+      "One pod per scale set, in the controller's namespace. It keeps a long poll open to GitHub and is the only part of ARC that decides how many runners there should be.",
     zone: "arc-systems",
     x: 450,
     y: 300,
@@ -86,6 +98,8 @@ export const NODES: Node[] = [
     id: "ars",
     name: "AutoscalingRunnerSet",
     sub: "what helm install wrote",
+    about:
+      "The scale set as configured in values.yaml: GitHub URL, credentials Secret, min and max runners, pod template. The only resource you create; `helm install` writes it.",
     zone: "api-server",
     x: 860,
     y: 96,
@@ -94,6 +108,8 @@ export const NODES: Node[] = [
     id: "ers",
     name: "EphemeralRunnerSet",
     sub: "replicas: the number wanted now",
+    about:
+      "A replica count and a runner template, like a ReplicaSet. The listener sets the count; this set creates or deletes EphemeralRunners to match.",
     zone: "api-server",
     x: 860,
     y: 300,
@@ -102,6 +118,8 @@ export const NODES: Node[] = [
     id: "pod",
     name: "runner pods",
     sub: "one EphemeralRunner each, one job each",
+    about:
+      "One pod per EphemeralRunner, built from your template and running `/home/runner/run.sh`. It registers with a one-time JIT config, runs one job and is deleted.",
     zone: "arc-runners",
     x: 860,
     y: 500,
@@ -170,6 +188,8 @@ export type Hop = {
   edges: Edge[];
   /** what you would see if you looked, while this hop is happening */
   see?: string[];
+  /** the calls this hop makes, as ARC's own client makes them */
+  api?: string[];
 };
 
 export const HOPS: Hop[] = [
@@ -177,6 +197,12 @@ export const HOPS: Hop[] = [
     n: 1,
     title: "The controller reads the set",
     what: "`helm install` creates an AutoscalingRunnerSet. The controller sees it and asks GitHub which runner group it belongs to.",
+    api: [
+      "POST api.github.com/app/installations/{id}/access_tokens",
+      "POST api.github.com/orgs/{org}/actions/runners/registration-token",
+      "POST api.github.com/actions/runner-registration",
+      "GET /_apis/runtime/runnergroups/?groupName=…",
+    ],
     edges: [
       { from: "ctrl", to: "ars", label: "watch" },
       { from: "ctrl", to: "api", label: "runner group ID" },
@@ -191,6 +217,11 @@ export const HOPS: Hop[] = [
     n: 2,
     title: "The controller creates a listener",
     what: "The controller gets or creates a runner scale set of that name on GitHub, then creates an AutoscalingListener and its pod in the controller's namespace.",
+    api: [
+      "GET /_apis/runtime/runnerscalesets?runnerGroupId=…&name=…",
+      "POST /_apis/runtime/runnerscalesets (if none exists)",
+      "Kubernetes: create the AutoscalingListener and its pod",
+    ],
     edges: [
       {
         from: "ctrl",
@@ -210,12 +241,17 @@ export const HOPS: Hop[] = [
     n: 3,
     title: "The listener waits",
     what: "The listener opens an HTTPS long poll to the Actions service, which holds the request until there is work. An idle scale set costs one small pod.",
+    api: [
+      "POST /_apis/runtime/runnerscalesets/{id}/sessions",
+      "GET {messageQueueUrl}?lastMessageId=… (held open)",
+    ],
     edges: [{ from: "lis", to: "svc", label: "long poll", poll: true }],
   },
   {
     n: 4,
     title: "A workflow starts",
     what: "The Actions service matches the job's `runs-on: arc-runner-set` to this scale set. No runner exists yet, so the job is assigned to the scale set and waits.",
+    api: ["No call from ARC: GitHub matches runs-on itself"],
     edges: [{ from: "wf", to: "svc", label: "job queued" }],
     see: ["Waiting for a runner to pick up this job..."],
   },
@@ -223,6 +259,11 @@ export const HOPS: Hop[] = [
     n: 5,
     title: "Job Available",
     what: "The long poll returns a `Job Available` message. If the listener can scale up, it acknowledges the message.",
+    api: [
+      "GET {messageQueueUrl} returns Job Available",
+      "POST /_apis/runtime/runnerscalesets/{id}/acquirejobs",
+      "DELETE {messageQueueUrl}/{messageId}",
+    ],
     edges: [
       { from: "svc", to: "lis", label: "Job Available", shift: 14 },
       { from: "lis", to: "svc", label: "acknowledge", shift: -14 },
@@ -232,6 +273,7 @@ export const HOPS: Hop[] = [
     n: 6,
     title: "The listener sets the replica count",
     what: "The listener does not make pods. It computes `min(minRunners + assigned jobs, maxRunners)` and writes it to the EphemeralRunnerSet's replicas, with a ServiceAccount allowed to change only that.",
+    api: ["Kubernetes: PATCH ephemeralrunnersets/{name}, spec.replicas"],
     edges: [{ from: "lis", to: "ers", label: "patch replicas" }],
     see: [
       "$ kubectl get ephemeralrunnerset -n arc-runners",
@@ -243,6 +285,11 @@ export const HOPS: Hop[] = [
     n: 7,
     title: "A runner gets a one-time key",
     what: "The EphemeralRunnerSet creates EphemeralRunners to match. For each, the controller gets a just-in-time (JIT) config from GitHub, a registration that works once, and creates the pod. A failed pod is retried up to five times.",
+    api: [
+      "Kubernetes: create an EphemeralRunner",
+      "POST /_apis/runtime/runnerscalesets/{id}/generatejitconfig",
+      "Kubernetes: create a Secret with the JIT config, then the pod",
+    ],
     edges: [
       { from: "ers", to: "pod", label: "create runner" },
       { from: "ctrl", to: "api", label: "JIT config", shift: -16 },
@@ -258,6 +305,7 @@ export const HOPS: Hop[] = [
     n: 8,
     title: "The runner registers",
     what: "`/home/runner/run.sh` starts the runner. It registers with the JIT config and opens its own long poll for work.",
+    api: ["No call from ARC: the runner application registers itself"],
     edges: [
       {
         from: "pod",
@@ -272,12 +320,14 @@ export const HOPS: Hop[] = [
     n: 9,
     title: "The job is assigned",
     what: "The service sends the job: its steps, the secrets it may read, and its token.",
+    api: ["No call from ARC: the runner's own long poll receives the job"],
     edges: [{ from: "svc", to: "pod", label: "job details" }],
   },
   {
     n: 10,
     title: "The job runs",
     what: "The runner runs the steps and streams logs and status back. Everything the job writes stays in this pod.",
+    api: ["No call from ARC: the runner streams logs to the Actions service"],
     edges: [{ from: "pod", to: "svc", label: "logs, status", shift: 20 }],
     see: [
       "Job is about to start running on the runner: arc-runner-set-rmrgw-runner-p9p5n",
@@ -287,6 +337,10 @@ export const HOPS: Hop[] = [
     n: 11,
     title: "The pod is deleted",
     what: "When the job ends, the controller asks the service whether the runner may be deleted, then deletes it. One pod per job, so the next job starts clean.",
+    api: [
+      "DELETE /_apis/distributedtask/pools/0/agents/{runnerId} (refused while a job runs)",
+      "Kubernetes: delete the EphemeralRunner and its pod",
+    ],
     edges: [
       { from: "ctrl", to: "api", label: "may it go?", shift: 32 },
       { from: "ers", to: "pod", label: "delete runner", shift: 18 },

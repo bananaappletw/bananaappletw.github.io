@@ -3243,6 +3243,7 @@ const payload = {
 
   .kw dd {
     margin: 0;
+    overflow-wrap: anywhere;
     padding: 9px 0;
     border-top: 1px solid var(--border-recess);
     font-size: 14.5px;
@@ -3263,7 +3264,7 @@ const payload = {
      not a comparison. */
   .twice {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     gap: 16px;
     margin-top: 20px;
   }

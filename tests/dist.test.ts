@@ -1650,6 +1650,19 @@ describe("/arc covers ARC's own documented topics", () => {
     expect(steps.size).toBe(4);
   });
 
+  it("gives every box in both decks a note, and each deck a caption and tip", () => {
+    const nodes = [...html.matchAll(/<g class="node"(?:[^>"]|"[^"]*")*>/g)].map(
+      m => m[0],
+    );
+    expect(nodes.length).toBe(15);
+    for (const node of nodes) {
+      expect(node, node).toMatch(/data-about="[^"]{20,}"/);
+      expect(node, node).toMatch(/tabindex="0"/);
+    }
+    expect(html.match(/data-deck-caption/g)?.length).toBe(2);
+    expect(html.match(/data-deck-tip/g)?.length).toBe(2);
+  });
+
   it("is linked from nowhere, like the other explorables", () => {
     const index = readFileSync(join(DIST, "index.html"), "utf8");
     expect(index).not.toMatch(/href="\/arc\/?"/);

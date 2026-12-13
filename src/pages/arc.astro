@@ -235,6 +235,8 @@ const K_NODES = [
     id: "helm",
     name: "helm install",
     sub: "gha-runner-scale-set",
+    about:
+      "The second Helm chart, installed once per kind of runner. Its release name becomes the scale set's name.",
     x: 20,
     y: 30,
     step: 1,
@@ -243,6 +245,8 @@ const K_NODES = [
     id: "ars",
     name: "AutoscalingRunnerSet",
     sub: "from your values.yaml",
+    about:
+      "The scale set as configured in values.yaml. The only resource you create; everything below comes from it.",
     x: 270,
     y: 30,
     step: 1,
@@ -251,6 +255,8 @@ const K_NODES = [
     id: "al",
     name: "AutoscalingListener",
     sub: "made by the controller",
+    about:
+      "Created by the controller from the AutoscalingRunnerSet. It describes the listener pod and the ServiceAccount, Role and binding that let it change one EphemeralRunnerSet.",
     x: 520,
     y: 30,
     step: 2,
@@ -259,6 +265,8 @@ const K_NODES = [
     id: "lpod",
     name: "listener pod",
     sub: "arc-systems",
+    about:
+      "The pod the AutoscalingListener describes, in the controller's namespace. It holds the long poll to GitHub and sets the runner count.",
     x: 770,
     y: 30,
     step: 2,
@@ -267,6 +275,8 @@ const K_NODES = [
     id: "ers",
     name: "EphemeralRunnerSet",
     sub: "made by the controller",
+    about:
+      "Created by the controller. A replica count and a runner template; the listener sets the count.",
     x: 270,
     y: 180,
     step: 3,
@@ -275,6 +285,8 @@ const K_NODES = [
     id: "er",
     name: "EphemeralRunner",
     sub: "one per runner",
+    about:
+      "One per runner, created by the EphemeralRunnerSet. It holds the runner's JIT config and status.",
     x: 520,
     y: 180,
     step: 4,
@@ -283,6 +295,8 @@ const K_NODES = [
     id: "rpod",
     name: "runner pod",
     sub: "arc-runners",
+    about:
+      "The pod for one EphemeralRunner. It runs one job, then the pod and its EphemeralRunner are deleted.",
     x: 770,
     y: 180,
     step: 4,
@@ -349,106 +363,121 @@ const K_EDGES = (
 
   <section class="flow" id="flow" data-deck>
     <figure class="diagram-wrap">
-      <svg
-        class="arc-diagram"
-        id="arc-diagram"
-        data-deck-svg
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-        role="img"
-        aria-label="GitHub on the left; the ARC controller and listener in the arc-systems namespace; the runner set objects and the runner pods on the right; eleven numbered arrows between them"
-      >
-        <defs>
-          <marker
-            id="head"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto-start-reverse"
-          >
-            <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
-          </marker>
-          <marker
-            id="head-on"
-            viewBox="0 0 10 10"
-            refX="9"
-            refY="5"
-            markerWidth="7"
-            markerHeight="7"
-            orient="auto-start-reverse"
-          >
-            <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
-          </marker>
-        </defs>
-
-        {
-          ZONES.map(zone => (
-            <g class={`zone z-${zone.id}`}>
-              <rect
-                x={zone.x}
-                y={zone.y}
-                width={zone.w}
-                height={zone.h}
-                rx="3"
-              />
-              <text x={zone.x + 14} y={zone.y + 22}>
-                {zone.name}
-              </text>
-            </g>
-          ))
-        }
-
-        {
-          EDGES.map(edge => (
-            <g
-              class={`edge${edge.poll ? " poll" : ""}`}
-              data-hop={edge.hop}
-              data-from={edge.from}
-              data-to={edge.to}
-            >
-              <line
-                x1={edge.x1}
-                y1={edge.y1}
-                x2={edge.x2}
-                y2={edge.y2}
-                marker-end="url(#head)"
-              />
-              <title>{`${edge.hop}. ${edge.label}`}</title>
-              <circle cx={edge.bx} cy={edge.by} r="10" />
-              <text x={edge.bx} y={edge.by + 4}>
-                {edge.hop}
-              </text>
-            </g>
-          ))
-        }
-
-        {
-          NODES.map(node => (
-            <g class="node" data-node={node.id}>
-              <rect
-                x={node.x}
-                y={node.y}
-                width={NODE_W}
-                height={NODE_H}
-                rx="2"
-              />
-              <text class="n-name" x={node.x + 14} y={node.y + 24}>
-                {node.name}
-              </text>
-              <text class="n-sub" x={node.x + 14} y={node.y + 44}>
-                {node.sub}
-              </text>
-            </g>
-          ))
-        }
-      </svg>
-      <div class="deck-nav" data-deck-nav hidden>
-        <button type="button" data-go="prev" aria-label="previous step"
-          >←</button
+      <div class="stage">
+        <svg
+          class="arc-diagram"
+          id="arc-diagram"
+          data-deck-svg
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          role="img"
+          aria-label="GitHub on the left; the ARC controller and listener in the arc-systems namespace; the runner set objects and the runner pods on the right; eleven numbered arrows between them"
         >
-        <span class="deck-at" data-deck-at aria-live="polite"></span>
-        <button type="button" data-go="next" aria-label="next step">→</button>
+          <defs>
+            <marker
+              id="head"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
+            </marker>
+            <marker
+              id="head-on"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
+            </marker>
+          </defs>
+
+          {
+            ZONES.map(zone => (
+              <g class={`zone z-${zone.id}`}>
+                <rect
+                  x={zone.x}
+                  y={zone.y}
+                  width={zone.w}
+                  height={zone.h}
+                  rx="3"
+                />
+                <text x={zone.x + 14} y={zone.y + 22}>
+                  {zone.name}
+                </text>
+              </g>
+            ))
+          }
+
+          {
+            EDGES.map(edge => (
+              <g
+                class={`edge${edge.poll ? " poll" : ""}`}
+                data-hop={edge.hop}
+                data-from={edge.from}
+                data-to={edge.to}
+              >
+                <line
+                  x1={edge.x1}
+                  y1={edge.y1}
+                  x2={edge.x2}
+                  y2={edge.y2}
+                  marker-end="url(#head)"
+                />
+                <title>{`${edge.hop}. ${edge.label}`}</title>
+                <circle cx={edge.bx} cy={edge.by} r="10" />
+                <text x={edge.bx} y={edge.by + 4}>
+                  {edge.hop}
+                </text>
+              </g>
+            ))
+          }
+
+          {
+            NODES.map(node => (
+              <g
+                class="node"
+                data-node={node.id}
+                data-about={ticks(node.about)}
+                tabindex="0"
+                role="button"
+                aria-label={node.name}
+              >
+                <rect
+                  x={node.x}
+                  y={node.y}
+                  width={NODE_W}
+                  height={NODE_H}
+                  rx="2"
+                />
+                <text class="n-name" x={node.x + 14} y={node.y + 24}>
+                  {node.name}
+                </text>
+                <text class="n-sub" x={node.x + 14} y={node.y + 44}>
+                  {node.sub}
+                </text>
+              </g>
+            ))
+          }
+        </svg>
+        <div class="deck-caption" data-deck-caption hidden>
+          <div class="deck-text" data-deck-text></div>
+          <div class="deck-nav" data-deck-nav>
+            <button type="button" data-go="prev" aria-label="previous step"
+              >←</button
+            >
+            <span class="deck-at" data-deck-at aria-live="polite"></span>
+            <button type="button" data-go="next" aria-label="next step"
+              >→</button
+            >
+          </div>
+        </div>
+        <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
       </div>
     </figure>
 
@@ -459,6 +488,13 @@ const K_EDGES = (
             <p class="hop-n">{String(hop.n).padStart(2, "0")}</p>
             <h3>{hop.title}</h3>
             <p class="hop-what" set:html={ticks(hop.what)} />
+            {hop.api ? (
+              <ul class="hop-api" aria-label="API calls">
+                {hop.api.map(call => (
+                  <li set:html={ticks(call)} />
+                ))}
+              </ul>
+            ) : null}
             {hop.see ? (
               <pre class="term-run hop-see" set:html={seeHtml(hop.see)} />
             ) : null}
@@ -668,80 +704,96 @@ const K_EDGES = (
     <figure class="ref-wide">
       <figcaption class="ref-head">The four resources</figcaption>
       <div class="deck-root kinds-deck" data-deck>
-        <svg
-          class="kinds-diagram"
-          data-deck-svg
-          viewBox="0 0 990 250"
-          role="img"
-          aria-label="helm install creates the AutoscalingRunnerSet; the controller creates the AutoscalingListener, its listener pod and the EphemeralRunnerSet; the listener pod sets the EphemeralRunnerSet's replicas; the EphemeralRunnerSet creates EphemeralRunners, each with one runner pod"
-        >
-          <defs>
-            <marker
-              id="k-head"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
-            </marker>
-            <marker
-              id="k-head-on"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
-            </marker>
-          </defs>
-          {
-            K_EDGES.map(edge => (
-              <g
-                class={`edge${edge.poll ? " poll" : ""}`}
-                data-hop={edge.step}
-                data-from={edge.from}
-                data-to={edge.to}
-                data-head="k-head"
-              >
-                <line
-                  x1={edge.x1}
-                  y1={edge.y1}
-                  x2={edge.x2}
-                  y2={edge.y2}
-                  marker-end="url(#k-head)"
-                />
-                <circle cx={edge.bx} cy={edge.by} r="10" />
-                <text x={edge.bx} y={edge.by + 4}>
-                  {edge.step}
-                </text>
-              </g>
-            ))
-          }
-          {
-            K_NODES.map(node => (
-              <g class="node" data-node={node.id} data-step={node.step}>
-                <rect x={node.x} y={node.y} width={K_W} height={K_H} rx="2" />
-                <text class="n-name" x={node.x + 12} y={node.y + 21}>
-                  {node.name}
-                </text>
-                <text class="n-sub" x={node.x + 12} y={node.y + 39}>
-                  {node.sub}
-                </text>
-              </g>
-            ))
-          }
-        </svg>
-        <div class="deck-nav" data-deck-nav hidden>
-          <button type="button" data-go="prev" aria-label="previous step"
-            >←</button
+        <div class="stage">
+          <svg
+            class="kinds-diagram"
+            data-deck-svg
+            viewBox="0 0 990 250"
+            role="img"
+            aria-label="helm install creates the AutoscalingRunnerSet; the controller creates the AutoscalingListener, its listener pod and the EphemeralRunnerSet; the listener pod sets the EphemeralRunnerSet's replicas; the EphemeralRunnerSet creates EphemeralRunners, each with one runner pod"
           >
-          <span class="deck-at" data-deck-at aria-live="polite"></span>
-          <button type="button" data-go="next" aria-label="next step">→</button>
+            <defs>
+              <marker
+                id="k-head"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+              <marker
+                id="k-head-on"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+            </defs>
+            {
+              K_EDGES.map(edge => (
+                <g
+                  class={`edge${edge.poll ? " poll" : ""}`}
+                  data-hop={edge.step}
+                  data-from={edge.from}
+                  data-to={edge.to}
+                  data-head="k-head"
+                >
+                  <line
+                    x1={edge.x1}
+                    y1={edge.y1}
+                    x2={edge.x2}
+                    y2={edge.y2}
+                    marker-end="url(#k-head)"
+                  />
+                  <circle cx={edge.bx} cy={edge.by} r="10" />
+                  <text x={edge.bx} y={edge.by + 4}>
+                    {edge.step}
+                  </text>
+                </g>
+              ))
+            }
+            {
+              K_NODES.map(node => (
+                <g
+                  class="node"
+                  data-node={node.id}
+                  data-step={node.step}
+                  data-about={ticks(node.about)}
+                  tabindex="0"
+                  role="button"
+                  aria-label={node.name}
+                >
+                  <rect x={node.x} y={node.y} width={K_W} height={K_H} rx="2" />
+                  <text class="n-name" x={node.x + 12} y={node.y + 21}>
+                    {node.name}
+                  </text>
+                  <text class="n-sub" x={node.x + 12} y={node.y + 39}>
+                    {node.sub}
+                  </text>
+                </g>
+              ))
+            }
+          </svg>
+          <div class="deck-caption" data-deck-caption hidden>
+            <div class="deck-text" data-deck-text></div>
+            <div class="deck-nav" data-deck-nav>
+              <button type="button" data-go="prev" aria-label="previous step"
+                >←</button
+              >
+              <span class="deck-at" data-deck-at aria-live="polite"></span>
+              <button type="button" data-go="next" aria-label="next step"
+                >→</button
+              >
+            </div>
+          </div>
+          <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
         </div>
         <ol class="hops kinds">
           {
@@ -906,17 +958,24 @@ const K_EDGES = (
 
     /* ── slides: the request diagram and the four resources ──────────────
        Without the script every arrow and card shows at once. With it, each
-       [data-deck] becomes a deck: step n draws the arrows and boxes of
-       steps 1 to n, lights step n's arrows and the boxes they join, and
-       shows card n alone. */
+       [data-deck] becomes a deck that fits one screen: step n draws the
+       arrows and boxes of steps 1 to n, lights step n's arrows and the
+       boxes they join, and writes card n into the caption inside the
+       diagram's frame. Hovering a box shows what it is; clicking it pins
+       that note open until it is clicked again. */
 
     for (const root of document.querySelectorAll<HTMLElement>("[data-deck]")) {
+      const stage = root.querySelector<HTMLElement>(".stage");
       const svg = root.querySelector<SVGSVGElement>("[data-deck-svg]");
+      const caption = root.querySelector<HTMLElement>("[data-deck-caption]");
+      const text = root.querySelector<HTMLElement>("[data-deck-text]");
       const nav = root.querySelector<HTMLElement>("[data-deck-nav]");
       const at = root.querySelector<HTMLElement>("[data-deck-at]");
+      const tip = root.querySelector<HTMLElement>("[data-deck-tip]");
       const cards = [...root.querySelectorAll<HTMLElement>(".hop")];
       const total = cards.length;
-      if (!svg || !nav || !total) continue;
+      if (!stage || !svg || !caption || !text || !nav || !tip || !total)
+        continue;
       let current = 1;
 
       const show = (n: number) => {
@@ -943,9 +1002,9 @@ const K_EDGES = (
             Number(node.dataset.step ?? 0) > current,
           );
         }
-        for (const card of cards) {
-          card.classList.toggle("on", Number(card.dataset.hop) === current);
-        }
+        const card = cards[current - 1];
+        text.innerHTML = card.innerHTML;
+        text.querySelector(".hop-see")?.remove();
         if (at) at.textContent = `${current} / ${total}`;
         nav
           .querySelector('[data-go="prev"]')
@@ -953,11 +1012,18 @@ const K_EDGES = (
         nav
           .querySelector('[data-go="next"]')
           ?.toggleAttribute("disabled", current === total);
+        fit();
+      };
+
+      /* the diagram takes whatever height the caption leaves on screen */
+      const fit = () => {
+        stage.style.setProperty("--cap-h", `${caption.offsetHeight}px`);
       };
 
       root.classList.add("deck");
-      nav.hidden = false;
+      caption.hidden = false;
       show(1);
+      new ResizeObserver(fit).observe(caption);
 
       nav.addEventListener("click", event => {
         const go = (event.target as HTMLElement).closest("button")?.dataset.go;
@@ -965,10 +1031,69 @@ const K_EDGES = (
         if (go === "prev") show(current - 1);
       });
 
-      /* a numbered arrow is also a way to jump to its step */
+      /* ── what each box is ── */
+      let pinned: SVGGElement | null = null;
+      const place = (node: SVGGElement) => {
+        tip.innerHTML =
+          `<b>${node.getAttribute("aria-label") ?? ""}</b>` +
+          (node.dataset.about ?? "");
+        tip.hidden = false;
+        const box = node.getBoundingClientRect();
+        const frame = stage.getBoundingClientRect();
+        const width = Math.min(340, frame.width - 16);
+        tip.style.width = `${width}px`;
+        const left = Math.min(
+          Math.max(box.left - frame.left, 8),
+          frame.width - width - 8,
+        );
+        tip.style.left = `${left}px`;
+        const below = box.bottom - frame.top + 8;
+        const above = box.top - frame.top - 8 - tip.offsetHeight;
+        tip.style.top = `${
+          below + tip.offsetHeight > frame.height && above > 0 ? above : below
+        }px`;
+      };
+      const hide = () => {
+        if (!pinned) tip.hidden = true;
+      };
+      const unpin = () => {
+        pinned?.classList.remove("pinned");
+        pinned = null;
+        tip.hidden = true;
+      };
+      for (const node of svg.querySelectorAll<SVGGElement>(".node")) {
+        node.addEventListener("mouseenter", () => {
+          if (!pinned) place(node);
+        });
+        node.addEventListener("mouseleave", hide);
+        node.addEventListener("focus", () => {
+          if (!pinned) place(node);
+        });
+        node.addEventListener("blur", hide);
+        const toggle = () => {
+          if (pinned === node) return unpin();
+          pinned?.classList.remove("pinned");
+          pinned = node;
+          node.classList.add("pinned");
+          place(node);
+        };
+        node.addEventListener("click", event => {
+          event.stopPropagation();
+          toggle();
+        });
+        node.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggle();
+          }
+        });
+      }
+
+      /* a numbered arrow jumps to its step; anywhere else closes a note */
       svg.addEventListener("click", event => {
         const edge = (event.target as Element).closest<SVGGElement>(".edge");
         if (edge) show(Number(edge.dataset.hop));
+        unpin();
       });
 
       /* arrow keys turn the slides of whichever deck is on screen */
@@ -980,6 +1105,7 @@ const K_EDGES = (
         { threshold: 0.5 },
       ).observe(svg);
       const onKey = (event: KeyboardEvent) => {
+        if (event.key === "Escape") return unpin();
         if (!inView || event.altKey || event.metaKey || event.ctrlKey) return;
         const tag = (event.target as HTMLElement).tagName;
         if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -1324,12 +1450,57 @@ const K_EDGES = (
     .deck .edge:not(.on):not(.later) {
       opacity: 0.45;
     }
+    /* the slide: diagram and caption in one frame, one screen high */
+    .deck .diagram-wrap {
+      position: static;
+      padding-block: 0;
+    }
+    .deck .stage {
+      position: relative;
+      border: 1px solid var(--border-recess);
+      background: var(--ground);
+    }
+    .deck .stage > svg {
+      width: 100%;
+      height: auto;
+      max-height: calc(100svh - 32px - var(--cap-h, 0px));
+      padding: 8px 8px 0;
+      box-sizing: border-box;
+    }
+    .deck-caption {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px 24px;
+      padding: 12px 20px 14px;
+      border-top: 1px solid var(--border-recess);
+    }
+    .deck-text {
+      animation: card-in 0.25s ease-out;
+    }
+    .deck-text .hop-n {
+      display: inline;
+      margin-right: 10px;
+    }
+    .deck-text h3 {
+      display: inline;
+      color: var(--text);
+    }
+    .deck-text .made-by {
+      display: inline;
+      margin-left: 10px;
+    }
+    .deck-text .hop-what {
+      margin-top: 6px;
+      max-width: 82ch;
+    }
+    .deck .hops {
+      display: none;
+    }
     .deck-nav {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 10px;
+      gap: 12px;
     }
     .deck-nav button {
       font: inherit;
@@ -1338,7 +1509,7 @@ const K_EDGES = (
       background: none;
       border: 1px solid var(--border-recess);
       color: var(--text-2);
-      padding: 6px 18px;
+      padding: 6px 16px;
       cursor: pointer;
     }
     .deck-nav button:hover:not(:disabled) {
@@ -1356,27 +1527,14 @@ const K_EDGES = (
       font-size: 13px;
       color: var(--text-3);
     }
-    .deck .diagram-wrap {
-      position: static;
-    }
-    .deck .hops {
-      display: block;
-      grid-template-columns: none;
-      max-width: 72ch;
-      margin: 18px auto 0;
-      min-height: 13em;
-    }
-    .deck .hop {
-      display: none;
-      cursor: default;
-      border-top: none;
-      background: none;
-      box-shadow: none;
-      padding: 0 12px;
-    }
-    .deck .hop.on {
-      display: block;
-      animation: card-in 0.25s ease-out;
+    @media (max-width: 40rem) {
+      .deck-caption {
+        grid-template-columns: 1fr;
+        padding-inline: 14px;
+      }
+      .deck-nav {
+        justify-content: center;
+      }
     }
     @keyframes card-in {
       from {
@@ -1384,8 +1542,56 @@ const K_EDGES = (
         transform: translateY(4px);
       }
     }
+
+    /* what each box is: shown on hover, pinned by a click */
+    .deck .node {
+      cursor: help;
+      outline: none;
+    }
+    .deck .node:focus-visible rect,
+    .deck .node.pinned rect {
+      stroke: var(--text-2);
+    }
+    .deck-tip {
+      position: absolute;
+      z-index: 2;
+      padding: 10px 14px;
+      background: var(--ground);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .deck-tip :global(b) {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .deck-tip :global(code) {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+    .hop-api {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-3);
+    }
+    .hop-api li {
+      overflow-wrap: anywhere;
+    }
+    .hop-api li::before {
+      content: "→ ";
+      color: var(--text-4);
+    }
     @media (prefers-reduced-motion: reduce) {
-      .deck .hop.on {
+      .deck-text {
         animation: none;
       }
     }
@@ -1510,14 +1716,6 @@ const K_EDGES = (
     .kinds h3 code {
       font-family: var(--font-mono);
       font-size: 16px;
-    }
-    .deck .kinds {
-      min-height: 7em;
-    }
-    .deck .hop.on {
-      background: none;
-      box-shadow: none;
-      border-top: none;
     }
     .hop-see {
       margin-top: 10px;
@@ -1702,6 +1900,7 @@ const K_EDGES = (
     }
     .kw dd {
       margin: 0;
+      overflow-wrap: anywhere;
       color: var(--text-3);
       line-height: 1.6;
       max-width: 60ch;
