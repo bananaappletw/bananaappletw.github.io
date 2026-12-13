@@ -58,6 +58,7 @@ import {
   fileAt,
   outputAt,
 } from "@/data/terraform-guide";
+import "@/styles/deck.css";
 
 const title = "Terraform";
 const description =
@@ -149,7 +150,10 @@ const COL_W = 212;
 const ROW_H = 46;
 const NODE_W = 178;
 const NODE_H = 30;
-const G_W = COLUMNS * COL_W + 20;
+/* the last column has nothing to its right, so its boxes take the room
+   the longest address needs */
+const LAST_W = NODE_W + 84;
+const G_W = (COLUMNS - 1) * COL_W + LAST_W + 20;
 const G_H = Math.max(...LANES.map(l => l.length)) * ROW_H + 44;
 
 const nodeAt = (addr: string) => {
@@ -176,6 +180,7 @@ const NODES = RESOURCES.map(res => {
     ...res,
     x,
     y,
+    w: DEPTHS[res.addr] === COLUMNS - 1 ? LAST_W : NODE_W,
     critical: CRITICAL.includes(res.addr),
     /* the address, shortened: the type prefix is the noisy part */
     short: res.addr.replace(/^aws_/, "").replace(/^data\.aws_/, "data."),
@@ -199,6 +204,69 @@ const WIRES = EDGES.map(edge => {
       CRITICAL.indexOf(edge.to) === CRITICAL.indexOf(edge.from) + 1,
   };
 });
+
+/* ── the graph as slides ──────────────────────────────────────────────
+   One slide per column, in the order Terraform's walk reaches them, then
+   one for the chain that sets the total. The times are the schedule's own,
+   so a slide cannot disagree with the bench below it. */
+
+const CREATE_RUN = buildSchedule({
+  parallelism: 10,
+  change: "create",
+  cbd: false,
+  refresh: false,
+});
+const SLOT_AT = Object.fromEntries(CREATE_RUN.slots.map(s => [s.addr, s]));
+const secs = (n: number) => `${Number(n.toFixed(1))}s`;
+const shortOf = (addr: string) =>
+  addr.replace(/^aws_/, "").replace(/^data\.aws_/, "data.");
+
+const COLUMN_TEXT: { title: string; what: string }[] = [
+  {
+    title: "Refers to nothing",
+    what: "Neither block refers to another resource, so Terraform starts both at once.",
+  },
+  {
+    title: "Waits for the VPC",
+    what: "Each of these refers only to `aws_vpc.main`, so all four start when the VPC is created.",
+  },
+  {
+    title: "Waits for the second column",
+    what: "Each starts when the last thing it refers to is created. The two machines take 24 seconds; the load balancer takes 92.",
+  },
+  {
+    title: "Waits for the third column",
+    what: "The record needs the load balancer's DNS name, so it cannot start until the load balancer is created.",
+  },
+];
+
+const G_STEPS = [
+  ...LANES.map((lane, col) => ({
+    title: COLUMN_TEXT[col].title,
+    what: COLUMN_TEXT[col].what,
+    rows: lane.map(
+      addr =>
+        `${shortOf(addr)}  ${secs(SLOT_AT[addr].start)} to ${secs(SLOT_AT[addr].end)}`,
+    ),
+  })),
+  {
+    title: "The critical path",
+    what: `The longest chain of waits sets the total: ${CRITICAL.map(a => "`" + shortOf(a) + "`").join(", ")}. The other ${RESOURCES.length - CRITICAL.length} objects are created while it runs and add no time.`,
+    rows: CRITICAL.map(
+      addr => `${shortOf(addr)}  ${secs(BY_ADDR[addr].createS)}`,
+    ).concat(`total  ${secs(CREATE_RUN.end)}`),
+  },
+];
+const LAST_SLIDE = G_STEPS.length;
+
+/** what a box is: the data's own line, then what it waits for */
+const aboutOf = (addr: string) => {
+  const res = BY_ADDR[addr];
+  const waits = res.deps.length
+    ? ` Waits for ${res.deps.map(d => "`" + shortOf(d) + "`").join(", ")}.`
+    : " Waits for nothing.";
+  return ticks(`${res.what}${waits}`);
+};
 
 /* ── the bench's data ─────────────────────────────────────────────────────
    Forty-eight schedules, all precomputed, so a knob is a lookup rather
@@ -342,7 +410,7 @@ const CREATE_END = buildSchedule({
                       <rect
                         x={node.x}
                         y={node.y}
-                        width={NODE_W}
+                        width={node.w}
                         height={NODE_H}
                         rx="2"
                       />
@@ -397,44 +465,91 @@ const CREATE_END = buildSchedule({
   </section>
 
   <section class="hook">
-    <figure>
-      <svg
-        class="graph"
-        viewBox={`0 0 ${G_W} ${G_H}`}
-        role="img"
-        aria-label="Thirteen resources in four columns, each column waiting on the one before it"
-      >
-        {
-          WIRES.map(wire => (
-            <path class={`wire${wire.critical ? " on-path" : ""}`} d={wire.d} />
-          ))
-        }
-        {
-          NODES.map(node => (
-            <g
-              class={`gnode${node.critical ? " on-path" : ""}`}
-              data-addr={node.addr}
+    <figure data-deck>
+      <div class="stage">
+        <svg
+          class="graph"
+          data-deck-svg
+          viewBox={`0 0 ${G_W} ${G_H}`}
+          role="img"
+          aria-label="Thirteen resources in four columns, each column waiting on the one before it"
+        >
+          {
+            WIRES.map(wire => (
+              <g
+                class={`wire${wire.critical ? " on-path" : ""}`}
+                data-hop={DEPTHS[wire.to] + 1}
+                data-from={wire.from}
+                data-to={wire.to}
+                data-lit={wire.critical ? String(LAST_SLIDE) : undefined}
+              >
+                <path d={wire.d} />
+              </g>
+            ))
+          }
+          {
+            NODES.map(node => (
+              <g
+                class={`gnode${node.critical ? " on-path" : ""}`}
+                data-addr={node.addr}
+                data-node={node.addr}
+                data-step={DEPTHS[node.addr] + 1}
+                data-lit={node.critical ? String(LAST_SLIDE) : undefined}
+                data-about={aboutOf(node.addr)}
+                tabindex="0"
+                role="button"
+                aria-label={node.addr}
+              >
+                <rect
+                  x={node.x}
+                  y={node.y}
+                  width={node.w}
+                  height={NODE_H}
+                  rx="2"
+                />
+                <text x={node.x + 10} y={node.y + 19}>
+                  {node.short}
+                </text>
+              </g>
+            ))
+          }
+        </svg>
+        <div class="deck-caption" data-deck-caption hidden>
+          <div class="deck-text" data-deck-text></div>
+          <div class="deck-nav" data-deck-nav>
+            <button type="button" data-go="prev" aria-label="previous step"
+              >←</button
             >
-              <rect
-                x={node.x}
-                y={node.y}
-                width={NODE_W}
-                height={NODE_H}
-                rx="2"
-              />
-              <text x={node.x + 10} y={node.y + 19}>
-                {node.short}
-              </text>
-            </g>
-          ))
-        }
-      </svg>
+            <span class="deck-at" data-deck-at aria-live="polite"></span>
+            <button type="button" data-go="next" aria-label="next step"
+              >→</button
+            >
+          </div>
+        </div>
+        <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
+      </div>
       <figcaption>
         Each column waits for something in the column before it. The marked
         chain is the critical path: network, firewall rule, load balancer,
         record. Those four take the full {Math.round(CREATE_END)} seconds; the other
         nine are created in parallel and add no time.
       </figcaption>
+      <ol class="g-cards" data-deck-cards>
+        {
+          G_STEPS.map((step, i) => (
+            <li class="g-card" data-deck-card>
+              <p class="g-n">{String(i + 1).padStart(2, "0")}</p>
+              <h3>{step.title}</h3>
+              <p class="g-what" set:html={ticks(step.what)} />
+              <ul class="g-rows">
+                {step.rows.map(row => (
+                  <li>{row}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
     </figure>
   </section>
 
@@ -648,6 +763,11 @@ const CREATE_END = buildSchedule({
   />
 
   <script>
+    import { initDecks } from "@/scripts/deck";
+
+    /* the dependency graph is slides */
+    initDecks();
+
     type Slot = {
       addr: string;
       part: "refresh" | "destroy" | "create" | "update" | "read";
@@ -1180,6 +1300,91 @@ const CREATE_END = buildSchedule({
     }
     .gnode.on-path text {
       fill: var(--text);
+    }
+    /* as slides: the critical path is a slide of its own, so the marking
+       shows only where the current slide lights it */
+    .deck .graph {
+      overflow: hidden;
+    }
+    .deck .wire.on-path {
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+    .deck .gnode.on-path rect {
+      stroke: var(--border);
+    }
+    .deck .gnode.on-path text {
+      fill: var(--text-3);
+    }
+    .deck .wire.on {
+      stroke: var(--ornament);
+      stroke-width: 1.5;
+    }
+    .deck .gnode rect {
+      fill: var(--ground);
+      transition: stroke 0.2s;
+    }
+    .deck .gnode.on rect {
+      stroke: var(--ornament);
+    }
+    .deck .gnode.on text {
+      fill: var(--text);
+    }
+    .deck .wire {
+      cursor: default;
+    }
+    .hook .deck-caption {
+      margin: 0;
+    }
+    .deck-text .g-n {
+      display: inline;
+      margin-right: 10px;
+    }
+    .deck-text h3 {
+      display: inline;
+      color: var(--text);
+    }
+    .deck-text .g-what {
+      margin-top: 6px;
+      max-width: 82ch;
+    }
+    .g-cards {
+      list-style: none;
+      margin: 24px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 18px;
+      max-width: 72ch;
+    }
+    .g-n {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-4);
+    }
+    .g-card h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .g-what {
+      margin: 4px 0 0;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+    .g-what :global(code) {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+    .g-rows {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-3);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     figcaption {
       margin-top: 16px;

@@ -1,0 +1,135 @@
+/* Diagrams as slides: the frame, caption, buttons and note that
+   src/scripts/deck.ts drives. Imported by the pages that have decks
+   (/arc, /terraform, /ansible). How a lit or faint mark looks belongs to
+   each page; only drawing and hiding is shared here. */
+
+/* the slide: diagram and caption in one frame, one screen high */
+.deck .stage {
+  position: relative;
+  border: 1px solid var(--border-recess);
+  background: var(--ground);
+}
+.deck .stage svg[data-deck-svg] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 32px - var(--cap-h, 0px));
+  padding: 8px 8px 0;
+  box-sizing: border-box;
+}
+.deck [data-deck-cards] {
+  display: none;
+}
+
+/* marks after the current step are not drawn yet */
+.deck [data-hop].later,
+.deck [data-node].later {
+  opacity: 0;
+  pointer-events: none;
+}
+.deck [data-hop],
+.deck [data-node] {
+  transition: opacity 0.25s;
+}
+.deck [data-hop] {
+  cursor: pointer;
+}
+
+.deck-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 24px;
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--border-recess);
+}
+.deck-text {
+  animation: deck-card-in 0.25s ease-out;
+}
+.deck-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deck-nav button {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  background: none;
+  border: 1px solid var(--border-recess);
+  color: var(--text-2);
+  padding: 6px 16px;
+  cursor: pointer;
+}
+.deck-nav button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border);
+}
+.deck-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.deck-at {
+  min-width: 5ch;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-3);
+}
+@media (max-width: 40rem) {
+  .deck-caption {
+    grid-template-columns: 1fr;
+    padding-inline: 14px;
+  }
+  .deck-nav {
+    justify-content: center;
+  }
+}
+@keyframes deck-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* what each box is: shown on hover, pinned by a click */
+.deck [data-about] {
+  cursor: help;
+  outline: none;
+}
+.deck [data-about]:focus-visible rect,
+.deck [data-about].pinned rect {
+  stroke: var(--text-2);
+}
+.deck-tip {
+  position: absolute;
+  z-index: 2;
+  padding: 10px 14px;
+  background: var(--ground);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.deck-tip b {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text);
+}
+.deck-tip code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-text {
+    animation: none;
+  }
+  .deck [data-hop],
+  .deck [data-node] {
+    transition: none;
+  }
+}

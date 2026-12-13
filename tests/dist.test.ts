@@ -1669,6 +1669,81 @@ describe("/arc covers ARC's own documented topics", () => {
   });
 });
 
+describe("diagrams as slides", () => {
+  /**
+   * src/scripts/deck.ts turns these into slides. Each deck needs a caption,
+   * a note, one card per step, and a note on every box a reader can point
+   * at; without the script the cards are the standing text.
+   */
+  const DECKS: [page: string, svgClass: string, steps: number][] = [
+    ["arc", "arc-diagram", 11],
+    ["arc", "kinds-diagram", 4],
+    ["terraform", "graph", 5],
+    ["ansible", "trips", 5],
+    ["ansible", "flow", 6],
+  ];
+  /** an opening tag, skipping `>` inside quoted attributes */
+  const TAG = (name: string) =>
+    new RegExp(`<${name}\\b(?:[^>"]|"[^"]*")*>`, "g");
+
+  for (const [page, svgClass, steps] of DECKS) {
+    it(`/${page} ships its ${svgClass} as ${steps} slides`, () => {
+      const html = readFileSync(join(DIST, page, "index.html"), "utf8");
+      const at = html.search(new RegExp(`<svg\\s+class="${svgClass}"`));
+      expect(at, svgClass).toBeGreaterThan(-1);
+      const root = html.lastIndexOf("data-deck", at);
+      expect(root, `${svgClass} sits in a deck`).toBeGreaterThan(-1);
+      const svgEnd = html.indexOf("</svg>", at);
+      const svg = html.slice(at, svgEnd);
+      const rest = html.slice(svgEnd);
+
+      /* the last step a mark is drawn or lit on is the deck's length */
+      const used = [
+        ...svg.matchAll(/data-(?:hop|step|lit)="([\d ]+)"/g),
+      ].flatMap(m => m[1].split(" ").map(Number));
+      expect(Math.max(...used), `${svgClass} steps`).toBe(steps);
+
+      const cardsAt = rest.indexOf("data-deck-cards");
+      const cardsEnd = rest.indexOf("</ol>", cardsAt);
+      const cards = rest.slice(cardsAt, cardsEnd).match(/data-deck-card\b/g);
+      expect(cards?.length, `${svgClass} cards`).toBe(steps);
+
+      expect(rest.slice(0, cardsAt)).toContain("data-deck-caption");
+      expect(rest.slice(0, cardsAt)).toContain("data-deck-tip");
+
+      const noted = [...svg.matchAll(TAG("g"))]
+        .map(m => m[0])
+        .filter(tag => tag.includes("data-about="));
+      expect(noted.length, `${svgClass} has notes`).toBeGreaterThan(3);
+      for (const tag of noted) {
+        expect(tag, tag).toMatch(/data-about="[^"]{20,}"/);
+        expect(tag, tag).toMatch(/aria-label="[^"]+"/);
+        expect(tag, tag).toMatch(/tabindex="0"/);
+      }
+    });
+  }
+
+  it("gives every box on /terraform and in the /ansible flow a note", () => {
+    const tf = readFileSync(join(DIST, "terraform", "index.html"), "utf8");
+    const graph = tf.slice(tf.search(/<svg\s+class="graph"/));
+    const gnodes = [
+      ...graph.slice(0, graph.indexOf("</svg>")).matchAll(TAG("g")),
+    ]
+      .map(m => m[0])
+      .filter(tag => tag.includes('class="gnode'));
+    expect(gnodes.length).toBe(13);
+    for (const tag of gnodes) expect(tag, tag).toContain("data-about=");
+
+    const an = readFileSync(join(DIST, "ansible", "index.html"), "utf8");
+    const flow = an.slice(an.search(/<svg\s+class="flow"/));
+    const fnodes = [...flow.slice(0, flow.indexOf("</svg>")).matchAll(TAG("g"))]
+      .map(m => m[0])
+      .filter(tag => tag.includes('class="fnode'));
+    expect(fnodes.length).toBe(9);
+    for (const tag of fnodes) expect(tag, tag).toContain("data-about=");
+  });
+});
+
 describe("/network covers the stack a request crosses", () => {
   /**
    * The same standard as the two blocks above, against a syllabus nobody

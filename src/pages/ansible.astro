@@ -76,6 +76,7 @@ import {
   stepOfLine,
   tasksAt,
 } from "@/data/ansible-guide";
+import "@/styles/deck.css";
 
 const title = "Ansible";
 const description =
@@ -283,6 +284,57 @@ const TRIPS = [
   },
 ];
 
+/**
+ * The panel as slides: one round trip at a time, then the pipelined row.
+ * Plain strings and concatenation here, not backticks inside template
+ * literals: Astro's frontmatter scanner loses its place on an escaped one.
+ */
+const TRIP_MS = 2 * LAT + " ms";
+const TRIP_OPS = [
+  {
+    title: "mkdir",
+    what:
+      "Without pipelining, Ansible first creates a temporary directory on `db1`. One round trip: " +
+      TRIP_MS +
+      ".",
+    about:
+      "Creates a temporary directory under the remote user's home, for this task only.",
+  },
+  {
+    title: "put",
+    what:
+      "Then it copies the module into that directory. Another " + TRIP_MS + ".",
+    about:
+      "Copies the module, zipped with what it imports into one Python file, into the temporary directory.",
+  },
+  {
+    title: "python3",
+    what: "Then it runs the module there. The module does its work and replies with its result as JSON.",
+    about:
+      "Runs the file with the host's Python. What the module prints is the task's result.",
+  },
+  {
+    title: "rm -rf",
+    what:
+      "Last, it deletes the directory. Four round trips, " +
+      8 * LAT +
+      " ms, before the module's own work is counted.",
+    about: "Deletes the temporary directory and the module in it.",
+  },
+  {
+    title: "pipelining = True",
+    what:
+      "With pipelining, Ansible starts `python3` on `db1` and sends the module on its standard input. One round trip, " +
+      TRIP_MS +
+      ", and nothing to clean up.",
+    about:
+      "Starts Python on the host and writes the module to its standard input. Nothing is written to disk.",
+  },
+];
+/** the step a leg belongs to: the unpipelined row's trips, then the other row */
+const tripStep = (lean: boolean, leg: number) =>
+  lean ? TRIP_OPS.length : Math.floor(leg / 2) + 1;
+
 /* ── the five words ────────────────────────────────────────────────────── */
 
 /**
@@ -441,6 +493,76 @@ const FLOW_EDGES = [
     lx: 808,
     ly: 160,
     a: "end",
+  },
+];
+
+/**
+ * The flow as slides, in the order a task meets the questions. `from` names
+ * the box an arrow leaves, so a slide can light both ends of it.
+ */
+const FLOW_FROM: Record<string, string> = {
+  when: "task",
+  ssh: "when",
+  "v-skipped": "when",
+  run: "ssh",
+  "v-unreachable": "ssh",
+  "v-ok": "run",
+  "v-changed": "run",
+  "v-failed": "run",
+};
+const FLOW_STEP: Record<string, number> = {
+  task: 1,
+  when: 1,
+  "v-skipped": 2,
+  ssh: 3,
+  "v-unreachable": 4,
+  run: 5,
+  "v-ok": 6,
+  "v-changed": 6,
+  "v-failed": 6,
+};
+const verdict = (id: string) => VERDICTS.find(v => v.id === id)!;
+const sentence = (s: string) =>
+  s.charAt(0).toUpperCase() + s.slice(1) + (s.endsWith(".") ? "" : ".");
+const FLOW_ABOUT: Record<string, string> = {
+  task: "One task from the play, about to run on one host.",
+  when: "The task's `when:` condition. The control node tests it with the facts and variables it already has, before connecting.",
+  ssh: "Whether Ansible can connect and log in. A failure here is the connection's, not the module's.",
+  run: "The module, run on the managed host with the task's arguments. It reports whether it changed anything.",
+  ...Object.fromEntries(
+    VERDICTS.map(v => ["v-" + v.id, sentence(v.what) + " " + sentence(v.from)]),
+  ),
+};
+const FLOW_SLIDES: { title: string; what: string; rows?: string[] }[] = [
+  {
+    title: "when:",
+    what: "The control node tests `when:` for this host first. Nothing has been sent to the host yet.",
+  },
+  {
+    title: "skipped",
+    what:
+      "`when:` was false, so the host was never contacted. The task " +
+      verdict("skipped").what +
+      ".",
+  },
+  {
+    title: "reachable?",
+    what: "`when:` was true, so Ansible connects over SSH. This tests the connection, not the module.",
+  },
+  {
+    title: "unreachable",
+    what: "SSH failed, so the module never ran. The host leaves the play.",
+  },
+  {
+    title: "module runs",
+    what: "The module runs on the host. It compares the host with what the task asks for and acts only if they differ.",
+  },
+  {
+    title: "ok, changed or failed",
+    what: "What the module found decides the last three.",
+    rows: (["ok", "changed", "failed"] as const).map(
+      id => id + ": " + verdict(id).what,
+    ),
   },
 ];
 
@@ -1322,62 +1444,108 @@ const payload = {
         </p>
       </figcaption>
 
-      <svg
-        class="trips"
-        viewBox={`0 0 ${T_W} ${T_H}`}
-        role="img"
-        aria-label="Four round trips without pipelining, one with it"
-      >
-        {
-          TRIPS.map(row => (
-            <g class={`trip ${row.lean ? "lean" : ""}`}>
-              <line
-                class="party"
-                x1={T_LEFT}
-                y1={row.y}
-                x2={T_RIGHT}
-                y2={row.y}
-              />
-              <line
-                class="party"
-                x1={T_LEFT}
-                y1={row.y + T_GAP}
-                x2={T_RIGHT}
-                y2={row.y + T_GAP}
-              />
-              <text class="party-name" x={T_LEFT - 14} y={row.y + 4}>
-                control node
-              </text>
-              <text class="party-name" x={T_LEFT - 14} y={row.y + T_GAP + 4}>
-                db1
-              </text>
-              <text class="trip-mode" x={T_LEFT - 14} y={row.y - 26}>
-                {row.mode}
-              </text>
-              <text class="trip-count" x={T_RIGHT} y={row.y - 26}>
-                {`${row.legs.length / 2} round trip${
-                  row.legs.length === 2 ? "" : "s"
-                } · ${row.ms} ms`}
-              </text>
-              {row.legs.map(leg => (
-                <g class={`leg ${leg.dir}`}>
-                  <line
-                    x1={leg.a}
-                    y1={leg.dir === "down" ? row.y : row.y + T_GAP}
-                    x2={leg.b}
-                    y2={leg.dir === "down" ? row.y + T_GAP : row.y}
-                  />
-                  {leg.op ? (
-                    <text class="leg-op" x={leg.a + 6} y={row.y - 8}>
-                      {leg.op}
+      <div class="trips-deck" data-deck>
+        <div class="stage">
+          <div class="deck-scroll">
+            <svg
+              class="trips"
+              data-deck-svg
+              viewBox={`0 0 ${T_W} ${T_H}`}
+              role="img"
+              aria-label="Four round trips without pipelining, one with it"
+            >
+              {
+                TRIPS.map(row => (
+                  <g class={`trip ${row.lean ? "lean" : ""}`}>
+                    <line
+                      class="party"
+                      x1={T_LEFT}
+                      y1={row.y}
+                      x2={T_RIGHT}
+                      y2={row.y}
+                    />
+                    <line
+                      class="party"
+                      x1={T_LEFT}
+                      y1={row.y + T_GAP}
+                      x2={T_RIGHT}
+                      y2={row.y + T_GAP}
+                    />
+                    <text class="party-name" x={T_LEFT - 14} y={row.y + 4}>
+                      control node
                     </text>
-                  ) : null}
-                </g>
-              ))}
-            </g>
-          ))
-        }
-      </svg>
+                    <text
+                      class="party-name"
+                      x={T_LEFT - 14}
+                      y={row.y + T_GAP + 4}
+                    >
+                      db1
+                    </text>
+                    <text class="trip-mode" x={T_LEFT - 14} y={row.y - 26}>
+                      {row.mode}
+                    </text>
+                    <text class="trip-count" x={T_RIGHT} y={row.y - 26}>
+                      {`${row.legs.length / 2} round trip${
+                        row.legs.length === 2 ? "" : "s"
+                      } · ${row.ms} ms`}
+                    </text>
+                    {row.legs.map((leg, li) => {
+                      const step = tripStep(row.lean, li);
+                      const op = TRIP_OPS[step - 1];
+                      return (
+                        <g
+                          class={`leg ${leg.dir}`}
+                          data-hop={step}
+                          data-about={leg.op ? ticks(op.about) : undefined}
+                          tabindex={leg.op ? "0" : undefined}
+                          role={leg.op ? "button" : undefined}
+                          aria-label={leg.op || undefined}
+                        >
+                          <line
+                            x1={leg.a}
+                            y1={leg.dir === "down" ? row.y : row.y + T_GAP}
+                            x2={leg.b}
+                            y2={leg.dir === "down" ? row.y + T_GAP : row.y}
+                          />
+                          {leg.op ? (
+                            <text class="leg-op" x={leg.a + 6} y={row.y - 8}>
+                              {leg.op}
+                            </text>
+                          ) : null}
+                        </g>
+                      );
+                    })}
+                  </g>
+                ))
+              }
+            </svg>
+          </div>
+          <div class="deck-caption" data-deck-caption hidden>
+            <div class="deck-text" data-deck-text></div>
+            <div class="deck-nav" data-deck-nav>
+              <button type="button" data-go="prev" aria-label="previous step"
+                >←</button
+              >
+              <span class="deck-at" data-deck-at aria-live="polite"></span>
+              <button type="button" data-go="next" aria-label="next step"
+                >→</button
+              >
+            </div>
+          </div>
+          <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
+        </div>
+        <ol class="slide-cards" data-deck-cards>
+          {
+            TRIP_OPS.map((op, i) => (
+              <li data-deck-card>
+                <p class="slide-n">{String(i + 1).padStart(2, "0")}</p>
+                <h3>{op.title}</h3>
+                <p class="slide-what" set:html={ticks(op.what)} />
+              </li>
+            ))
+          }
+        </ol>
+      </div>
 
       <p class="aside">
         The module does the same work either way; only the waiting changes. So
@@ -1563,50 +1731,106 @@ const payload = {
         </p>
       </figcaption>
 
-      <svg
-        class="flow"
-        viewBox={`0 0 ${F_W} ${F_H}`}
-        role="img"
-        aria-label="How a task arrives at one of five verdicts"
-      >
-        <g class="edges">
-          {
-            FLOW_EDGES.map(e => (
-              <g class={`edge${e.to.startsWith("v") ? " to-end" : ""}`}>
-                <path d={e.d} />
-                {e.label ? (
-                  <text class="edge-label" x={e.lx} y={e.ly} text-anchor={e.a}>
-                    {e.label}
-                  </text>
-                ) : null}
+      <div class="flow-deck" data-deck>
+        <div class="stage">
+          <div class="deck-scroll">
+            <svg
+              class="flow"
+              data-deck-svg
+              viewBox={`0 0 ${F_W} ${F_H}`}
+              role="img"
+              aria-label="How a task arrives at one of five verdicts"
+            >
+              <g class="edges">
+                {
+                  FLOW_EDGES.map(e => (
+                    <g
+                      class={`edge${e.to.startsWith("v") ? " to-end" : ""}`}
+                      data-hop={FLOW_STEP[e.to]}
+                      data-from={FLOW_FROM[e.to]}
+                      data-to={e.to}
+                    >
+                      <path d={e.d} />
+                      {e.label ? (
+                        <text
+                          class="edge-label"
+                          x={e.lx}
+                          y={e.ly}
+                          text-anchor={e.a}
+                        >
+                          {e.label}
+                        </text>
+                      ) : null}
+                    </g>
+                  ))
+                }
               </g>
+              <g class="boxes">
+                {
+                  FLOW_NODES.map(nd => (
+                    <g
+                      class={`fnode ${nd.kind}`}
+                      data-node={nd.id}
+                      data-step={FLOW_STEP[nd.id]}
+                      data-about={ticks(FLOW_ABOUT[nd.id])}
+                      tabindex="0"
+                      role="button"
+                      aria-label={nd.text}
+                    >
+                      <rect
+                        x={nd.x - nd.w / 2}
+                        y={nd.y - 15}
+                        width={nd.w}
+                        height="30"
+                        rx="3"
+                      />
+                      <text x={nd.x} y={nd.y + 4}>
+                        {nd.text}
+                      </text>
+                      {nd.sub ? (
+                        <text class="fnode-sub" x={nd.x} y={nd.y + 29}>
+                          {nd.sub}
+                        </text>
+                      ) : null}
+                    </g>
+                  ))
+                }
+              </g>
+            </svg>
+          </div>
+          <div class="deck-caption" data-deck-caption hidden>
+            <div class="deck-text" data-deck-text></div>
+            <div class="deck-nav" data-deck-nav>
+              <button type="button" data-go="prev" aria-label="previous step"
+                >←</button
+              >
+              <span class="deck-at" data-deck-at aria-live="polite"></span>
+              <button type="button" data-go="next" aria-label="next step"
+                >→</button
+              >
+            </div>
+          </div>
+          <div class="deck-tip" data-deck-tip role="tooltip" hidden></div>
+        </div>
+        <ol class="slide-cards" data-deck-cards>
+          {
+            FLOW_SLIDES.map((slide, i) => (
+              <li data-deck-card>
+                <p class="slide-n">{String(i + 1).padStart(2, "0")}</p>
+                <h3>{slide.title}</h3>
+                <p class="slide-what" set:html={ticks(slide.what)} />
+                {slide.rows ? (
+                  <ul class="slide-rows">
+                    {slide.rows.map(row => (
+                      <li>{row}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
             ))
           }
-        </g>
-        <g class="boxes">
-          {
-            FLOW_NODES.map(nd => (
-              <g class={`fnode ${nd.kind}`}>
-                <rect
-                  x={nd.x - nd.w / 2}
-                  y={nd.y - 15}
-                  width={nd.w}
-                  height="30"
-                  rx="3"
-                />
-                <text x={nd.x} y={nd.y + 4}>
-                  {nd.text}
-                </text>
-                {nd.sub ? (
-                  <text class="fnode-sub" x={nd.x} y={nd.y + 29}>
-                    {nd.sub}
-                  </text>
-                ) : null}
-              </g>
-            ))
-          }
-        </g>
-      </svg>
+        </ol>
+      </div>
 
       <ul class="verdicts">
         {
@@ -1647,6 +1871,11 @@ const payload = {
   />
 
   <script>
+    import { initDecks } from "@/scripts/deck";
+
+    /* the two reference diagrams are slides */
+    initDecks();
+
     type Fact = { key: string; value: string; note?: string };
     type HostInfo = {
       name: string;
@@ -4947,6 +5176,127 @@ const payload = {
   .fnode.v-failed text,
   .fnode.v-unreachable text {
     fill: var(--blood);
+  }
+
+  /* ── the two panels as slides ─────────────────────────────────────── */
+
+  .trips-deck,
+  .flow-deck {
+    margin-top: 26px;
+  }
+
+  /* on a phone the diagram scrolls sideways inside the frame; the
+     caption under it stays put */
+  .deck .stage {
+    overflow-x: visible;
+  }
+
+  .deck-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .deck .trips,
+  .deck .flow {
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  /* drawn marks before the current step stay as context, faint */
+  .deck .edge:not(.on):not(.later),
+  .deck .leg:not(.on):not(.later) {
+    opacity: 0.5;
+  }
+
+  .deck .edge.on path {
+    stroke: var(--text-2);
+    stroke-width: 1.6;
+  }
+
+  .deck .edge.on .edge-label {
+    fill: var(--text-2);
+  }
+
+  .deck .fnode.on rect {
+    stroke-width: 1.8;
+  }
+
+  .deck .fnode.on text {
+    fill: var(--text);
+  }
+
+  .deck .fnode.v-failed.on text,
+  .deck .fnode.v-unreachable.on text {
+    fill: var(--blood);
+  }
+
+  .deck .leg.on line {
+    stroke: var(--text-2);
+    stroke-width: 1.6;
+  }
+
+  .deck .leg.on .leg-op {
+    fill: var(--text);
+  }
+
+  .deck .leg[data-about] .leg-op {
+    cursor: help;
+  }
+
+  .slide-cards {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 62ch;
+  }
+
+  .slide-n {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-4);
+  }
+
+  .slide-cards h3,
+  .deck-text h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .slide-what {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .slide-what :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--text-3);
+  }
+
+  .slide-rows {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-3);
+  }
+
+  .deck-text .slide-n,
+  .deck-text h3 {
+    display: inline;
+  }
+
+  .deck-text .slide-n {
+    margin-right: 10px;
   }
 
   /* A tree with no lines in it is a list. */
