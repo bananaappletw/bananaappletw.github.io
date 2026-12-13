@@ -11,6 +11,7 @@ import { unified } from "@astrojs/markdown-remark";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
 import { remarkMermaid } from "./src/plugins/remark-mermaid";
+import { remarkAdmonition } from "./src/plugins/remark-admonition";
 import { redirects } from "./src/redirects";
 import {
   transformerNotationDiff,
@@ -94,6 +95,8 @@ export default defineConfig({
         [remarkCollapse, { test: "Table of contents" }],
         // before Shiki, so a diagram never becomes a highlighted code block
         remarkMermaid,
+        // Docusaurus `:::warning` blocks left over from the migration
+        remarkAdmonition,
       ],
     }),
     shikiConfig: {

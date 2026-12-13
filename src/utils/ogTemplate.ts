@@ -15,6 +15,34 @@ const c = tokens.hollowed;
 
 type Child = Record<string, unknown>;
 
+/**
+ * Han characters, and the CJK punctuation and full-width forms that travel
+ * with them. Literata has none of these, so without a second face satori
+ * draws each one as an empty box.
+ */
+const CJK = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/gu;
+
+/**
+ * A Noto Serif TC holding exactly the CJK characters on this card, or null
+ * when there are none. Google Fonts subsets by `text=` and, to a client that
+ * does not announce woff2 support, serves TrueType, which is what satori
+ * reads; a card's worth of characters is a few KB rather than the face's
+ * 10MB. It fails the build rather than ship a card of empty boxes.
+ */
+async function hanFace(content: string): Promise<ArrayBuffer | null> {
+  const chars = [...new Set(content.match(CJK) ?? [])].join("");
+  if (!chars) return null;
+
+  const css = await fetch(
+    `https://fonts.googleapis.com/css2?family=Noto+Serif+TC&text=${encodeURIComponent(chars)}`,
+  ).then(res => res.text());
+  const src = css.match(/url\((https:[^)]+)\)/)?.[1];
+  if (!src) {
+    throw new Error(`No Noto Serif TC subset for the OG card: ${chars}`);
+  }
+  return fetch(src).then(res => res.arrayBuffer());
+}
+
 const text = (
   content: string,
   style: Record<string, string | number>,
@@ -45,6 +73,8 @@ export async function renderOgImage(
     experimental_getFontFileURL(fontPath, url),
   ).then(res => res.arrayBuffer());
 
+  const han = await hanFace(title + subtitle);
+
   const svg = await satori(
     {
       type: "div",
@@ -57,7 +87,7 @@ export async function renderOgImage(
           justifyContent: "space-between",
           background: c["--ground"],
           padding: "72px 80px",
-          fontFamily: "Body",
+          fontFamily: "Body, Han",
         },
         children: [
           // The carved rule, in the ornament channel — bone, not gold.
@@ -83,7 +113,7 @@ export async function renderOgImage(
               },
               children: [
                 text(title, {
-                  fontFamily: "Display",
+                  fontFamily: "Display, Han",
                   fontSize: 62,
                   lineHeight: 1.12,
                   letterSpacing: "0.015em",
@@ -129,6 +159,16 @@ export async function renderOgImage(
       fonts: [
         { name: "Display", data: fontBytes, weight: 400, style: "normal" },
         { name: "Body", data: fontBytes, weight: 400, style: "normal" },
+        ...(han
+          ? [
+              {
+                name: "Han",
+                data: han,
+                weight: 400 as const,
+                style: "normal" as const,
+              },
+            ]
+          : []),
       ],
     },
   );

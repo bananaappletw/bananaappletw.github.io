@@ -44,12 +44,11 @@ graph LR
 
 ```mermaid
 graph LR
+    subgraph A [Team A Google Group]
+    A1[Team A production Google Group]
+    A2[Team A staging Google Group]
+    end
 ```
-
-subgraph A [Team A Google Group] A1[Team A production Google Group] A2[Team A
-staging Google Group] end ```
-
-````
 
 ## IAM relationship between Google Group and Google project
 
@@ -59,7 +58,7 @@ graph LR
 		A1[Team A production Google Group] -- Folder Admin/Owner -->A1F[Team A production folder]
 		A2[Team A production Google Group] -- Folder Admin/Owner -->A2F[Team A staging folder]
 		P[playground Google Group] -- Folder Admin/Owner -->PF[Team B playground folder]
-````
+```
 
 ## Terraform
 
@@ -75,8 +74,4 @@ graph LR;
 		AT[A Terraform repo] --> A[A GCP project];
 		B[B GCP project] --> BT[B Terraform repo];
 		BT[B Terraform repo] --> B[B GCP project];
-```
-
-```
-
 ```

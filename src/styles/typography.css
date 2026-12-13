@@ -195,6 +195,31 @@
       margin-block: 6px 40px;
     }
 
+    /* Callouts — the five Docusaurus `:::warning` / `:::info` blocks the
+       migration carried over, now an aside (src/plugins/remark-admonition.ts).
+       Upright, unlike blockquote: this is the author speaking, not a quote.
+       The same hairline on the left says "set apart"; the label, in the
+       label voice, says why. No colour by kind — a warning in --blood or
+       --torch would spend the page's one channel for alarm and relief on a
+       note about a bus number. */
+    aside.callout {
+      border-left: 1px solid var(--border);
+      padding-left: 26px;
+      margin-block: 6px 40px;
+    }
+
+    aside.callout > p:last-child {
+      margin-bottom: 0;
+    }
+
+    .callout-label {
+      font-family: var(--font-display);
+      font-size: clamp(13px, 0.31vw + 11.84px, 15px);
+      letter-spacing: 0.06em;
+      color: var(--text-4);
+      margin-block: 0 8px;
+    }
+
     blockquote p:first-of-type::before,
     blockquote p:last-of-type::after {
       content: none;
