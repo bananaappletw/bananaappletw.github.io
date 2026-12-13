@@ -1,0 +1,1875 @@
+---
+/**
+ * /arc — Actions Runner Controller: how a queued job becomes a pod.
+ *
+ * The fourth of these pages, and the first whose subject is a
+ * conversation rather than a file. So it opens on the picture, not the
+ * guide: eight parties in four places, eleven numbered hops between them,
+ * and a stepper that lights one hop at a time. The hops are GitHub's own
+ * list from the ARC concept page, in its order; `tests/arc-flow.test.ts`
+ * keeps the drawing and the list from disagreeing.
+ *
+ * Then the usual three parts. Part II builds values.yaml in front of the
+ * reader. Part III runs the listener's arithmetic over two pushes, so the
+ * knobs show what minRunners and maxRunners actually trade. Part IV is the
+ * reference.
+ *
+ * ── what is exact and what is invented ───────────────────────────────────
+ *
+ * The flow, the resource kinds, the value names, the scaling formula and
+ * the retry limit are GitHub's. Pod names follow the quickstart's. The
+ * bench's durations are plausible, not measured, and it says so.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+import {
+  ALL_OPTIONS,
+  AUTH,
+  BOOTS,
+  BY_ID,
+  COMMANDS,
+  DEFAULTS,
+  HOPS,
+  JOBS,
+  KINDS,
+  MAXES,
+  METRICS,
+  MINS,
+  MODES,
+  NODES,
+  NODE_H,
+  NODE_W,
+  UPGRADE,
+  VALUES,
+  VIEW_H,
+  VIEW_W,
+  ZONES,
+  optionKey,
+  runBench,
+  type Edge,
+} from "@/data/arc-flow";
+import { LAST_STEP, STEPS as GUIDE, fileAt, outputAt } from "@/data/arc-guide";
+
+const title = "ARC";
+const description =
+  "Actions Runner Controller, drawn: how a queued GitHub Actions job becomes a Kubernetes pod in eleven hops, a values.yaml built a step at a time, and a bench that shows what minRunners and maxRunners trade.";
+
+/* ── escaping and colour ──────────────────────────────────────────────────
+   Every pre is filled with set:html, as on the other pages: JSX inside a
+   pre does not survive Astro's parser. */
+
+const esc = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+/** YAML (and a shell line or two), coloured by the few things worth telling apart */
+const yaml = (line: string): string => {
+  if (/^\s*#/.test(line)) return `<span class="s-comment">${esc(line)}</span>`;
+  if (/^\$ /.test(line)) return `<span class="s-arg">${esc(line)}</span>`;
+  const m = line.match(/^(\s*-?\s*)([\w.-]+)(:)(.*)$/);
+  if (!m) return esc(line);
+  const [, lead, key, colon, rest] = m;
+  const value = esc(rest).replace(
+    /(&quot;[^&]*?&quot;)|\b(true|false|\d+(?:Gi)?)\b/g,
+    (match, str, lit) =>
+      str
+        ? `<span class="s-string">${str}</span>`
+        : lit
+          ? `<span class="s-num">${lit}</span>`
+          : match,
+  );
+  return `${esc(lead)}<span class="s-key">${esc(key)}</span>${colon}${value}`;
+};
+
+const fileHtml = fileAt(LAST_STEP)
+  .map(
+    line =>
+      `<span class="ln" data-step="${line.step}">${
+        line.text ? yaml(line.text) : ""
+      }\n</span>`,
+  )
+  .join("");
+
+const outHtml = (step: number) =>
+  outputAt(step)
+    .map(out => `<span class="o-${out.kind}">${esc(out.text)}\n</span>`)
+    .join("") || '<span class="o-plain">nothing to run yet\n</span>';
+
+const shellHtml = (lines: { text: string; note?: string }[]) =>
+  lines
+    .map(line =>
+      line.note
+        ? `<span class="sh-cmd">${esc(line.text)}\n</span><span class="sh-note">${esc(
+            line.note,
+          )}\n</span>`
+        : `<span class="sh-cmd">${esc(line.text)}\n</span>`,
+    )
+    .join("");
+
+const codeHtml = (lines: string[]) =>
+  lines.map(line => (line ? yaml(line) : "")).join("\n");
+
+const seeHtml = (lines: string[]) =>
+  lines.map(line => `<span class="o-plain">${esc(line)}\n</span>`).join("");
+
+/** backticks in prose become code, which is the only markup the data carries */
+const ticks = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+/* ── the diagram's geometry ───────────────────────────────────────────────
+   Each hop is a straight line between the two boxes' centres, clipped to
+   the boxes' edges, and pushed sideways by its shift. The sideways
+   direction is taken from the PAIR, not from the hop's direction, so a
+   request and its answer between the same two boxes land on opposite
+   sides instead of on top of each other. */
+
+const centre = (id: Edge["from"]) => ({
+  x: BY_ID[id].x + NODE_W / 2,
+  y: BY_ID[id].y + NODE_H / 2,
+});
+
+/** how far along a ray from a box's centre its edge is */
+const clip = (dx: number, dy: number) => {
+  const sx = dx ? NODE_W / 2 / Math.abs(dx) : Infinity;
+  const sy = dy ? NODE_H / 2 / Math.abs(dy) : Infinity;
+  return Math.min(sx, sy);
+};
+
+const pairCount: Record<string, number> = {};
+
+const EDGES = HOPS.flatMap(hop =>
+  hop.edges.map(edge => {
+    const pair = [edge.from, edge.to].sort().join("|");
+    const k = (pairCount[pair] = (pairCount[pair] ?? 0) + 1) - 1;
+    const [p, q] = pair.split("|") as Edge["from"][];
+    const a = centre(p);
+    const b = centre(q);
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const nx = -(b.y - a.y) / len;
+    const ny = (b.x - a.x) / len;
+    const shift = edge.shift ?? 0;
+
+    const from = centre(edge.from);
+    const to = centre(edge.to);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const s0 = clip(dx, dy);
+    const s1 = 1 - clip(dx, dy);
+    const gap = 6 / Math.hypot(dx, dy);
+    const x1 = from.x + dx * (s0 + gap) + nx * shift;
+    const y1 = from.y + dy * (s0 + gap) + ny * shift;
+    const x2 = from.x + dx * (s1 - gap) + nx * shift;
+    const y2 = from.y + dy * (s1 - gap) + ny * shift;
+
+    /* the badge walks along the line with each further hop on this pair,
+       so four hops between the controller and GitHub stay legible */
+    const t = 0.5 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.16;
+    return {
+      ...edge,
+      hop: hop.n,
+      x1,
+      y1,
+      x2,
+      y2,
+      bx: x1 + (x2 - x1) * t,
+      by: y1 + (y2 - y1) * t,
+    };
+  }),
+);
+
+/* ── the bench's data ─────────────────────────────────────────────────────
+   Eighteen runs, all precomputed, so a knob is a lookup. */
+
+const round = (n: number) => Number(n.toFixed(1));
+
+const benches = Object.fromEntries(
+  ALL_OPTIONS.map(opt => {
+    const b = runBench(opt);
+    return [
+      optionKey(opt),
+      {
+        jobs: b.jobs.map(j => ({
+          name: j.name,
+          queued: j.queued,
+          start: j.start,
+          end: j.end,
+        })),
+        pods: b.pods.map(p => ({
+          id: p.id,
+          created: p.created,
+          ready: p.ready,
+          busy: p.busy ?? null,
+          gone: p.gone,
+          job: p.job ?? null,
+        })),
+        end: round(b.end),
+        meanWait: round(b.meanWait),
+        maxWait: round(b.maxWait),
+        idlePodS: Math.round(b.idlePodS),
+        peak: b.peak,
+      },
+    ];
+  }),
+);
+
+const payload = { benches };
+
+const FIRST = runBench(DEFAULTS);
+const SLOWEST = Math.max(...ALL_OPTIONS.map(opt => runBench(opt).end));
+const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
+---
+
+<Layout title={`${title} | ${config.site.title}`} description={description}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={title}>
+    <div class="app-prose intro">
+      <p>
+        Actions Runner Controller runs GitHub Actions jobs on your own
+        Kubernetes cluster: a fresh pod for every job, made when the job is
+        queued and deleted when it finishes. It is a Kubernetes operator — a
+        controller watching custom resources — talking to GitHub through two
+        long polls. Here is the whole conversation, one hop at a time.
+      </p>
+    </div>
+  </Main>
+
+  <!-- ── PART I · the diagram ──────────────────────────────────────────── -->
+  <section class="part" id="part-1">
+    <p class="part-n">Part I</p>
+    <h2>How a job finds a pod</h2>
+    <p class="part-lead">
+      Eight things in four places, and eleven hops between them. Step through
+      them, or press play. Dashed lines are long polls: connections held open,
+      waiting for the other side to have something to say.
+    </p>
+  </section>
+
+  <section class="flow" id="flow">
+    <figure class="diagram-wrap">
+      <svg
+        class="arc-diagram"
+        id="arc-diagram"
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        role="img"
+        aria-label="GitHub on the left; the ARC controller and listener in the arc-systems namespace; the runner set objects and the runner pods on the right; eleven numbered arrows between them"
+      >
+        <defs>
+          <marker
+            id="head"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
+          </marker>
+          <marker
+            id="head-on"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
+          </marker>
+        </defs>
+
+        {
+          ZONES.map(zone => (
+            <g class={`zone z-${zone.id}`}>
+              <rect
+                x={zone.x}
+                y={zone.y}
+                width={zone.w}
+                height={zone.h}
+                rx="3"
+              />
+              <text x={zone.x + 14} y={zone.y + 22}>
+                {zone.name}
+              </text>
+            </g>
+          ))
+        }
+
+        {
+          EDGES.map(edge => (
+            <g
+              class={`edge${edge.poll ? " poll" : ""}`}
+              data-hop={edge.hop}
+              data-from={edge.from}
+              data-to={edge.to}
+            >
+              <line
+                x1={edge.x1}
+                y1={edge.y1}
+                x2={edge.x2}
+                y2={edge.y2}
+                marker-end="url(#head)"
+              />
+              <title>{`${edge.hop}. ${edge.label}`}</title>
+              <circle cx={edge.bx} cy={edge.by} r="10" />
+              <text x={edge.bx} y={edge.by + 4}>
+                {edge.hop}
+              </text>
+            </g>
+          ))
+        }
+
+        {
+          NODES.map(node => (
+            <g class="node" data-node={node.id}>
+              <rect
+                x={node.x}
+                y={node.y}
+                width={NODE_W}
+                height={NODE_H}
+                rx="2"
+              />
+              <text class="n-name" x={node.x + 14} y={node.y + 24}>
+                {node.name}
+              </text>
+              <text class="n-sub" x={node.x + 14} y={node.y + 44}>
+                {node.sub}
+              </text>
+            </g>
+          ))
+        }
+      </svg>
+
+      <div class="player" id="player">
+        <button type="button" data-go="prev" aria-label="previous hop">←</button
+        >
+        <button type="button" data-go="play" id="play" aria-pressed="false"
+          >play</button
+        >
+        <button type="button" data-go="next" aria-label="next hop">→</button>
+        <button type="button" data-go="all" id="all">show all</button>
+        <span class="player-at" id="player-at">all eleven hops</span>
+      </div>
+      <p class="player-what" id="player-what" hidden></p>
+    </figure>
+
+    <ol class="hops" id="hops">
+      {
+        HOPS.map(hop => (
+          <li class="hop" data-hop={hop.n} tabindex="0">
+            <p class="hop-n">{String(hop.n).padStart(2, "0")}</p>
+            <h3>{hop.title}</h3>
+            <p class="hop-what" set:html={ticks(hop.what)} />
+            {hop.see ? (
+              <pre class="term-run hop-see" set:html={seeHtml(hop.see)} />
+            ) : null}
+          </li>
+        ))
+      }
+    </ol>
+
+    <aside class="flow-note">
+      <p>
+        Three things the picture says that are easy to miss. <strong
+          >The listener never makes a pod</strong
+        > — it writes one number, and the controller does the rest. <strong
+          >GitHub never calls into your cluster</strong
+        > — both connections are opened from inside, so ARC needs outbound HTTPS and
+        nothing inbound. And <strong>a runner exists for one job</strong> — registered
+        with a key that works once, deleted when it is done.
+      </p>
+    </aside>
+  </section>
+
+  <!-- ── PART II · the guide ───────────────────────────────────────────── -->
+  <section class="part" id="part-2">
+    <p class="part-n">Part II</p>
+    <h2>Twelve steps</h2>
+    <p class="part-lead">
+      One values.yaml, built in front of you. Scroll down and it grows. The pane
+      on the left keeps up, and shows what kubectl prints each time.
+    </p>
+
+    <ol class="toc" id="toc">
+      {
+        GUIDE.map(step => (
+          <li data-step={step.n}>
+            <a href={`#step-${step.n}`}>
+              <span class="toc-n">{String(step.n).padStart(2, "0")}</span>
+              <span class="toc-t">{step.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="guide" id="guide">
+    <div class="guide-rail">
+      <p class="label">
+        values.yaml <span class="rail-step" id="rail-step"
+          >step 1 / {LAST_STEP}</span
+        >
+      </p>
+      <pre
+        class="code guide-file"
+        id="guide-file"><code set:html={fileHtml} /></pre>
+
+      <p class="label sub">what it prints</p>
+      <div class="term" id="guide-term">
+        {
+          GUIDE.map(step => (
+            <pre
+              class="term-run"
+              data-step={step.n}
+              hidden={step.n !== 1}
+              set:html={outHtml(step.n)}
+            />
+          ))
+        }
+      </div>
+    </div>
+
+    <ol class="steps-list">
+      {
+        GUIDE.map(step => (
+          <li class="gstep" id={`step-${step.n}`} data-step={step.n}>
+            <p class="gstep-n">{String(step.n).padStart(2, "0")}</p>
+            <h3>{step.title}</h3>
+            <p class="gstep-lead" set:html={ticks(step.lead)} />
+
+            {step.shell ? (
+              <pre class="shell" set:html={shellHtml(step.shell)} />
+            ) : null}
+
+            {step.keywords && step.keywords.length ? (
+              <dl class="kw">
+                {step.keywords.map(k => (
+                  <Fragment>
+                    <dt>
+                      <code>{k.word}</code>
+                    </dt>
+                    <dd>
+                      <span set:html={ticks(k.what)} />
+                      {k.without ? <em set:html={ticks(k.without)} /> : null}
+                    </dd>
+                  </Fragment>
+                ))}
+              </dl>
+            ) : null}
+
+            {step.insets
+              ? step.insets.map(inset => (
+                  <div class="inset">
+                    <p class="inset-head">{inset.title}</p>
+                    <pre class="code" set:html={codeHtml(inset.code)} />
+                    <p class="inset-note" set:html={ticks(inset.note)} />
+                  </div>
+                ))
+              : null}
+
+            <p class="gstep-take" set:html={ticks(step.takeaway)} />
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- ── PART III · the bench ──────────────────────────────────────────── -->
+  <section class="part" id="part-3">
+    <p class="part-n">Part III</p>
+    <h2>What the two numbers trade</h2>
+    <p class="part-lead">
+      Two pushes to one repository: a lint, a build, a six-way test matrix and a
+      deploy that needs them all, then a smaller push two minutes later. {
+        JOBS.length
+      } jobs, every one <code>runs-on: arc-runner-set</code>, and the listener's
+      arithmetic run over them every half-second.
+    </p>
+  </section>
+
+  <section class="bench">
+    <div class="readout">
+      <p class="big"><span id="total">{FIRST.end.toFixed(0)}</span>s</p>
+      <p class="big-note">until the last job finished</p>
+      <dl class="stats">
+        <dt>a job waited, on average</dt>
+        <dd id="mean">{FIRST.meanWait.toFixed(1)}s</dd>
+        <dt>the longest wait</dt>
+        <dd id="max">{FIRST.maxWait.toFixed(1)}s</dd>
+        <dt>pod-seconds not running a job</dt>
+        <dd id="idle">{Math.round(FIRST.idlePodS)}</dd>
+        <dt>pods at once, at most</dt>
+        <dd id="peak">{FIRST.peak}</dd>
+      </dl>
+      <p class="hint">
+        The slowest of these eighteen runs takes {SLOWEST.toFixed(0)}s. The
+        fastest wait belongs to three warm runners and a ceiling of twelve — and
+        pays {Math.round(BUSIEST.idlePodS)} pod-seconds of nothing for it.
+      </p>
+    </div>
+
+    <div class="knobs" id="knobs">
+      <div class="knob" data-knob="minRunners">
+        <p class="label">minRunners</p>
+        <div class="choices">
+          {
+            MINS.map(n => (
+              <button
+                type="button"
+                data-value={String(n)}
+                aria-pressed={n === DEFAULTS.minRunners ? "true" : "false"}
+              >
+                {n}
+              </button>
+            ))
+          }
+        </div>
+        <p class="knob-note">
+          Warm runners, kept on top of the jobs. Watch the first jobs' waits
+          shrink, and the idle pod-seconds grow.
+        </p>
+      </div>
+
+      <div class="knob" data-knob="maxRunners">
+        <p class="label">maxRunners</p>
+        <div class="choices">
+          {
+            MAXES.map(n => (
+              <button
+                type="button"
+                data-value={String(n)}
+                aria-pressed={n === DEFAULTS.maxRunners ? "true" : "false"}
+              >
+                {n}
+              </button>
+            ))
+          }
+        </div>
+        <p class="knob-note">
+          The ceiling. Below the width of the burst, every job past it waits for
+          a runner to be deleted — and then for a new pod to boot.
+        </p>
+      </div>
+
+      <div class="knob" data-knob="boot">
+        <p class="label">pod start</p>
+        <div class="choices">
+          {
+            BOOTS.map(boot => (
+              <button
+                type="button"
+                data-value={String(boot.s)}
+                aria-pressed={boot.s === DEFAULTS.boot ? "true" : "false"}
+              >
+                {boot.name} · {boot.s}s
+              </button>
+            ))
+          }
+        </div>
+        <p class="knob-note">
+          From a pod being created to its runner taking a job. With no warm
+          runner, this is the shortest any job can wait.
+        </p>
+      </div>
+    </div>
+
+    <div class="gantt-wrap">
+      <svg
+        class="gantt"
+        id="gantt"
+        role="img"
+        aria-label="A schedule of the two pushes: one row per job, then one row per runner pod"
+      ></svg>
+      <p class="legend">
+        <span class="sw sw-wait"></span> queued, no runner yet
+        <span class="sw sw-run"></span> running
+        <span class="sw sw-boot"></span> pod booting
+        <span class="sw sw-idle"></span> pod idle
+      </p>
+      <p class="scale">
+        Seconds. The durations are plausible, not measured; the arithmetic is
+        the listener's own.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── PART IV · reference ───────────────────────────────────────────── -->
+  <section class="part" id="part-4">
+    <p class="part-n">Part IV</p>
+    <h2>Reference</h2>
+    <p class="part-lead">
+      The four resources, the values worth knowing, who may register runners,
+      what a job that wants a container gets, and what to watch.
+    </p>
+  </section>
+
+  <section class="ref">
+    <figure>
+      <figcaption class="ref-head">The four resources</figcaption>
+      <dl class="kw ref-kw">
+        {
+          KINDS.map(k => (
+            <Fragment>
+              <dt>
+                <code>{k.kind}</code>
+                <span class="made-by">made by {k.madeBy}</span>
+              </dt>
+              <dd set:html={ticks(k.what)} />
+            </Fragment>
+          ))
+        }
+      </dl>
+      <p class="ref-note">
+        You write the first, through values.yaml. The controller writes the
+        rest, and deletes them when you uninstall.
+      </p>
+    </figure>
+
+    <figure>
+      <figcaption class="ref-head">
+        values.yaml, the parts that matter
+      </figcaption>
+      <dl class="kw ref-kw">
+        {
+          VALUES.map(v => (
+            <Fragment>
+              <dt>
+                <code>{v.key}</code>
+              </dt>
+              <dd set:html={ticks(v.what)} />
+            </Fragment>
+          ))
+        }
+      </dl>
+    </figure>
+
+    <figure>
+      <figcaption class="ref-head">Who may register runners</figcaption>
+      <div class="auth">
+        {
+          AUTH.map(a => (
+            <div class="auth-row">
+              <p class="auth-who">{a.who}</p>
+              <p>
+                <span class="auth-lvl">repository</span> {a.repo}
+              </p>
+              <p>
+                <span class="auth-lvl">organization</span> {a.org}
+              </p>
+              {a.note ? <em>{a.note}</em> : null}
+            </div>
+          ))
+        }
+      </div>
+      <p class="ref-note">
+        Secret keys: <code>github_app_id</code>, <code
+          >github_app_installation_id</code
+        >, <code>github_app_private_key</code> — or <code>github_token</code> for
+        a PAT.
+      </p>
+    </figure>
+
+    <figure>
+      <figcaption class="ref-head">Container modes</figcaption>
+      <dl class="kw ref-kw">
+        {
+          MODES.map(m => (
+            <Fragment>
+              <dt>
+                <code>{m.mode}</code>
+              </dt>
+              <dd>
+                <span set:html={ticks(m.what)} />
+                <em set:html={ticks(m.cost)} />
+              </dd>
+            </Fragment>
+          ))
+        }
+      </dl>
+    </figure>
+
+    <figure>
+      <figcaption class="ref-head">What to watch</figcaption>
+      <dl class="kw ref-kw">
+        {
+          METRICS.map(m => (
+            <Fragment>
+              <dt>
+                <code>{m.name}</code>
+              </dt>
+              <dd>{m.what}</dd>
+            </Fragment>
+          ))
+        }
+      </dl>
+      <p class="label sub">commands</p>
+      <dl class="kw ref-kw">
+        {
+          COMMANDS.map(c => (
+            <Fragment>
+              <dt>
+                <code>{c.cmd}</code>
+              </dt>
+              <dd>{c.what}</dd>
+            </Fragment>
+          ))
+        }
+      </dl>
+    </figure>
+
+    <figure>
+      <figcaption class="ref-head">Upgrading</figcaption>
+      <ol class="prec">
+        {
+          UPGRADE.map((line, i) => (
+            <li>
+              <span class="prec-n">{i + 1}</span>
+              <span class="prec-s">{line}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="ref-note">
+        Helm does not upgrade or delete CRDs, so a new ARC version is a
+        reinstall. The controller and every scale set must be the same version.
+      </p>
+    </figure>
+  </section>
+
+  <Footer />
+
+  <!-- Data, not code: is:inline keeps Astro's bundler out of it. -->
+  <script
+    is:inline
+    type="application/json"
+    id="bench-data"
+    set:html={JSON.stringify(payload)}
+  />
+
+  <script>
+    type JobSlot = { name: string; queued: number; start: number; end: number };
+    type PodSlot = {
+      id: number;
+      created: number;
+      ready: number;
+      busy: number | null;
+      gone: number;
+      job: string | null;
+    };
+    type Bench = {
+      jobs: JobSlot[];
+      pods: PodSlot[];
+      end: number;
+      meanWait: number;
+      maxWait: number;
+      idlePodS: number;
+      peak: number;
+    };
+
+    /* ── Part I: the stepper ──────────────────────────────────────────── */
+
+    const diagram = document.getElementById("arc-diagram");
+    const hopItems = [...document.querySelectorAll<HTMLElement>(".hop")];
+    const playBtn = document.getElementById("play");
+    const at = document.getElementById("player-at");
+    const TOTAL = hopItems.length;
+    let current = 0; /* 0 means every hop at once */
+    let timer: number | undefined;
+
+    const show = (n: number) => {
+      current = n;
+      if (!diagram) return;
+      diagram.classList.toggle("stepping", n > 0);
+      const lit = new Set<string>();
+      for (const edge of diagram.querySelectorAll<SVGGElement>(".edge")) {
+        const on = Number(edge.dataset.hop) === n;
+        edge.classList.toggle("on", on);
+        edge
+          .querySelector("line")
+          ?.setAttribute("marker-end", on ? "url(#head-on)" : "url(#head)");
+        if (on) {
+          lit.add(edge.dataset.from ?? "");
+          lit.add(edge.dataset.to ?? "");
+        }
+      }
+      for (const node of diagram.querySelectorAll<SVGGElement>(".node")) {
+        node.classList.toggle("on", lit.has(node.dataset.node ?? ""));
+      }
+      for (const item of hopItems) {
+        item.classList.toggle("on", Number(item.dataset.hop) === n);
+      }
+      const what = document.getElementById("player-what");
+      if (what) {
+        what.hidden = n === 0;
+        what.innerHTML = n
+          ? (hopItems[n - 1].querySelector(".hop-what")?.innerHTML ?? "")
+          : "";
+      }
+      if (at)
+        at.textContent = n
+          ? `hop ${n} / ${TOTAL} · ${hopItems[n - 1].querySelector("h3")?.textContent ?? ""}`
+          : "all eleven hops";
+    };
+
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+      playBtn?.setAttribute("aria-pressed", "false");
+      if (playBtn) playBtn.textContent = "play";
+    };
+
+    document.getElementById("player")?.addEventListener("click", event => {
+      const button = (event.target as HTMLElement).closest("button");
+      const go = button?.dataset.go;
+      if (!go) return;
+      if (go === "play") {
+        if (timer !== undefined) return stop();
+        if (current === 0 || current === TOTAL) show(1);
+        playBtn?.setAttribute("aria-pressed", "true");
+        if (playBtn) playBtn.textContent = "pause";
+        timer = window.setInterval(() => {
+          if (current >= TOTAL) return stop();
+          show(current + 1);
+        }, 2600);
+        return;
+      }
+      stop();
+      if (go === "next") show(current >= TOTAL ? 1 : current + 1);
+      if (go === "prev") show(current <= 1 ? TOTAL : current - 1);
+      if (go === "all") show(0);
+    });
+
+    for (const item of hopItems) {
+      const pick = () => {
+        stop();
+        show(Number(item.dataset.hop));
+      };
+      item.addEventListener("click", pick);
+      item.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          pick();
+        }
+      });
+    }
+    document.addEventListener("astro:before-swap", stop, { once: true });
+
+    /* ── Part II: the rail follows the reader ─────────────────────────── */
+
+    const file = document.getElementById("guide-file");
+    const railStep = document.getElementById("rail-step");
+    const steps = [...document.querySelectorAll<HTMLElement>(".gstep")];
+    const tocItems = [...document.querySelectorAll<HTMLElement>("#toc li")];
+    const runs = [
+      ...document.querySelectorAll<HTMLElement>("#guide-term .term-run"),
+    ];
+    const lines = file ? [...file.querySelectorAll<HTMLElement>(".ln")] : [];
+
+    const showStep = (n: number) => {
+      for (const line of lines) {
+        const s = Number(line.dataset.step);
+        line.classList.toggle("shown", s <= n);
+        line.classList.toggle("fresh", s === n);
+      }
+      for (const run of runs) run.hidden = Number(run.dataset.step) !== n;
+      for (const item of tocItems) {
+        const s = Number(item.dataset.step);
+        item.classList.toggle("on", s === n);
+        item.classList.toggle("done", s < n);
+      }
+      if (railStep) railStep.textContent = `step ${n} / ${steps.length}`;
+      if (file)
+        file.dataset.empty = String(
+          !lines.some(l => Number(l.dataset.step) <= n),
+        );
+    };
+
+    /* the last step whose top is above a line across the upper third:
+       the same reading as the Terraform page, for the same reason */
+    if (steps.length) {
+      const pick = () => {
+        const line = window.innerHeight * 0.33;
+        let now = Number(steps[0].dataset.step);
+        for (const step of steps) {
+          if (step.getBoundingClientRect().top <= line)
+            now = Number(step.dataset.step);
+        }
+        showStep(now);
+      };
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          pick();
+        });
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      pick();
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+        },
+        { once: true },
+      );
+    }
+
+    /* ── Part III: the bench ──────────────────────────────────────────── */
+
+    const dataNode = document.getElementById("bench-data");
+    if (dataNode?.textContent) {
+      const data: { benches: Record<string, Bench> } = JSON.parse(
+        dataNode.textContent,
+      );
+      const choice = { minRunners: "0", maxRunners: "12", boot: "12" };
+      const svg = document.getElementById("gantt") as SVGSVGElement | null;
+      const ns = "http://www.w3.org/2000/svg";
+      const ROW = 18;
+      const LABEL = 96;
+      const WIDTH = 880;
+
+      const el = (name: string, attrs: Record<string, string | number>) => {
+        const made = document.createElementNS(ns, name);
+        for (const [key, value] of Object.entries(attrs))
+          made.setAttribute(key, String(value));
+        return made;
+      };
+      const label = (text: string, x: number, y: number, cls: string) => {
+        const t = el("text", { class: cls, x, y });
+        t.textContent = text;
+        return t;
+      };
+
+      const draw = () => {
+        const b =
+          data.benches[
+            `${choice.minRunners}|${choice.maxRunners}|${choice.boot}`
+          ];
+        if (!b || !svg) return;
+
+        /* one fixed time axis across every combination, so switching a
+           knob shows the run getting longer rather than the axis moving */
+        const span = Math.max(...Object.values(data.benches).map(x => x.end));
+        const x = (t: number) => LABEL + (t / span) * (WIDTH - LABEL - 16);
+        const podTop = 30 + b.jobs.length * ROW + 26;
+        const height = podTop + b.pods.length * (ROW - 6) + 16;
+        svg.setAttribute("viewBox", `0 0 ${WIDTH} ${height}`);
+        svg.replaceChildren();
+
+        for (let t = 0; t <= span; t += 60) {
+          svg.append(
+            el("line", {
+              class: "g-axis",
+              x1: x(t),
+              x2: x(t),
+              y1: 16,
+              y2: height - 8,
+            }),
+            label(`${t}s`, x(t), 11, "g-tick"),
+          );
+        }
+        svg.append(
+          el("line", {
+            class: "g-end",
+            x1: x(b.end),
+            x2: x(b.end),
+            y1: 16,
+            y2: height - 8,
+          }),
+        );
+
+        svg.append(label("jobs", 0, 28, "g-head"));
+        b.jobs.forEach((job, i) => {
+          const y = 34 + i * ROW;
+          svg.append(label(job.name, LABEL - 10, y + 10, "g-label"));
+          svg.append(
+            el("rect", {
+              class: "g-bar p-wait",
+              x: x(job.queued),
+              y: y + 2,
+              width: Math.max(1, x(job.start) - x(job.queued)),
+              height: ROW - 6,
+            }),
+            el("rect", {
+              class: "g-bar p-run",
+              x: x(job.start),
+              y: y + 2,
+              width: Math.max(2, x(job.end) - x(job.start)),
+              height: ROW - 6,
+            }),
+          );
+        });
+
+        svg.append(label("pods", 0, podTop - 4, "g-head"));
+        b.pods.forEach((pod, i) => {
+          const y = podTop + i * (ROW - 6);
+          const busy = pod.busy ?? pod.gone;
+          const part = (cls: string, a: number, z: number) =>
+            z > a
+              ? svg.append(
+                  el("rect", {
+                    class: `g-bar ${cls}`,
+                    x: x(a),
+                    y,
+                    width: Math.max(1, x(z) - x(a)),
+                    height: ROW - 10,
+                  }),
+                )
+              : undefined;
+          part("p-boot", pod.created, Math.min(pod.ready, pod.gone));
+          part("p-idle", pod.ready, busy);
+          if (pod.busy !== null) part("p-run", pod.busy, pod.gone);
+        });
+
+        const set = (id: string, text: string) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = text;
+        };
+        set("total", b.end.toFixed(0));
+        set("mean", `${b.meanWait.toFixed(1)}s`);
+        set("max", `${b.maxWait.toFixed(1)}s`);
+        set("idle", String(b.idlePodS));
+        set("peak", String(b.peak));
+      };
+
+      document.getElementById("knobs")?.addEventListener("click", event => {
+        const button = (event.target as HTMLElement).closest("button");
+        if (!button) return;
+        const knob = button.closest<HTMLElement>("[data-knob]");
+        const name = knob?.dataset.knob as keyof typeof choice | undefined;
+        if (!knob || !name) return;
+        for (const other of knob.querySelectorAll("button"))
+          other.setAttribute("aria-pressed", String(other === button));
+        choice[name] = button.dataset.value ?? choice[name];
+        draw();
+      });
+
+      draw();
+    }
+  </script>
+
+  <style>
+    /* ── parts ──────────────────────────────────────────────────────── */
+    .part {
+      width: 100%;
+      max-width: 72ch;
+      margin-inline: auto;
+      padding-inline: 16px;
+      padding-block: clamp(56px, 10vh, 112px) 0;
+    }
+    .part-n {
+      font-family: var(--font-display);
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-4);
+      margin: 0 0 10px;
+    }
+    .part h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.15;
+      color: var(--text);
+      margin: 0;
+    }
+    .part-lead {
+      max-width: 60ch;
+      margin: 14px 0 0;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+    .part-lead code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--text-2);
+    }
+    .intro p {
+      max-width: 58ch;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    /* ── the diagram ────────────────────────────────────────────────── */
+    .flow {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding: 34px 16px 0;
+    }
+    .diagram-wrap {
+      margin: 0;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding-block: 10px;
+      background: var(--ground);
+      overflow-anchor: none;
+    }
+    .arc-diagram {
+      width: 100%;
+      height: auto;
+      max-height: 62vh;
+      display: block;
+    }
+    .zone rect {
+      fill: none;
+      stroke: var(--border-recess);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+    .zone text {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      fill: var(--text-4);
+    }
+    .zone.z-github rect {
+      stroke-dasharray: none;
+    }
+    .node rect {
+      fill: var(--ground);
+      stroke: var(--border);
+      stroke-width: 1;
+      transition: stroke 0.2s;
+    }
+    .node .n-name {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      fill: var(--text-2);
+    }
+    .node .n-sub {
+      font-size: 12.5px;
+      fill: var(--text-4);
+    }
+    .node.on rect {
+      stroke: var(--arcane);
+      stroke-width: 1.6;
+      fill: var(--arcane-tint);
+    }
+    .node.on .n-name {
+      fill: var(--text);
+    }
+    .edge line {
+      stroke: var(--text-4);
+      stroke-width: 1.2;
+      transition:
+        opacity 0.2s,
+        stroke 0.2s;
+    }
+    .edge.poll line {
+      stroke-dasharray: 5 4;
+    }
+    .edge circle {
+      fill: var(--ground);
+      stroke: var(--text-4);
+      stroke-width: 1;
+    }
+    .edge text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      fill: var(--text-3);
+      text-anchor: middle;
+    }
+    .head {
+      fill: var(--text-4);
+    }
+    .head-on {
+      fill: var(--arcane);
+    }
+    .arc-diagram.stepping .edge {
+      opacity: 0.16;
+    }
+    .arc-diagram.stepping .edge.on {
+      opacity: 1;
+    }
+    .edge.on line {
+      stroke: var(--arcane);
+      stroke-width: 2.2;
+    }
+    .edge.on circle {
+      stroke: var(--arcane);
+      fill: var(--arcane);
+    }
+    .edge.on text {
+      fill: var(--ground);
+    }
+    .edge.on.poll line {
+      animation: flow 0.9s linear infinite;
+    }
+    @keyframes flow {
+      to {
+        stroke-dashoffset: -18;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .edge.on.poll line {
+        animation: none;
+      }
+    }
+
+    .player {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .player button,
+    .choices button {
+      font: inherit;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: none;
+      border: 1px solid var(--border-recess);
+      color: var(--text-3);
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+    .player button:hover,
+    .choices button:hover {
+      color: var(--text);
+    }
+    .player button[aria-pressed="true"],
+    .choices button[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--ornament);
+    }
+    .player-what {
+      max-width: 90ch;
+      min-height: 3.2em;
+      margin: 8px 0 0;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .player-what :global(code) {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+    .player-at {
+      margin-left: 10px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .hops {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 0 32px;
+    }
+    .hop {
+      padding: 14px 12px 18px;
+      border-top: 1px solid var(--border-recess);
+      cursor: pointer;
+      outline: none;
+    }
+    .hop:hover h3,
+    .hop:focus-visible h3 {
+      color: var(--text);
+    }
+    .hop.on {
+      border-top-color: var(--arcane);
+      background: var(--arcane-tint);
+      box-shadow: inset 2px 0 0 var(--arcane);
+    }
+    .hop-n {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-4);
+      margin: 0 0 4px;
+    }
+    .hop h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 19px;
+      color: var(--text-2);
+      margin: 0 0 6px;
+    }
+    .hop.on h3 {
+      color: var(--text);
+    }
+    .hop-what {
+      margin: 0;
+      color: var(--text-3);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .hop-what :global(code) {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--text-2);
+    }
+    .hop-see {
+      margin-top: 10px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border-recess);
+      font-size: 11.5px;
+    }
+    .flow-note {
+      max-width: 72ch;
+      margin: 30px 0 0;
+      color: var(--text-3);
+      line-height: 1.65;
+    }
+    .flow-note strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── the step index ─────────────────────────────────────────────── */
+    .toc {
+      list-style: none;
+      margin: 28px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 2px 20px;
+    }
+    .toc li {
+      border-top: 1px solid var(--border-recess);
+    }
+    .toc a {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      padding: 7px 0;
+      text-decoration: none;
+      color: var(--text-4);
+      font-size: 14.5px;
+    }
+    .toc a:hover {
+      color: var(--text-2);
+    }
+    .toc-n {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      opacity: 0.7;
+    }
+    .toc li.done a {
+      color: var(--text-3);
+    }
+    .toc li.on {
+      border-top-color: var(--ornament);
+    }
+    .toc li.on a {
+      color: var(--text);
+    }
+
+    /* ── the guide ──────────────────────────────────────────────────── */
+    .guide {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding-inline: 16px;
+      padding-block: 34px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .guide-rail {
+      position: sticky;
+      top: 24px;
+      min-width: 0;
+      overflow-anchor: none;
+    }
+    .label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-4);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .label.sub {
+      margin-top: 18px;
+    }
+    .rail-step {
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+    .code,
+    .shell,
+    .term-run {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 0;
+      overflow: auto;
+      white-space: pre;
+      color: var(--syn-plain);
+      background: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .guide-file {
+      max-height: 52vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      border-left: 1px solid var(--border-recess);
+      padding-left: 14px;
+    }
+    .guide-file[data-empty="true"]::after {
+      content: "no file yet — the controller needs none; step 3 writes the first line";
+      color: var(--text-4);
+      font-style: italic;
+      white-space: normal;
+    }
+    .guide-file :global(.ln) {
+      display: none;
+    }
+    .guide-file :global(.ln.shown) {
+      display: block;
+    }
+    .guide-file :global(.ln.fresh) {
+      background: var(--arcane-tint);
+      box-shadow: inset 2px 0 0 var(--arcane);
+      margin-inline: -14px;
+      padding-inline: 14px;
+    }
+    .code :global(.s-key) {
+      color: var(--syn-keyword);
+    }
+    .code :global(.s-string) {
+      color: var(--syn-string);
+    }
+    .code :global(.s-num) {
+      color: var(--syn-constant);
+    }
+    .code :global(.s-comment) {
+      color: var(--syn-comment);
+    }
+    .code :global(.s-arg) {
+      color: var(--text-2);
+    }
+    .term {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+      max-height: 32vh;
+      overflow: auto;
+      border-left: 1px solid var(--border-recess);
+      padding-left: 14px;
+    }
+    .term-run :global(.o-head) {
+      color: var(--text);
+    }
+    .term-run :global(.o-ok) {
+      color: var(--text-3);
+    }
+    .term-run :global(.o-warn) {
+      color: var(--blood);
+    }
+    .term-run :global(.o-note) {
+      color: var(--text-4);
+      font-style: italic;
+    }
+    .term-run :global(.o-plain) {
+      color: var(--text-4);
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .gstep {
+      padding-block: clamp(60px, 11vh, 120px);
+      border-top: 1px solid var(--border-recess);
+    }
+    .gstep:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .gstep-n {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--text-4);
+      margin: 0 0 6px;
+    }
+    .gstep h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(21px, 2.6vw, 27px);
+      color: var(--text);
+      margin: 0 0 12px;
+      line-height: 1.2;
+    }
+    .gstep-lead {
+      max-width: 62ch;
+      color: var(--text-2);
+      line-height: 1.68;
+      margin: 0;
+    }
+    .gstep-take {
+      max-width: 60ch;
+      margin: 26px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-recess);
+      color: var(--text-3);
+      font-family: var(--font-display);
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    .shell {
+      margin: 22px 0 0;
+      padding-left: 14px;
+      border-left: 1px solid var(--border-recess);
+    }
+    .shell :global(.sh-cmd) {
+      color: var(--text-2);
+    }
+    .shell :global(.sh-note) {
+      color: var(--text-4);
+      font-style: italic;
+    }
+    .kw {
+      margin: 24px 0 0;
+      display: grid;
+      grid-template-columns: minmax(150px, auto) minmax(0, 1fr);
+      gap: 10px 22px;
+      align-items: baseline;
+    }
+    .kw dt {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-2);
+      word-break: break-word;
+    }
+    .kw dd {
+      margin: 0;
+      color: var(--text-3);
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+    .kw dd em {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-4);
+      font-style: italic;
+    }
+    .kw code,
+    .ref-note code,
+    .gstep-lead :global(code),
+    .inset-note :global(code),
+    .gstep-take :global(code),
+    .kw dd :global(code) {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--text-2);
+    }
+    .inset {
+      margin: 26px 0 0;
+      padding: 16px 0 0;
+      border-top: 1px solid var(--border-recess);
+    }
+    .inset-head {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-4);
+      margin: 0 0 10px;
+    }
+    .inset-note {
+      margin: 12px 0 0;
+      color: var(--text-4);
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+
+    /* ── the bench ──────────────────────────────────────────────────── */
+    .bench {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding: 36px 16px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .knobs {
+      display: grid;
+      gap: 24px;
+    }
+    .knob .label {
+      display: block;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: none;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .knob-note {
+      margin: 8px 0 0;
+      color: var(--text-4);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .readout {
+      grid-column: 1;
+      margin-bottom: 26px;
+    }
+    .big {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 54px);
+      color: var(--text);
+      margin: 0;
+      line-height: 1;
+    }
+    .big-note {
+      margin: 6px 0 0;
+      color: var(--text-4);
+      font-size: 14px;
+    }
+    .stats {
+      margin: 16px 0 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 6px 16px;
+      font-size: 14px;
+    }
+    .stats dt {
+      color: var(--text-4);
+    }
+    .stats dd {
+      margin: 0;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .hint {
+      margin: 16px 0 0;
+      color: var(--text-4);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .gantt-wrap {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      min-width: 0;
+    }
+    .gantt {
+      width: 100%;
+      height: auto;
+    }
+    .gantt :global(.g-axis) {
+      stroke: var(--border-recess);
+      stroke-width: 1;
+      stroke-dasharray: 2 4;
+    }
+    .gantt :global(.g-end) {
+      stroke: var(--text-3);
+      stroke-width: 1;
+    }
+    .gantt :global(.g-tick) {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      fill: var(--text-4);
+      text-anchor: middle;
+    }
+    .gantt :global(.g-head) {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      fill: var(--text-4);
+    }
+    .gantt :global(.g-label) {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      fill: var(--text-3);
+      text-anchor: end;
+    }
+    .gantt :global(.p-wait),
+    .sw-wait {
+      fill: var(--blood);
+      background: var(--blood);
+      opacity: 0.45;
+    }
+    .gantt :global(.p-run),
+    .sw-run {
+      fill: var(--arcane);
+      background: var(--arcane);
+      opacity: 0.85;
+    }
+    .gantt :global(.p-boot),
+    .sw-boot {
+      fill: var(--text-4);
+      background: var(--text-4);
+      opacity: 0.55;
+    }
+    .gantt :global(.p-idle),
+    .sw-idle {
+      fill: var(--text-4);
+      background: var(--text-4);
+      opacity: 0.22;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin: 10px 0 0;
+      color: var(--text-4);
+      font-size: 13.5px;
+    }
+    .sw {
+      display: inline-block;
+      width: 18px;
+      height: 9px;
+      margin-left: 8px;
+    }
+    .scale {
+      margin: 6px 0 0;
+      color: var(--text-4);
+      font-size: 13.5px;
+    }
+
+    /* ── reference ──────────────────────────────────────────────────── */
+    .ref {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding: 36px 16px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 48px 40px;
+      align-items: start;
+    }
+    .ref figure {
+      margin: 0;
+    }
+    .ref-head {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-2);
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-recess);
+    }
+    .ref-note {
+      margin: 14px 0 0;
+      color: var(--text-4);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .ref-kw {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      margin-top: 0;
+    }
+    .ref-kw dt {
+      margin-top: 12px;
+    }
+    .ref-kw dd {
+      font-size: 14.5px;
+    }
+    .made-by {
+      display: block;
+      font-family: var(--font-body, inherit);
+      font-size: 12.5px;
+      color: var(--text-4);
+    }
+    .auth-row {
+      padding: 10px 0;
+      border-top: 1px solid var(--border-recess);
+      font-size: 14.5px;
+      color: var(--text-3);
+    }
+    .auth-row:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .auth-row p {
+      margin: 2px 0;
+    }
+    .auth-who {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .auth-lvl {
+      display: inline-block;
+      min-width: 96px;
+      color: var(--text-4);
+      font-size: 13px;
+    }
+    .auth-row em {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-4);
+      font-size: 13.5px;
+    }
+    .prec {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .prec li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 4px 12px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border-recess);
+      font-size: 14.5px;
+      color: var(--text-3);
+    }
+    .prec li:first-child {
+      border-top: 0;
+    }
+    .prec-n {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-4);
+    }
+
+    @media (max-width: 1040px) {
+      .guide,
+      .bench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .guide-rail {
+        position: static;
+      }
+      .gantt-wrap {
+        grid-row: auto;
+        grid-column: 1;
+      }
+    }
+    @media (max-width: 720px) {
+      .diagram-wrap {
+        position: static;
+      }
+    }
+  </style>
+</Layout>

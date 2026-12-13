@@ -1421,6 +1421,206 @@ describe("/terraform covers Terraform's own documented topics", () => {
   });
 });
 
+describe("/arc covers ARC's own documented topics", () => {
+  /**
+   * The same standard as the Terraform block above. Every row is a section
+   * of GitHub's own ARC documentation, so the syllabus is theirs:
+   *
+   *   docs.github.com/en/actions/concepts/runners/actions-runner-controller
+   *   docs.github.com/en/actions/tutorials/use-actions-runner-controller
+   *     (quickstart, authenticate-to-the-api, deploy-runner-scale-sets,
+   *      use-arc-in-a-workflow)
+   *
+   * CORE is held to the standing prose; the diagram is checked too, because
+   * a page whose subject is a picture must ship the picture.
+   */
+  const html = readFileSync(join(DIST, "arc", "index.html"), "utf8");
+  const text = readable(html);
+  const standing = readable(html.replace(/<script[\s\S]*?<\/script>/g, " "));
+
+  /** [the docs' section, a phrase of the page's explanation, a literal shown] */
+  const COVERED: [string, string, string?][] = [
+    [
+      "About Actions Runner Controller",
+      "a fresh pod for every job, made when the job is queued",
+    ],
+    [
+      "How Actions Runner Controller works",
+      "The listener never makes a pod",
+      "Job Available",
+    ],
+    [
+      "Quickstart: installing the controller",
+      "the controller and its CRDs, in a namespace of its own",
+      "gha-runner-scale-set-controller",
+    ],
+    [
+      "Quickstart: configuring a runner scale set",
+      "the release name becomes the name workflows ask for",
+      "helm install arc-runner-set",
+    ],
+    [
+      "Authenticating with a GitHub App",
+      "mints tokens that expire and belongs to nobody who might leave",
+      "github_app_private_key",
+    ],
+    [
+      "Authenticating with a personal access token",
+      "The only option at enterprise level",
+      "admin:org",
+    ],
+    [
+      "Using ARC runners in a workflow",
+      "the scale set's name is the whole label",
+      "runs-on: arc-runner-set",
+    ],
+    [
+      "Using multiple labels",
+      "lets a workflow ask for what it needs rather than which scale set provides it",
+      "scaleSetLabels",
+    ],
+    [
+      "Configuring the maximum and minimum number of runners",
+      "a spare count, not a floor on the total",
+      "maxRunners",
+    ],
+    [
+      "Scaling runners",
+      "It is the number written into the EphemeralRunnerSet's replicas",
+      "min(2 + 3, 10)",
+    ],
+    [
+      "Using runner groups",
+      "The runner group is the access control",
+      "runnerGroup",
+    ],
+    [
+      "Using Docker-in-Docker mode",
+      "needs a Docker daemon, and the runner container has none",
+      "docker:dind",
+    ],
+    [
+      "Using Kubernetes mode",
+      "runner container hooks turn a job's container: and services: into pods of their own",
+      "kubernetesModeWorkVolumeClaim",
+    ],
+    [
+      "Container lifecycle hooks",
+      "copied by container lifecycle hooks instead of shared on a volume",
+      "kubernetes-novolume",
+    ],
+    [
+      "Configuring the runner image",
+      "a custom one must keep the runner at /home/runner",
+      "ghcr.io/actions/actions-runner:latest",
+    ],
+    [
+      "Customizing runner pods",
+      "is an ordinary PodSpec, and the runner pod is built from it",
+      "name: runner",
+    ],
+    [
+      "Enabling metrics",
+      "Metrics are switched on in the controller's chart, not the scale set's",
+      "listenerEndpoint",
+    ],
+    [
+      "Available metrics",
+      "is the number your developers feel",
+      "gha_job_startup_duration_seconds",
+    ],
+    [
+      "Upgrading ARC",
+      "Helm will not upgrade or delete CRDs",
+      "actions.github.com",
+    ],
+    [
+      "Troubleshooting ARC errors",
+      "No pod: look at GitHub. Pending pod: look at the cluster",
+      "FailedScheduling",
+    ],
+  ];
+
+  const CORE: [string, string][] = [
+    ["the listener", "holding a long poll open to GitHub"],
+    ["the scaling formula", "min(minRunners + assigned jobs, maxRunners)"],
+    [
+      "ephemeral runners",
+      "One job, one pod, created for it and deleted after it",
+    ],
+    ["JIT configuration", "a registration that works once"],
+    ["outbound only", "GitHub never calls into your cluster"],
+    [
+      "two charts",
+      "the controller once per cluster, a scale set once per kind of runner",
+    ],
+    ["the four resources", "EphemeralRunnerSet"],
+    ["retries", "retried up to five times"],
+  ];
+
+  const OMITTED: [string, string][] = [
+    [
+      "Legacy ARC (summerwind)",
+      "the community-maintained predecessor, deprecated",
+    ],
+    ["Azure Key Vault secrets", "a public-preview vault integration"],
+    ["Proxy and TLS", "named in the reference; site-specific plumbing"],
+    [
+      "High availability",
+      "two controllers in two clusters, an operations pattern",
+    ],
+    ["About support for ARC", "a support policy, not a mechanism"],
+  ];
+
+  const words = (s: string) => s.trim().split(/\s+/);
+
+  it("holds every row to a sentence rather than a keyword", () => {
+    for (const [section, prose] of COVERED) {
+      expect(
+        words(prose).length,
+        `${section}: "${prose}"`,
+      ).toBeGreaterThanOrEqual(5);
+      expect(prose.length, `${section}: "${prose}"`).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  for (const [section, prose, literal] of COVERED) {
+    it(`explains "${section}"`, () => {
+      expect(text.includes(prose), `${section} :: ${prose}`).toBe(true);
+      if (literal) {
+        expect(text.includes(literal), `${section} :: ${literal}`).toBe(true);
+      }
+    });
+  }
+
+  for (const [concept, prose] of CORE) {
+    it(`teaches "${concept}" without a click`, () => {
+      expect(standing.includes(prose), `${concept} :: ${prose}`).toBe(true);
+    });
+  }
+
+  it("keeps the omission list honest", () => {
+    for (const [section, why] of OMITTED) {
+      expect(section.length).toBeGreaterThan(2);
+      expect(why.length, `${section} has no stated reason`).toBeGreaterThan(8);
+    }
+    expect(COVERED.length).toBeGreaterThan(OMITTED.length * 2);
+  });
+
+  it("ships the diagram: eleven numbered hops between eight boxes", () => {
+    const hops = new Set(
+      [...html.matchAll(/class="edge[^"]*" data-hop="(\d+)"/g)].map(m => m[1]),
+    );
+    expect(hops.size).toBe(11);
+    expect(html.match(/class="node" data-node=/g)?.length).toBe(8);
+  });
+
+  it("is linked from nowhere, like the other explorables", () => {
+    const index = readFileSync(join(DIST, "index.html"), "utf8");
+    expect(index).not.toMatch(/href="\/arc\/?"/);
+  });
+});
+
 describe("/network covers the stack a request crosses", () => {
   /**
    * The same standard as the two blocks above, against a syllabus nobody
