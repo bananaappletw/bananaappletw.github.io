@@ -61,17 +61,34 @@ const palette = tokens.diagram;
 
     mermaid ??= (await import("mermaid")).default;
 
+    // The site's own stack, read from the page rather than spelled out.
+    // Astro serves each webfont under a hashed family name (Literata-<hash>),
+    // so a literal "Literata" here matched nothing and every diagram fell
+    // back to Georgia — through Cinzel, Cardo, Alegreya and Literata alike.
+    // A custom property's computed value has its var() references resolved,
+    // so this is the real list: Latin face, then Noto Serif TC, then system.
+    const fontFamily =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--font-body")
+        .trim() || "Georgia, serif";
+
+    // Mermaid measures label text to size its boxes. Measured in a fallback
+    // face and drawn in the webfont, labels overflow their nodes, so the
+    // faces the diagram text needs are loaded first. `load` with the text
+    // itself also pulls the right unicode-range slices for Chinese labels.
+    const text = Array.from(nodes, n => n.dataset.source ?? n.textContent)
+      .join(" ")
+      .slice(0, 2000);
+    await document.fonts.load(`16px ${fontFamily}`, text).catch(() => []);
+
     const r = currentRoles();
     mermaid.initialize({
       startOnLoad: false,
       theme: "base",
-      // Mermaid takes a family name, not a custom property, so this is the
-      // one place the body face is spelled out and therefore the one place a
-      // family swap goes stale without failing. It has happened twice:
-      // Cinzel in August 2026, Cardo in September. Literata replaced
-      // Alegreya in December 2026. Grep this file whenever
-      // --font-body changes.
-      fontFamily: "Literata, Georgia, serif",
+      // Mermaid takes a family list, not a custom property, so it is given
+      // --font-body's resolved value. Nothing here names a face any more,
+      // so a family swap cannot leave it behind.
+      fontFamily,
       themeVariables: {
         background: r.bg,
         mainBkg: r.surface,

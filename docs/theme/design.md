@@ -244,12 +244,16 @@ Faustina edges it on the number, but it is a compact newspaper face; Literata wa
 - **`:lang(zh)` re-solves the prose for Han** (`typography.css`): line-height 1.85 against Latin's 1.65, since a Han character is a full em square with no ascenders or descenders to open the line; tracking 0.02em; and a measure of 34em — 33 characters, inside the 30–40 that Chinese long-form reads best at, where 52ch gave 27. Size is unchanged.
 - `nctu.astro` names its own CJK stack for the projector laptop and uses `--font-latin-body` directly, ending in the webfont Noto, because the site stack's generic `serif` would stop the search before its Japanese faces.
 
-**One place the family is spelled out, and it does not fail loudly.** Mermaid
-takes a family _name_, not a custom property, so `Mermaid.astro` carries the
-literal string. It has gone stale twice now: Cinzel in August 2026, Cardo in
-September, both times falling back silently to Georgia in diagrams while the
-rest of the page was correct. Grep for the face name whenever `--font-body`
-changes.
+**Mermaid reads the stack from the page; it never names a face.** It takes a
+family list rather than a custom property, and for four families running it
+was given a literal name — Cinzel, then Cardo, Alegreya, Literata — that
+matched nothing, because Astro serves every webfont under a hashed family name
+(`Literata-<hash>`). Every diagram fell back to Georgia the whole time, and
+nothing failed. Since 13 December 2026 `Mermaid.astro` passes the computed
+value of `--font-body`, whose `var()` references the browser has already
+resolved, and loads those faces for the diagram's own text before Mermaid
+measures its labels; measured in a fallback and drawn in the webfont, labels
+overflow their boxes.
 
 **Check the weights a face actually ships.** Marcellus was configured asking for 600, a weight it does not have, so the browser synthesised a fake bold for a day. The same mistake broke the build outright when the face changed: `ogTemplate.ts` looks the display font up _by weight_, and a missing weight throws. That generator now names its families by **role** rather than by typeface, so it cannot go stale the next time this changes.
 
