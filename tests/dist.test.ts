@@ -1666,6 +1666,38 @@ describe("/arc covers ARC's own documented topics", () => {
   });
 });
 
+describe("/guides", () => {
+  /**
+   * One list of the four guides. Like them, it is linked from nowhere: it is
+   * a URL to share, not part of the blog's navigation.
+   */
+  const html = readFileSync(join(DIST, "guides", "index.html"), "utf8");
+
+  it("links to every guide", () => {
+    for (const page of ["network", "ansible", "terraform", "arc"]) {
+      expect(html, page).toMatch(new RegExp(`href="/${page}/?"`));
+    }
+  });
+
+  it("gives each guide a one-sentence description", () => {
+    const items = html.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
+    const guides = items.filter(li =>
+      /href="\/(network|ansible|terraform|arc)\/?"/.test(li),
+    );
+    expect(guides.length).toBe(4);
+    for (const li of guides) {
+      expect(readable(li).trim().split(" ").length, li).toBeGreaterThan(12);
+    }
+  });
+
+  it("is linked from nowhere, like the guides", () => {
+    for (const page of ["index.html", "list/index.html", "about/index.html"]) {
+      const other = readFileSync(join(DIST, page), "utf8");
+      expect(other, page).not.toMatch(/href="\/guides\/?"/);
+    }
+  });
+});
+
 describe("diagrams as slides", () => {
   /**
    * src/scripts/deck.ts turns these into slides. Each deck needs a caption,

@@ -1,0 +1,105 @@
+---
+/**
+ * /guides: the four interactive guides, in one list.
+ *
+ * Like the guides themselves, this page is linked from nowhere on the site:
+ * it is a URL to share, not a place in the navigation. tests/dist.test.ts
+ * checks both halves, that it links to every guide and that nothing links
+ * to it.
+ */
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const title = "Guides";
+const description =
+  "Four interactive guides: a network request, Ansible, Terraform and Actions Runner Controller.";
+
+/* in reading order: the network under everything, then the tools on it */
+const GUIDES = [
+  {
+    href: "/network/",
+    name: "The network",
+    what: "How one HTTPS request crosses a home network and the internet, built one header field at a time, then run on a clock.",
+  },
+  {
+    href: "/ansible/",
+    name: "Ansible",
+    what: "One playbook built step by step with the output it prints, then run as a simulation of every module and SSH connection.",
+  },
+  {
+    href: "/terraform/",
+    name: "Terraform",
+    what: "A stack written a few lines at a time with its plan, then applied as a dependency graph with a schedule of where the time goes.",
+  },
+  {
+    href: "/arc/",
+    name: "ARC",
+    what: "How Actions Runner Controller turns a queued GitHub Actions job into a Kubernetes pod, with a simulator for minRunners and maxRunners.",
+  },
+];
+---
+
+<Layout title={`${title} | ${config.site.title}`} description={description}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={title}>
+    <ul class="guides">
+      {
+        GUIDES.map(guide => (
+          <li>
+            <a href={guide.href}>{guide.name}</a>
+            <p>{guide.what}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .guides {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    max-width: 62ch;
+  }
+
+  .guides li {
+    padding: 18px 0;
+    border-top: 1px solid var(--border-recess);
+  }
+
+  .guides li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* links are neutral until hovered; listing titles are never gold */
+  .guides a {
+    font-family: var(--font-display);
+    font-size: 21px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .guides a:hover,
+  .guides a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .guides p {
+    margin: 6px 0 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--text-3);
+  }
+</style>
