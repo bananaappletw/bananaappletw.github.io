@@ -223,6 +223,103 @@ const payload = { benches };
 const FIRST = runBench(DEFAULTS);
 const SLOWEST = Math.max(...ALL_OPTIONS.map(opt => runBench(opt).end));
 const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
+
+/* ── the four resources, as slides ───────────────────────────────────────
+   Each step adds the resource KINDS[n - 1] describes, the thing that made
+   it, and the arrow between them. Boxes are 180 wide on a 250 grid. */
+
+const K_W = 180;
+const K_H = 48;
+const K_NODES = [
+  {
+    id: "helm",
+    name: "helm install",
+    sub: "gha-runner-scale-set",
+    x: 20,
+    y: 30,
+    step: 1,
+  },
+  {
+    id: "ars",
+    name: "AutoscalingRunnerSet",
+    sub: "from your values.yaml",
+    x: 270,
+    y: 30,
+    step: 1,
+  },
+  {
+    id: "al",
+    name: "AutoscalingListener",
+    sub: "made by the controller",
+    x: 520,
+    y: 30,
+    step: 2,
+  },
+  {
+    id: "lpod",
+    name: "listener pod",
+    sub: "arc-systems",
+    x: 770,
+    y: 30,
+    step: 2,
+  },
+  {
+    id: "ers",
+    name: "EphemeralRunnerSet",
+    sub: "made by the controller",
+    x: 270,
+    y: 180,
+    step: 3,
+  },
+  {
+    id: "er",
+    name: "EphemeralRunner",
+    sub: "one per runner",
+    x: 520,
+    y: 180,
+    step: 4,
+  },
+  {
+    id: "rpod",
+    name: "runner pod",
+    sub: "arc-runners",
+    x: 770,
+    y: 180,
+    step: 4,
+  },
+];
+const kAt = (id: string) => K_NODES.find(n => n.id === id)!;
+const K_EDGES = (
+  [
+    ["helm", "ars", 1, false],
+    ["ars", "al", 2, false],
+    ["al", "lpod", 2, false],
+    ["ars", "ers", 3, false],
+    ["lpod", "ers", 3, true],
+    ["ers", "er", 4, false],
+    ["er", "rpod", 4, false],
+  ] as const
+).map(([from, to, step, poll]) => {
+  const a = kAt(from);
+  const b = kAt(to);
+  const across = a.y === b.y;
+  const x1 = across ? a.x + K_W + 4 : poll ? a.x + 30 : a.x + K_W / 2;
+  const y1 = across ? a.y + K_H / 2 : a.y + K_H + 4;
+  const x2 = across ? b.x - 6 : poll ? b.x + K_W - 30 : b.x + K_W / 2;
+  const y2 = across ? b.y + K_H / 2 : b.y - 6;
+  return {
+    from,
+    to,
+    step,
+    poll,
+    x1,
+    y1,
+    x2,
+    y2,
+    bx: (x1 + x2) / 2,
+    by: (y1 + y2) / 2,
+  };
+});
 ---
 
 <Layout title={`${title} | ${config.site.title}`} description={description}>
@@ -250,11 +347,12 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
     </p>
   </section>
 
-  <section class="flow" id="flow">
+  <section class="flow" id="flow" data-deck>
     <figure class="diagram-wrap">
       <svg
         class="arc-diagram"
         id="arc-diagram"
+        data-deck-svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         role="img"
         aria-label="GitHub on the left; the ARC controller and listener in the arc-systems namespace; the runner set objects and the runner pods on the right; eleven numbered arrows between them"
@@ -345,24 +443,19 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
           ))
         }
       </svg>
-
-      <div class="player" id="player">
-        <button type="button" data-go="prev" aria-label="previous hop">←</button
+      <div class="deck-nav" data-deck-nav hidden>
+        <button type="button" data-go="prev" aria-label="previous step"
+          >←</button
         >
-        <button type="button" data-go="play" id="play" aria-pressed="false"
-          >play</button
-        >
-        <button type="button" data-go="next" aria-label="next hop">→</button>
-        <button type="button" data-go="all" id="all">show all</button>
-        <span class="player-at" id="player-at">all eleven hops</span>
+        <span class="deck-at" data-deck-at aria-live="polite"></span>
+        <button type="button" data-go="next" aria-label="next step">→</button>
       </div>
-      <p class="player-what" id="player-what" hidden></p>
     </figure>
 
     <ol class="hops" id="hops">
       {
         HOPS.map(hop => (
-          <li class="hop" data-hop={hop.n} tabindex="0">
+          <li class="hop" data-hop={hop.n}>
             <p class="hop-n">{String(hop.n).padStart(2, "0")}</p>
             <h3>{hop.title}</h3>
             <p class="hop-what" set:html={ticks(hop.what)} />
@@ -572,21 +665,98 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
   </section>
 
   <section class="ref">
-    <figure>
+    <figure class="ref-wide">
       <figcaption class="ref-head">The four resources</figcaption>
-      <dl class="kw ref-kw">
-        {
-          KINDS.map(k => (
-            <Fragment>
-              <dt>
-                <code>{k.kind}</code>
-                <span class="made-by">made by {k.madeBy}</span>
-              </dt>
-              <dd set:html={ticks(k.what)} />
-            </Fragment>
-          ))
-        }
-      </dl>
+      <div class="deck-root kinds-deck" data-deck>
+        <svg
+          class="kinds-diagram"
+          data-deck-svg
+          viewBox="0 0 990 250"
+          role="img"
+          aria-label="helm install creates the AutoscalingRunnerSet; the controller creates the AutoscalingListener, its listener pod and the EphemeralRunnerSet; the listener pod sets the EphemeralRunnerSet's replicas; the EphemeralRunnerSet creates EphemeralRunners, each with one runner pod"
+        >
+          <defs>
+            <marker
+              id="k-head"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path class="head" d="M 0 0 L 10 5 L 0 10 z"></path>
+            </marker>
+            <marker
+              id="k-head-on"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path class="head-on" d="M 0 0 L 10 5 L 0 10 z"></path>
+            </marker>
+          </defs>
+          {
+            K_EDGES.map(edge => (
+              <g
+                class={`edge${edge.poll ? " poll" : ""}`}
+                data-hop={edge.step}
+                data-from={edge.from}
+                data-to={edge.to}
+                data-head="k-head"
+              >
+                <line
+                  x1={edge.x1}
+                  y1={edge.y1}
+                  x2={edge.x2}
+                  y2={edge.y2}
+                  marker-end="url(#k-head)"
+                />
+                <circle cx={edge.bx} cy={edge.by} r="10" />
+                <text x={edge.bx} y={edge.by + 4}>
+                  {edge.step}
+                </text>
+              </g>
+            ))
+          }
+          {
+            K_NODES.map(node => (
+              <g class="node" data-node={node.id} data-step={node.step}>
+                <rect x={node.x} y={node.y} width={K_W} height={K_H} rx="2" />
+                <text class="n-name" x={node.x + 12} y={node.y + 21}>
+                  {node.name}
+                </text>
+                <text class="n-sub" x={node.x + 12} y={node.y + 39}>
+                  {node.sub}
+                </text>
+              </g>
+            ))
+          }
+        </svg>
+        <div class="deck-nav" data-deck-nav hidden>
+          <button type="button" data-go="prev" aria-label="previous step"
+            >←</button
+          >
+          <span class="deck-at" data-deck-at aria-live="polite"></span>
+          <button type="button" data-go="next" aria-label="next step">→</button>
+        </div>
+        <ol class="hops kinds">
+          {
+            KINDS.map((k, i) => (
+              <li class="hop" data-hop={i + 1}>
+                <h3>
+                  <code>{k.kind}</code>
+                </h3>
+                <p class="made-by">made by {k.madeBy}</p>
+                <p class="hop-what" set:html={ticks(k.what)} />
+              </li>
+            ))
+          }
+        </ol>
+      </div>
       <p class="ref-note">
         You create the first through values.yaml. The controller creates the
         rest and deletes them on uninstall.
@@ -734,93 +904,97 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       peak: number;
     };
 
-    /* ── Part I: the stepper ──────────────────────────────────────────── */
+    /* ── slides: the request diagram and the four resources ──────────────
+       Without the script every arrow and card shows at once. With it, each
+       [data-deck] becomes a deck: step n draws the arrows and boxes of
+       steps 1 to n, lights step n's arrows and the boxes they join, and
+       shows card n alone. */
 
-    const diagram = document.getElementById("arc-diagram");
-    const hopItems = [...document.querySelectorAll<HTMLElement>(".hop")];
-    const playBtn = document.getElementById("play");
-    const at = document.getElementById("player-at");
-    const TOTAL = hopItems.length;
-    let current = 0; /* 0 means every hop at once */
-    let timer: number | undefined;
+    for (const root of document.querySelectorAll<HTMLElement>("[data-deck]")) {
+      const svg = root.querySelector<SVGSVGElement>("[data-deck-svg]");
+      const nav = root.querySelector<HTMLElement>("[data-deck-nav]");
+      const at = root.querySelector<HTMLElement>("[data-deck-at]");
+      const cards = [...root.querySelectorAll<HTMLElement>(".hop")];
+      const total = cards.length;
+      if (!svg || !nav || !total) continue;
+      let current = 1;
 
-    const show = (n: number) => {
-      current = n;
-      if (!diagram) return;
-      diagram.classList.toggle("stepping", n > 0);
-      const lit = new Set<string>();
-      for (const edge of diagram.querySelectorAll<SVGGElement>(".edge")) {
-        const on = Number(edge.dataset.hop) === n;
-        edge.classList.toggle("on", on);
-        edge
-          .querySelector("line")
-          ?.setAttribute("marker-end", on ? "url(#head-on)" : "url(#head)");
-        if (on) {
-          lit.add(edge.dataset.from ?? "");
-          lit.add(edge.dataset.to ?? "");
+      const show = (n: number) => {
+        current = Math.min(Math.max(n, 1), total);
+        const lit = new Set<string>();
+        for (const edge of svg.querySelectorAll<SVGGElement>(".edge")) {
+          const step = Number(edge.dataset.hop);
+          const on = step === current;
+          const head = edge.dataset.head ?? "head";
+          edge.classList.toggle("on", on);
+          edge.classList.toggle("later", step > current);
+          edge
+            .querySelector("line")
+            ?.setAttribute("marker-end", `url(#${head}${on ? "-on" : ""})`);
+          if (on) {
+            lit.add(edge.dataset.from ?? "");
+            lit.add(edge.dataset.to ?? "");
+          }
         }
-      }
-      for (const node of diagram.querySelectorAll<SVGGElement>(".node")) {
-        node.classList.toggle("on", lit.has(node.dataset.node ?? ""));
-      }
-      for (const item of hopItems) {
-        item.classList.toggle("on", Number(item.dataset.hop) === n);
-      }
-      const what = document.getElementById("player-what");
-      if (what) {
-        what.hidden = n === 0;
-        what.innerHTML = n
-          ? (hopItems[n - 1].querySelector(".hop-what")?.innerHTML ?? "")
-          : "";
-      }
-      if (at)
-        at.textContent = n
-          ? `hop ${n} / ${TOTAL} · ${hopItems[n - 1].querySelector("h3")?.textContent ?? ""}`
-          : "all eleven hops";
-    };
-
-    const stop = () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      timer = undefined;
-      playBtn?.setAttribute("aria-pressed", "false");
-      if (playBtn) playBtn.textContent = "play";
-    };
-
-    document.getElementById("player")?.addEventListener("click", event => {
-      const button = (event.target as HTMLElement).closest("button");
-      const go = button?.dataset.go;
-      if (!go) return;
-      if (go === "play") {
-        if (timer !== undefined) return stop();
-        if (current === 0 || current === TOTAL) show(1);
-        playBtn?.setAttribute("aria-pressed", "true");
-        if (playBtn) playBtn.textContent = "pause";
-        timer = window.setInterval(() => {
-          if (current >= TOTAL) return stop();
-          show(current + 1);
-        }, 2600);
-        return;
-      }
-      stop();
-      if (go === "next") show(current >= TOTAL ? 1 : current + 1);
-      if (go === "prev") show(current <= 1 ? TOTAL : current - 1);
-      if (go === "all") show(0);
-    });
-
-    for (const item of hopItems) {
-      const pick = () => {
-        stop();
-        show(Number(item.dataset.hop));
+        for (const node of svg.querySelectorAll<SVGGElement>(".node")) {
+          node.classList.toggle("on", lit.has(node.dataset.node ?? ""));
+          node.classList.toggle(
+            "later",
+            Number(node.dataset.step ?? 0) > current,
+          );
+        }
+        for (const card of cards) {
+          card.classList.toggle("on", Number(card.dataset.hop) === current);
+        }
+        if (at) at.textContent = `${current} / ${total}`;
+        nav
+          .querySelector('[data-go="prev"]')
+          ?.toggleAttribute("disabled", current === 1);
+        nav
+          .querySelector('[data-go="next"]')
+          ?.toggleAttribute("disabled", current === total);
       };
-      item.addEventListener("click", pick);
-      item.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          pick();
-        }
+
+      root.classList.add("deck");
+      nav.hidden = false;
+      show(1);
+
+      nav.addEventListener("click", event => {
+        const go = (event.target as HTMLElement).closest("button")?.dataset.go;
+        if (go === "next") show(current + 1);
+        if (go === "prev") show(current - 1);
       });
+
+      /* a numbered arrow is also a way to jump to its step */
+      svg.addEventListener("click", event => {
+        const edge = (event.target as Element).closest<SVGGElement>(".edge");
+        if (edge) show(Number(edge.dataset.hop));
+      });
+
+      /* arrow keys turn the slides of whichever deck is on screen */
+      let inView = false;
+      new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+        },
+        { threshold: 0.5 },
+      ).observe(svg);
+      const onKey = (event: KeyboardEvent) => {
+        if (!inView || event.altKey || event.metaKey || event.ctrlKey) return;
+        const tag = (event.target as HTMLElement).tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (event.key === "ArrowRight") show(current + 1);
+        else if (event.key === "ArrowLeft") show(current - 1);
+        else return;
+        event.preventDefault();
+      };
+      document.addEventListener("keydown", onKey);
+      document.addEventListener(
+        "astro:before-swap",
+        () => document.removeEventListener("keydown", onKey),
+        { once: true },
+      );
     }
-    document.addEventListener("astro:before-swap", stop, { once: true });
 
     /* ── Part II: the rail follows the reader ─────────────────────────── */
 
@@ -1134,11 +1308,86 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
     .head-on {
       fill: var(--arcane);
     }
-    .arc-diagram.stepping .edge {
-      opacity: 0.16;
+    /* the deck: arrows after the current step are not drawn yet, the
+       ones before it stay as context, and the current one is lit */
+    .deck .edge {
+      cursor: pointer;
     }
-    .arc-diagram.stepping .edge.on {
-      opacity: 1;
+    .deck .edge.later,
+    .deck .node.later {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .deck .node {
+      transition: opacity 0.25s;
+    }
+    .deck .edge:not(.on):not(.later) {
+      opacity: 0.45;
+    }
+    .deck-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .deck-nav button {
+      font: inherit;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      background: none;
+      border: 1px solid var(--border-recess);
+      color: var(--text-2);
+      padding: 6px 18px;
+      cursor: pointer;
+    }
+    .deck-nav button:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .deck-nav button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .deck-at {
+      min-width: 5ch;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .deck .diagram-wrap {
+      position: static;
+    }
+    .deck .hops {
+      display: block;
+      grid-template-columns: none;
+      max-width: 72ch;
+      margin: 18px auto 0;
+      min-height: 13em;
+    }
+    .deck .hop {
+      display: none;
+      cursor: default;
+      border-top: none;
+      background: none;
+      box-shadow: none;
+      padding: 0 12px;
+    }
+    .deck .hop.on {
+      display: block;
+      animation: card-in 0.25s ease-out;
+    }
+    @keyframes card-in {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .deck .hop.on {
+        animation: none;
+      }
     }
     .edge.on line {
       stroke: var(--arcane);
@@ -1165,14 +1414,6 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       }
     }
 
-    .player {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      margin-top: 10px;
-    }
-    .player button,
     .choices button {
       font: inherit;
       font-family: var(--font-mono);
@@ -1183,33 +1424,13 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       padding: 4px 12px;
       cursor: pointer;
     }
-    .player button:hover,
     .choices button:hover {
       color: var(--text);
     }
-    .player button[aria-pressed="true"],
     .choices button[aria-pressed="true"] {
       color: var(--text);
       border-color: var(--ornament);
     }
-    .player-what {
-      max-width: 90ch;
-      min-height: 3.2em;
-      margin: 8px 0 0;
-      color: var(--text-2);
-      line-height: 1.6;
-    }
-    .player-what :global(code) {
-      font-family: var(--font-mono);
-      font-size: 0.9em;
-    }
-    .player-at {
-      margin-left: 10px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--text-3);
-    }
-
     .hops {
       list-style: none;
       margin: 28px 0 0;
@@ -1259,6 +1480,44 @@ const BUSIEST = runBench({ minRunners: 3, maxRunners: 12, boot: 12 });
       font-family: var(--font-mono);
       font-size: 0.9em;
       color: var(--text-2);
+    }
+    /* the four resources need the room a diagram needs */
+    .ref-wide {
+      grid-column: 1 / -1;
+    }
+    .ref-wide .ref-note {
+      text-align: center;
+    }
+    .kinds-diagram {
+      width: 100%;
+      max-width: 990px;
+      margin-inline: auto;
+      height: auto;
+      display: block;
+      margin-top: 8px;
+    }
+    .kinds-diagram .n-name {
+      font-size: 13px;
+    }
+    .kinds-diagram .n-sub {
+      font-size: 11.5px;
+    }
+    .kinds .made-by {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text-4);
+    }
+    .kinds h3 code {
+      font-family: var(--font-mono);
+      font-size: 16px;
+    }
+    .deck .kinds {
+      min-height: 7em;
+    }
+    .deck .hop.on {
+      background: none;
+      box-shadow: none;
+      border-top: none;
     }
     .hop-see {
       margin-top: 10px;

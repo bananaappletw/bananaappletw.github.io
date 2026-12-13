@@ -531,10 +531,7 @@ const payload = {
           <button type="button" data-speed="4">4&times;</button>
         </span>
       </div>
-      <p class="map-hint">
-        Virtual milliseconds, slowed about 40 times. Space plays; arrow keys
-        step.
-      </p>
+      <p class="map-hint">Virtual milliseconds, slowed about 40 times.</p>
 
       <!-- Where the clock is, and a way to put it somewhere else. Filled at
            runtime because the times come out of the schedule. -->
@@ -1382,7 +1379,7 @@ const payload = {
             bodyOut.innerHTML = donePanel();
           } else {
             kindOut.textContent = "Nothing in flight";
-            bodyOut.innerHTML = `<p class="side-empty">Press play, or click a device to look inside it.</p>`;
+            bodyOut.innerHTML = `<p class="side-empty">Click a device to look inside it.</p>`;
           }
           return;
         }
