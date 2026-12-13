@@ -372,17 +372,17 @@ export const STEPS: Step[] = [
   {
     n: 7,
     title: "Keep runners warm",
-    lead: "With no idle runners, every job waits for a pod to be scheduled, pull its image and register. `minRunners` keeps some ready. The listener requests `min(minRunners + assigned, maxRunners)`, so warm runners sit on top of the jobs and refill as jobs take them.",
+    lead: "With no idle runners, every job waits for a pod to be scheduled, pull its image and register. `minRunners` keeps some ready, and they refill as jobs take them.",
     keywords: [
       {
         word: "minRunners",
-        what: "Idle runners kept on top of assigned jobs: a spare count, not a floor on the total. With 2 set and 3 jobs queued, the listener wants 5.",
+        what: "Idle runners kept on top of assigned jobs: a spare count, not a floor on the total.",
         without:
           "At zero, the first job of the morning waits for a pod to boot. Above zero, you pay for that many idle pods all night.",
       },
       {
         word: "min(2 + 3, 10)",
-        what: "The listener's whole decision. It is the number written into the EphemeralRunnerSet's replicas; nothing else in ARC sets the runner count.",
+        what: "The listener's whole decision: `min(minRunners + assigned, maxRunners)`. With 2 set and 3 jobs queued, it wants 5. It is the number written into the EphemeralRunnerSet's replicas; nothing else in ARC sets the runner count.",
       },
     ],
   },
@@ -495,7 +495,7 @@ export const STEPS: Step[] = [
     keywords: [
       {
         word: "gha_desired_runners",
-        what: "The listener's `min(minRunners + assigned, maxRunners)` over time. If it sits at maxRunners for long, the cap is your queue.",
+        what: "The number of runners the listener wants, over time. If it sits at maxRunners for long, the cap is your queue.",
       },
       {
         word: "gha_idle_runners",

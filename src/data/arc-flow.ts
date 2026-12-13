@@ -272,7 +272,7 @@ export const HOPS: Hop[] = [
   {
     n: 6,
     title: "The listener sets the replica count",
-    what: "The listener does not make pods. It computes `min(minRunners + assigned jobs, maxRunners)` and writes it to the EphemeralRunnerSet's replicas, with a ServiceAccount allowed to change only that.",
+    what: "The listener does not make pods. It writes how many runners it wants into the EphemeralRunnerSet's replicas, with a ServiceAccount allowed to change only that.",
     api: ["Kubernetes: PATCH ephemeralrunnersets/{name}, spec.replicas"],
     edges: [{ from: "lis", to: "ers", label: "patch replicas" }],
     see: [
@@ -633,7 +633,7 @@ export const VALUES: { key: string; what: string }[] = [
   },
   {
     key: "minRunners",
-    what: "Idle runners kept on top of assigned jobs, not a floor on the total: with 2 set and 3 jobs, ARC wants 5.",
+    what: "Idle runners kept on top of assigned jobs. The guide's step 7, Keep runners warm, shows how the count is worked out.",
   },
   {
     key: "maxRunners",

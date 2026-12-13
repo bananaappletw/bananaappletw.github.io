@@ -1567,7 +1567,7 @@ describe("/arc covers ARC's own documented topics", () => {
 
   const CORE: [string, string][] = [
     ["the listener", "holding a long poll open to GitHub"],
-    ["the scaling formula", "min(minRunners + assigned jobs, maxRunners)"],
+    ["the scaling formula", "min(minRunners + assigned, maxRunners)"],
     ["ephemeral runners", "One pod per job, so the next job starts clean"],
     ["JIT configuration", "a registration that works once"],
     ["outbound only", "needs outbound HTTPS and nothing inbound"],
