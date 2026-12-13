@@ -22,10 +22,13 @@
     font-family: var(--font-body);
     /* Matched to jamesclear.com's article body by x-height, not px: Minion
        Pro at 20px (phone) and 21px (desktop) with a 0.438em x-height puts it
-       at 8.8px and 9.2px. Literata's 0.507em x-height reaches the same at
-       17.5px and 18.5px. Line-height is that site's 1.65. See design.md
-       section 5 before changing these. */
-    font-size: clamp(17.5px, 0.15vw + 16.92px, 18.5px);
+       at 8.8px and 9.2px. Literata's 0.507em x-height reaches 9.4px at
+       18.5px on desktop. On a phone it steps down to 16.5px, an 8.4px
+       x-height — the floor of the comfortable band — because a phone line
+       is short of characters before it is short of size: at 17.5px it held
+       36 at 375px, measured on real prose. Line-height is that site's 1.65.
+       See design.md section 5 before changing these. */
+    font-size: clamp(16.5px, 0.31vw + 15.34px, 18.5px);
     line-height: 1.65;
     /* The measure never grows with the hall: a wider page is more room
        around the text, not longer lines.
@@ -48,6 +51,22 @@
 
     p {
       margin-block: 0 24px;
+    }
+
+    /* Hyphenation on narrow screens only. A short line loses most to the
+       space a long word leaves when it wraps whole; breaking it fills the
+       line. Desktop lines are long enough that the ragged edge costs little
+       and a hyphen would cost more. Code never hyphenates — a hyphen inside
+       an identifier is a different identifier. */
+    @media (max-width: 40rem) {
+      hyphens: auto;
+      -webkit-hyphens: auto;
+
+      code,
+      pre {
+        hyphens: manual;
+        -webkit-hyphens: manual;
+      }
     }
 
     /* Tailwind's prose sets strong to 600. The theme's bold is 700, a weight

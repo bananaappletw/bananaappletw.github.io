@@ -41,115 +41,46 @@ Config 可以參考 github 上的 [Config](https://github.com/bbatsov/rubocop/tr
 
 ```
 AllCops:
-```
-
-```
   Exclude:
     - 'db/migrate/*'
     - 'vendor/**/*'
-```
-
-```
 Rails:
-```
-
-```
   Enabled: true
-```
 
-```
 Rails/HasAndBelongsToMany:
-```
-
-```
   Enabled: false
-```
 
-```
 Bundler/OrderedGems:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/ClassAndModuleChildren:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/ConditionalAssignment:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/Documentation:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/FrozenStringLiteralComment:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/Next:
-```
-
-```
   Enabled: false
-```
 
-```
 Style/GuardClause:
-```
-
-```
     Enabled: false
-```
 
-```
 Metrics/LineLength:
-```
-
-```
   Enabled: false
-```
 
-```
 Metrics/BlockLength:
-```
-
-```
   Enabled: false
-```
 
-```
 Metrics/MethodLength:
-```
-
-```
   Enabled: false
-```
 
-```
 Metrics/AbcSize:
-```
-
-```
     Enabled: false
 ```
 
@@ -175,17 +106,10 @@ rubocop --auto-correct --only StringLiterals
 
 ```
 begin
-```
-
-```
   require 'rubocop/rake_task'
-```
 
-```
   RuboCop::RakeTask.new
-```
 
-```
 rescue LoadError # rubocop:disable Lint/HandleExceptions
 end
 ```
@@ -194,9 +118,7 @@ end
 
 ```
 require_relative 'config/application'
-```
 
-```
 Rails.application.load_tasks
 task default: [:rubocop]
 ```

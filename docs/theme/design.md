@@ -273,7 +273,7 @@ those two widths.
 | Home title     | 32.5  | 47   | 36.0 asc      | +0.03em  |
 | Post title     | 33.5  | 48.5 | 37.2 asc      | +0.03em  |
 | Lead paragraph | 18.5  | 22   | 11.2 x        | 0        |
-| Prose          | 17.5  | 18.5 | 9.4 x         | 0        |
+| Prose          | 16.5  | 18.5 | 9.4 x         | 0        |
 | Body (chrome)  | 15    | 18.5 | 9.4 x         | 0        |
 | H1 / H2        | 25    | 31.5 | 24.1 asc      | +0.06em  |
 | H3             | 18.5  | 21   | 10.6 x        | +0.01em  |
@@ -351,10 +351,21 @@ re-solved for every family: 66ch was 80 characters in Cardo, and the cap is
 now **56ch**, which is 68 in Literata (it was 52ch in Alegreya, which is
 narrower). On a 375px phone the gutters leave 330px, which at 23.5px was 32
 characters a line, well below the 45 floor and a return sweep every few words.
-It reached 44 in Alegreya; Literata's wider set brings it to **40** at the
-same x-height. That is the one number the December swap made worse, and it was
-taken knowingly: shrinking phone prose to buy the characters back would drop
-the x-height under the comfortable band.
+Literata's wider set, at 17.5px, held **36** — measured on rendered prose
+(symbolic-exection-introduction) by counting characters per visual line in a
+375px iframe, which is lower than any estimate from average advance, because a
+short line loses most of its slack to words that wrap whole. Three changes,
+13 December 2026, each paid for where it costs least:
+
+- **Gutter 22px → 16px** on a phone (`clamp(16px, 4.3vw, 40px)`; desktop
+  unchanged from ~930px up).
+- **Phone prose 17.5px → 16.5px**, an 8.4px x-height, the floor of the
+  comfortable band. Desktop stays 18.5px.
+- **`hyphens: auto` below 40rem**, never on code.
+
+Measured after: **42** at 375px, 44 at 390px, 47 at 430px; 66 on desktop,
+unchanged. The 375px line is still three short of 45 — the rest could only
+come from type under the band, and that is the worse trade.
 
 **`th` was illegible.** 15px of Cardo is a 6.6px x-height, under any floor.
 It is the one place the label voice is not set in the body face: Google Sans
@@ -376,8 +387,8 @@ be used for long reading. Alegreya cleared 1px on desktop at every role
 the same x-height, so every one of those figures rose with the December swap.
 
 **The measure never grows with the page.** Prose stays capped at 56ch, so a
-wider window buys room around the text rather than longer lines: 40 characters
-a line on a phone, 68 at full width. It is **left-aligned inside the hall, not
+wider window buys room around the text rather than longer lines: 42 characters
+a line on a 375px phone, 68 at full width. It is **left-aligned inside the hall, not
 centred**: at 52ch the column is 624px against ~944px of usable hall, so
 breadcrumb, title, date, tags and footer all hang off the hall's left edge.
 Centring the prose alone stepped it in by about 40px and the page read as two

@@ -60,19 +60,11 @@ tags: ["computer science", "archive"]
 
 ```
 ---
-```
-
-```
     permalink: /
     i18n_prefix: index
     lang: en
-```
-
-```
 ---
-```
 
-```
 {% t title %}
 // hello
 ```
@@ -85,9 +77,7 @@ permalink: /zh
 i18n_prefix: index
 lang: en
 ---
-```
 
-```
 {% t title %}
 // 你好
 ```
@@ -96,9 +86,6 @@ lang: en
 
 ```
 index:
-```
-
-```
 	title: hello
 ```
 
@@ -106,9 +93,6 @@ index:
 
 ```
 index:
-```
-
-```
 	title: 你好
 ```
 
@@ -116,17 +100,12 @@ index:
 
 ```
 module Jekyll
-```
-
-```
   class I18nTag < Liquid::Tag
     def initialize(tag_name, text, tokens)
       super
       @text = text.strip
     end
-```
 
-```
     def render(context)
       site = context.registers[:site]
       page = context.registers[:page]
@@ -138,13 +117,8 @@ module Jekyll
       end
     end
   end
-```
-
-```
 end
-```
 
-```
 Liquid::Template.register_tag('t', Jekyll::I18nTag)
 ```
 
@@ -161,15 +135,9 @@ Liquid::Template.register_tag('t', Jekyll::I18nTag)
 layout: index
 permalink: /
 pagination:
-```
-
-```
     per_page: 5
     enabled: true
     locale: en
-```
-
-```
 ---
 ```
 
@@ -180,17 +148,12 @@ pagination:
 layout: resource
 permalink: /
 pagination:
-```
-
-```
     categories:
     - resource
     per_page: 5
     enabled: true
     locale: en
-```
 
-```
 ---
 ```
 
@@ -201,9 +164,6 @@ pagination:
 layout: resource-browse-by-tag-technical
 permalink: /
 pagination:
-```
-
-```
     categories:
     - resource
     tags:
@@ -211,9 +171,6 @@ pagination:
     per_page: 5
     enabled: true
     locale: en
-```
-
-```
 ---
 ```
 
@@ -253,13 +210,7 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <div class="logo">
-```
-
-```
 	<img src="...">
-```
-
-```
 </div>
 ```
 
@@ -267,16 +218,10 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 .logo{
-```
-
-```
 	width: 300px;
 	img{
     	width: 100%;
     }
-```
-
-```
 }
 ```
 
@@ -292,13 +237,7 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <div class="ratio-box">
-```
-
-```
 	<img src="...">
-```
-
-```
 </div>
 ```
 
@@ -306,9 +245,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 .ratio-box{
-```
-
-```
     overflow: hidden;
     position: relative;
     &::after {
@@ -322,9 +258,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
       transform: translateY(-50%);
       width: 100%;
     }
-```
-
-```
 }
 ```
 
@@ -332,9 +265,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 .ratio-box{
-```
-
-```
     &::after {
       content: "";
       display: block;
@@ -345,9 +275,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
       width: 100%;
       object-fit: cover;
     }
-```
-
-```
 }
 ```
 
@@ -359,15 +286,9 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <a href="...">
-```
-
-```
   <a href="...">
 	...
   </a>
-```
-
-```
 </a>
 ```
 
@@ -430,15 +351,9 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <ul class="nav">
-```
-
-```
   <li class="nav-item">
     <a class="nav-link active" href="#">Active</a>
   </li>
-```
-
-```
 </ul>
 ```
 
@@ -454,11 +369,8 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <div class="block">
-```
-
-```
-      ...
-      <span class="block__elem"></span>
+	  ...
+	  <span class="block__elem"></span>
  </div>
 ```
 
@@ -476,9 +388,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <div class="block">
-```
-
-```
 	  ...
 	  <span class="block__elem"></span>
  </div>
@@ -496,9 +405,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 .block .block__elem { color: #042; }
-```
-
-```
     div.block__elem { color: #042; }
 ```
 
@@ -522,9 +428,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <div class="block block_mod">...</div>
-```
-
-```
     <div class="block block_size-big
         block_shadow_yes">...</div>
 ```
@@ -561,16 +464,10 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <form class="form form_theme_xmas form_simple">
-```
-
-```
   <input class="form__input" type="text" />
   <input
     class="form__submit form__submit_disabled"
     type="submit" />
-```
-
-```
 </form>
 ```
 
@@ -593,18 +490,12 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 <header class="youtube-header">
-```
-
-```
   <img class="youtube-header__logo"/>
   <div class="youtube-header__search"></div>
   <ul class="youtube-header__list">
     <li class="youtube-header__item></li>
     <li class="youtube-header__item></li>
  </ul>
-```
-
-```
 </header>
 ```
 
@@ -612,9 +503,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
 
 ```
 .youtube-header {
-```
-
-```
   // rules
   &__logo {
     // rules
@@ -628,9 +516,6 @@ Jekyll 有個爛的點就是他的 plugin 都是要用猜的去寫
   &__item {
     // rules
   }
-```
-
-```
 }
 ```
 
@@ -664,19 +549,11 @@ elem1 和 elem2 相對於 block
 
 ```
 <form class="search-form">
-```
-
-```
     <div class="search-form__content">
         <input class="search-form__input">
-```
 
-```
         <button class="search-form__button">Search</button>
     </div>
-```
-
-```
 </form>
 ```
 
@@ -686,19 +563,11 @@ elem1 和 elem2 相對於 block
 
 ```
 <form class="search-form">
-```
-
-```
     <div class="search-form__content">
         <input class="search-form__content-input">
-```
 
-```
         <button class="search-form__content-button">Search</button>
     </div>
-```
-
-```
 </form>
 ```
 
@@ -710,16 +579,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="blocka">
-```
-
-```
 	<div class="blocka__blockb">
     	<div class="blocka__blockb__elementb>
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -727,16 +590,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="blocka">
-```
-
-```
 	<div class="blocka__elementa blockb">
     	<div class="blockb__elementb>
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -746,16 +603,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="blocka">
-```
-
-```
 	<div class="blockb">
     	<div class="blockb__elementb>
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -767,16 +618,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="product-container>
-```
-
-```
     <div class="product>
         <div class="product__content">
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -784,16 +629,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="product>
-```
-
-```
     <div class="product__inner>
         <div class="product__content">
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -803,16 +642,10 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="product-container>
-```
-
-```
     <div class="product>
         <div class="product__content">
         </div>
     </div>
-```
-
-```
 </div>
 ```
 
@@ -829,23 +662,11 @@ elem1 和 elem2 相對於 block
 ```
 .button_hovered .button__text
 {
-```
-
-```
   text-decoration: underline;
-```
-
-```
 }
 .button_theme_islands .button__text
 {
-```
-
-```
   line-height: 1.5;
-```
-
-```
 }
 ```
 
@@ -857,15 +678,9 @@ elem1 和 elem2 相對於 block
 
 ```
 .block{
-```
-
-```
 	.block__element{
     	...
     }
-```
-
-```
 }
 ```
 
@@ -873,15 +688,9 @@ elem1 和 elem2 相對於 block
 
 ```
 .block{
-```
-
-```
 	@at-root #{&}__element{
     	...
     }
-```
-
-```
 }
 ```
 
@@ -889,22 +698,10 @@ elem1 和 elem2 相對於 block
 
 ```
 .block{
-```
-
-```
 	...
-```
-
-```
 }
 .block__element{
-```
-
-```
     ...
-```
-
-```
 }
 ```
 
@@ -929,18 +726,12 @@ elem1 和 elem2 相對於 block
 
 ```
 .button {
-```
-
-```
 	.button_active{
     	...
     }
     .button_theme_islands{
     	...
     }
-```
-
-```
 }
 ```
 
@@ -955,13 +746,7 @@ elem1 和 elem2 相對於 block
 
 ```
 .index-page-button{
-```
-
-```
 	...
-```
-
-```
 }
 ```
 
@@ -984,9 +769,7 @@ elem1 和 elem2 相對於 block
 ```
 // component (button)
 @import "component";
-```
 
-```
 // Specific page(index)
 @import "index";
 ```
@@ -999,33 +782,15 @@ elem1 和 elem2 相對於 block
 
 ```
 <div class="content">
-```
-
-```
   ... <!-- the user’s text -->
-```
-
-```
 </div>
 CSS rules:
 .content a {
-```
-
-```
   ...
-```
-
-```
 }
 .content p {
-```
-
-```
   font-family: Arial, sans-serif;
   text-align: center;
-```
-
-```
 }
 ```
 
@@ -1035,15 +800,9 @@ CSS rules:
 
 ```
 <header>
-```
-
-```
   <a href="/">
     <img src="img.logo.png" alt="Logo">
   </a>
-```
-
-```
 </header>
 ```
 
@@ -1051,15 +810,9 @@ CSS rules:
 
 ```
 header{
-```
-
-```
 	a{
     	...
     }
-```
-
-```
 }
 ```
 
@@ -1095,9 +848,6 @@ HTML 雖然有 [semantic elements](https://www.w3schools.com/html/html5_semantic
 
 ```
 <header class="navber">
-```
-
-```
     <div class="navbar-menu">
         <div class="navbar-menu-item>
         	<div class="navbar-menu-item-submenu">
@@ -1106,9 +856,6 @@ HTML 雖然有 [semantic elements](https://www.w3schools.com/html/html5_semantic
             </div>
         </div>
     </div>
-```
-
-```
 </header>
 ```
 
@@ -1116,9 +863,6 @@ HTML 雖然有 [semantic elements](https://www.w3schools.com/html/html5_semantic
 
 ```
 <header class="navber">
-```
-
-```
     <div class="navbar-menu">
         <div class="navbar-item>
         	<div class="navbar-submenu">
@@ -1127,9 +871,6 @@ HTML 雖然有 [semantic elements](https://www.w3schools.com/html/html5_semantic
             </div>
         </div>
     </div>
-```
-
-```
 </header>
 ```
 

@@ -53,15 +53,11 @@ passenger 和 apache 整合
 ```
 sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 561F9B9CAC40B2F7
 sudo apt-get install -y apt-transport-https ca-certificates
-```
 
-```
 # Add our APT repository
 sudo sh -c 'echo deb https://oss-binaries.phusionpassenger.com/apt/passenger zesty main > /etc/apt/sources.list.d/passenger.list'
 sudo apt-get update
-```
 
-```
 # Install Passenger + Nginx
 sudo apt-get install -y nginx-extras passenger
 ```
@@ -190,9 +186,6 @@ passenger-config about ruby-command
 
 ```
 passenger-config was invoked through the following Ruby interpreter:
-```
-
-```
   Command: /home/deploy/.rvm/gems/ruby-2.4.0/wrappers/ruby
   Version: ruby 2.4.0p0 (2016-12-24 revision 57164) [x86_64-linux]
   To use in Apache: PassengerRuby /home/deploy/.rvm/gems/ruby-2.4.0/wrappers/ruby
@@ -233,9 +226,6 @@ rails new myapp --webpack=react
 
 ```
 production:
-```
-
-```
   secret_key_base: d7913c3e87fadd4312ee1c5c1b13320caeecc72548f20b9122e2a1bf9ccdf0e9ecb86675168e578b5b3e960a81daa967c0081f69b082eb0c0e5df4b5810d71a9
 ```
 
@@ -243,28 +233,19 @@ production:
 
 ```
 server {
-```
 
-```
         # SSL configuration
         #
         listen 443 ssl http2 default_server;
         listen [::]:443 ssl http2 default_server;
         include snippets/ssl-bamboofox.nctucs.net.conf;
         include snippets/ssl-params.conf;
-```
 
-```
         # Add these three lines
-```
 
-```
         passenger_enabled on;
         server_name bamboofox.nctucs.net;
         root /home/deploy/myapp/public;
-```
-
-```
 }
 ```
 

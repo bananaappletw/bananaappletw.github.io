@@ -201,7 +201,11 @@
   margin-inline: auto;
   width: 100%;
   max-width: var(--hall);
-  padding-inline: clamp(22px, 6vw, 40px);
+  /* 16px on a phone, 40px from ~930px up. The phone gutter was 22px, and
+     every pixel of it came out of a line that was already short: measured
+     on real prose at 375px, the line held 36 characters. See typography.css
+     for the rest of that fix. */
+  padding-inline: clamp(16px, 4.3vw, 40px);
 }
 
 @utility measure {

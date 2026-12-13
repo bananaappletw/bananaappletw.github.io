@@ -16,13 +16,7 @@ Model 是 Material
 
 ```
 class Material < ApplicationRecord
-```
-
-```
   mount_uploader :attachment, AttachmentUploader
-```
-
-```
 end
 ```
 
@@ -57,13 +51,7 @@ Database 是使用 sqlite
 
 ```
 class Challenge < ApplicationRecord
-```
-
-```
   mount_uploaders :attachments, AttachmentUploader
-```
-
-```
 end
 ```
 
@@ -73,13 +61,7 @@ end
 challenge = Challenge.new()
 attachments = [ "magic", "gdb.txt" ]
 attachments.map! do | attachment |
-```
-
-```
   attachment = File.new(File.join("test/fixtures/files/",attachment))
-```
-
-```
 end
 challenge.attachments = attachments
 challenge.save!
