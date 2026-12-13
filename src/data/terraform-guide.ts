@@ -563,7 +563,7 @@ export const STEPS: Step[] = [
   {
     n: 3,
     title: "Read the plan",
-    lead: "Add a tag to the network and run `terraform plan` again. Nothing is created: the object exists, and the API can change a tag in place. The plan's symbols show this difference, and reading them is most of the skill.",
+    lead: "Add a tag to the network and run `terraform plan` again. Nothing is created: the object exists, and the API can change a tag in place. The plan's symbols show this difference.",
     keywords: [
       {
         word: "+",
@@ -1026,7 +1026,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "terraform plan -refresh-only",
-        what: "Show what drifted and change nothing. Safe to run first thing Monday.",
+        what: "Show what drifted and change nothing. Safe to run at any time.",
       },
       {
         word: "import",

@@ -141,7 +141,7 @@ export const HOSTS: Host[] = [
     role: "a different distribution, waiting for a free fork",
     groups: ["webservers", "prod", "all"],
     about:
-      "Debian, in a group written for Red Hat. Two things follow. First, `package` picks apt instead of dnf, so the same task builds a different program. Second, the firewall task is skipped because of a fact, and that decision is made on the control node, so no connection is opened at all. web3 also has no fork of its own, so it starts every task late and the whole play waits for it.",
+      "Debian, in a group written for Red Hat. Two things follow. First, `package` picks apt instead of dnf, so the same task builds a different program. Second, a fact makes the firewall task skip, and the control node decides that, so no connection is opened. web3 also has no fork of its own, so it starts every task late and the play waits for it.",
     python: "/usr/bin/python3.12",
     facts: [
       { key: "ansible_facts.distribution", value: "Ubuntu" },
@@ -412,7 +412,7 @@ export const TASKS: Task[] = [
     name: "Gathering Facts",
     module: "ansible.builtin.setup",
     summary:
-      "A task you did not write. Unless you set `gather_facts: false`, every play starts by running `setup`, the biggest module in Ansible, on every host to collect a few hundred facts. Most plays use none of them. In a fast run this is often the slowest part.",
+      "A task you did not write. Unless you set `gather_facts: false`, every play starts by running `setup` on every host to collect facts. Most plays use none of them. In a fast run this is often the slowest part.",
     yaml: ["    # implicit: gather_facts"],
     hosts: ["web1", "web2", "web3"],
   },
@@ -841,7 +841,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         where: "wire",
         summary:
           verdict === "changed"
-            ? "The package manager's transaction summary. `changed` comes from what it actually did, not from the task running."
+            ? "The package manager's transaction summary. `changed` comes from what it did, not from the task running."
             : "A resolved version and nothing else. The module checked, found the assertion already true and stopped.",
         lines:
           verdict === "changed"
@@ -1060,7 +1060,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
             name: "Verdict",
             where: "control",
             summary:
-              "A skipped host stays in the play and in the recap; it just did nothing. The next task includes it again.",
+              "A skipped host stays in the play and in the recap; it did nothing. The next task includes it again.",
             lines: [
               { text: `"skipped": true` },
               {
@@ -1627,7 +1627,7 @@ export const PRECEDENCE: { n: number; what: string; note?: string }[] = [
   {
     n: 1,
     what: "command line values",
-    note: "`-u deploy`, `-b`: command-line options, not really variables",
+    note: "`-u deploy`, `-b`: command-line options rather than variables",
   },
   {
     n: 2,

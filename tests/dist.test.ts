@@ -472,12 +472,12 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Action plugins",
-      "ACTION plugins (what package and template really are), which work",
+      "ACTION plugins, such as package and template",
       "A PLUGIN runs on the control node and extends Ansible",
     ],
     [
       "Filter, test and lookup plugins",
-      "filter, test and lookup plugins in templates",
+      "Filter, test and lookup plugins run in templates",
       "A Jinja filter",
     ],
     [
@@ -632,7 +632,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "set_fact outlives the play",
-      "It lasts for the rest of the run, not just the play",
+      "It lasts for the rest of the run, not only the play",
     ],
     [
       "cacheable facts",
@@ -642,7 +642,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ["not every state is idempotent", "always act and always report"],
     [
       "rescued and ignored in the recap",
-      "the host just stays in the play",
+      "the host stays in the play",
       "rescued=0",
     ],
     [
@@ -772,8 +772,8 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "callback plugins produce the output",
-      "and a CALLBACK plugin, which prints every line of output on this page",
-      "a CALLBACK plugin",
+      "A CALLBACK plugin prints every line of output on this page",
+      "A CALLBACK plugin",
     ],
     [
       "stdout_callback can be changed",
@@ -850,8 +850,8 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Callback plugins",
-      "and a CALLBACK plugin, which prints every line of output on this page",
-      "a CALLBACK plugin",
+      "A CALLBACK plugin prints every line of output on this page",
+      "A CALLBACK plugin",
     ],
     ["Modules", "A module is one unit of work", "ansible.builtin.ping"],
     [
@@ -948,8 +948,8 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ["managed node", "Ansible only needs SSH and Python there"],
     ["inventory", "The file that lists your machines and their names"],
     ["playbook", "Now put it in a file, a PLAYBOOK"],
-    ["play", "a play is a group of hosts plus a list of tasks"],
-    ["task", "a task is one module with its arguments"],
+    ["play", "A play is a group of hosts and a list of tasks"],
+    ["task", "A task is one module with its arguments"],
     ["module", "A module is one unit of work"],
     ["plugin", "A PLUGIN runs on the control node and extends Ansible"],
     ["collection", "The module's full name: namespace, collection, module"],
@@ -1797,7 +1797,7 @@ describe("/network covers the stack a request crosses", () => {
     ],
     [
       "ARP · request and reply (RFC 826)",
-      "it shouts the question at every machine on the segment",
+      "it broadcasts the question to every machine on the segment",
       "who-has 192.168.1.1 tell 192.168.1.42",
     ],
     [

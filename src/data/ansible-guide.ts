@@ -341,7 +341,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "plugins",
-        what: "A module runs on the target. A PLUGIN runs on the control node and extends Ansible. This page uses several: ACTION plugins (what `package` and `template` really are), which work locally before any module is sent; filter, test and lookup plugins in templates; inventory plugins that build the host list; connection and strategy plugins; and a CALLBACK plugin, which prints every line of output on this page. `ansible-doc -t lookup -l` lists one kind.",
+        what: "A module runs on the target. A PLUGIN runs on the control node and extends Ansible. This page uses several kinds. ACTION plugins, such as `package` and `template`, work locally before any module is sent. Filter, test and lookup plugins run in templates. Inventory plugins build the host list. Connection and strategy plugins decide how hosts are reached and in what order. A CALLBACK plugin prints every line of output on this page. `ansible-doc -t lookup -l` lists one kind.",
       },
       {
         word: "-b",
@@ -361,7 +361,7 @@ export const STEPS: Step[] = [
   {
     n: 3,
     title: "Write it down",
-    lead: "Now put it in a file, a PLAYBOOK. A playbook is a list of plays; a play is a group of hosts plus a list of tasks; a task is one module with its arguments, the same as the command line above.",
+    lead: "Now put it in a file, a PLAYBOOK. A playbook is a list of plays. A play is a group of hosts and a list of tasks. A task is one module with its arguments, as on the command line above.",
     shell: [
       {
         text: "ansible-playbook -i inventory/hosts.ini site.yml --limit web1",
@@ -641,7 +641,7 @@ export const STEPS: Step[] = [
         word: "set_fact",
         what: "Creates a variable during the run from values you already have. `register` captures a module's result; `set_fact` computes a value.",
         without:
-          "It lasts for the rest of the run, not just the play: it is stored in the host's facts, so later plays see it. `cacheable: true` also stores it in the fact cache for the next run. It ranks near the top of precedence, above almost anything set in a file.",
+          "It lasts for the rest of the run, not only the play: it is stored in the host's facts, so later plays see it. `cacheable: true` also stores it in the fact cache for the next run. It ranks near the top of precedence, above almost anything set in a file.",
       },
     ],
     insets: [
@@ -1237,7 +1237,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "ignore_errors: true",
-        what: "Continue even if this task fails. The task still shows `failed`; the host just stays in the play.",
+        what: "Continue even if this task fails. The task still shows `failed`; the host stays in the play.",
         without:
           "Use `failed_when` first. `ignore_errors` hides every failure, including ones you need to see.",
       },

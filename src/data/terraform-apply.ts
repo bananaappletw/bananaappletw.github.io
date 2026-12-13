@@ -816,7 +816,7 @@ export const LAYOUT: { path: string; depth: number; note: string }[] = [
   {
     path: "terraform.tfstate",
     depth: 0,
-    note: "local state. Fine alone, wrong for a team, and full of secrets either way",
+    note: "local state: enough for one person, not for a team, and it holds secrets either way",
   },
   {
     path: "modules/",

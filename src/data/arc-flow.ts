@@ -410,7 +410,7 @@ export const BOOTS = [
   {
     s: 50,
     name: "image pulled",
-    what: "Every pod lands on a node that has to pull the runner image first — what a cluster autoscaler gives you after a quiet night.",
+    what: "Every pod lands on a node that must pull the runner image first, as on a node a cluster autoscaler has just added.",
   },
 ];
 

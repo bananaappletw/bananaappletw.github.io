@@ -251,10 +251,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     o("plain", " 3  62.115.49.165   11.2 ms"),
     o("plain", " 4  * * *"),
     o("plain", " 5  93.184.216.34   23.7 ms"),
-    o(
-      "note",
-      "hop 4 answers nothing and forwards fine; a router may decline to speak for itself",
-    ),
+    o("note", "hop 4 forwards traffic but does not reply to traceroute"),
   ],
   7: [
     o("sent", "$ ss -tnp"),
@@ -311,7 +308,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     o("plain", "    Verify return code: 0 (ok)"),
     o(
       "note",
-      "the certificate proves the name. the key exchange keeps the bytes private. they are two different promises",
+      "the certificate proves the name; the key exchange keeps the bytes private",
     ),
   ],
   10: [
@@ -356,7 +353,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     ),
     o(
       "note",
-      "two machines, one public address, two rows. the port number is the whole of the difference",
+      "two machines, one public address, two rows: only the port number differs",
     ),
     o(
       "note",
@@ -403,7 +400,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     o("recv", "502"),
     o(
       "note",
-      "the last one is not a network failure at all. everything worked, and the far end said so",
+      "the last one is not a network failure: every layer worked and the server reported an error",
     ),
   ],
   14: [
@@ -418,7 +415,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     o("plain", "  tcp          47 ms   one round trip to the server"),
     o("plain", "  tls          51 ms   one more, for TLS 1.3"),
     o("plain", "  first byte   73 ms   the request out, the answer back"),
-    o("plain", "  the page      3 ms   actually moving the bytes"),
+    o("plain", "  the page      3 ms   moving the bytes"),
     o(
       "note",
       "four round trips before one byte of HTML. the simulation below draws them",
@@ -467,12 +464,12 @@ export const STEPS: Step[] = [
   {
     n: 1,
     title: "One name",
-    lead: "You type `example.com` and press return. That is not an address: it does not say which cable, which machine or which program. The server has never heard of you. This page covers how that gap is closed, and nearly all of it happens before the first byte of the page comes back.",
+    lead: "You type `example.com` and press return. That is not an address: it does not say which cable, which machine or which program. This page covers how that gap is closed, and nearly all of it happens before the first byte of the page comes back.",
     keywords: [
       {
         word: "the stack",
         idea: true,
-        what: "Four or five layers, each solving one problem and passing the rest down. It grew piece by piece rather than being designed at once.",
+        what: "Four or five layers, each solving one problem and passing the rest down.",
       },
       {
         word: "encapsulation",
@@ -486,7 +483,7 @@ export const STEPS: Step[] = [
   {
     n: 2,
     title: "The URL, taken apart",
-    lead: "Before anything is sent, the browser splits the URL into parts, and a different layer handles each. Two parts never leave the laptop. Knowing which is which turns a failure from a guess into a reading.",
+    lead: "Before anything is sent, the browser splits the URL into parts, and a different layer handles each. Two parts never leave the laptop. When a part fails, its layer says where to look.",
     keywords: [
       {
         word: "https",
@@ -560,7 +557,7 @@ export const STEPS: Step[] = [
       {
         word: "a broadcast domain",
         idea: true,
-        what: "Everything one frame can reach without a router. A switch extends it; a router ends it. Diagrams that draw the house as a cloud hide this boundary.",
+        what: "Everything one frame can reach without a router. A switch extends it; a router ends it.",
       },
     ],
     insets: [
@@ -583,7 +580,7 @@ export const STEPS: Step[] = [
   {
     n: 4,
     title: "ARP · who has 192.168.1.1?",
-    lead: "The frame must go to the router, but the laptop only knows the router's IP address, and Ethernet carries MACs. So it shouts the question at every machine on the segment and waits for the owner to answer.",
+    lead: "The frame must go to the router, but the laptop only knows the router's IP address, and Ethernet carries MACs. So it broadcasts the question to every machine on the segment and waits for the owner to answer.",
     shell: [
       {
         text: "$ ip neigh",
@@ -626,7 +623,7 @@ export const STEPS: Step[] = [
           "  port  MAC                 learned from",
           "  1     a4:83:e7:1c:9d:40   the laptop's ARP request",
           "  3     f0:9f:c2:11:aa:01   the router's reply",
-          "  4     —                   the printer has never spoken",
+          "  4     —                   the printer has sent nothing yet",
         ],
         note: "A switch learns from source addresses alone, so it never learns a machine that stays silent. Frames for the printer are flooded out of every port until it sends something.",
       },
@@ -1074,7 +1071,7 @@ export const STEPS: Step[] = [
       },
       {
         word: "curl: (28)",
-        what: "Timed out. The SYN went out and nothing came back: a firewall dropped it, or the route leads nowhere. Silence is deliberate in a way a refusal is not.",
+        what: "Timed out. The SYN went out and nothing came back: a firewall dropped it, or the route leads nowhere.",
         without:
           "Refused in milliseconds means you reached the far end. Timed out after seconds means you cannot tell whether you reached anything.",
       },

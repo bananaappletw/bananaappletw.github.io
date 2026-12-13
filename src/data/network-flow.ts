@@ -185,7 +185,7 @@ export const NODES: Node[] = [
     role: "another customer on the same street",
     reads: "layers 2–4",
     about:
-      "Another home router, doing the same job for its house: one public address and a NAT table. The ISP treats it like yours. The internet scales because devices in the middle know nothing about the devices at the ends.",
+      "Another home router, doing the same job for its house: one public address and a NAT table. The ISP treats it like yours.",
     ifaces: [
       {
         name: "br-lan",
@@ -204,7 +204,7 @@ export const NODES: Node[] = [
     role: "somebody else, loading the same site",
     reads: "all seven",
     about:
-      "Not yours, shown for two reasons: the cable to the street is shared, so your packets and theirs take turns on it; and the server holds two connections at once, told apart only by address and port.",
+      "Not yours. It is shown because the cable to the street is shared, so your packets and theirs take turns on it, and because the server then holds two connections, told apart only by address and port.",
     ifaces: [
       {
         name: "wlan0",
@@ -425,7 +425,7 @@ const ethernet = (
       name: "EtherType",
       value: type === "IPv4" ? "0x0800 · IPv4" : "0x0806 · ARP",
       bytes: u16(type === "IPv4" ? 0x0800 : 0x0806),
-      note: "What the next header is. Without it the rest is just bytes.",
+      note: "What the next header is. Without it the receiver cannot parse the rest.",
     },
   ],
 });
@@ -541,7 +541,7 @@ const ipv4 = (
         name: "Header checksum",
         value: `0x${sum.toString(16).padStart(4, "0")}`,
         bytes: u16(sum),
-        note: "Covers this header only. It is recomputed at every hop, because the TTL just changed.",
+        note: "Covers this header only. It is recomputed at every hop, because the TTL changed.",
       },
       { name: "Source address", value: src, bytes: ip(src) },
       { name: "Destination address", value: dst, bytes: ip(dst) },
@@ -695,7 +695,7 @@ const tcp = (
       name: "Window",
       value: `${window} bytes`,
       bytes: u16(window),
-      note: "How much more this side can receive before it hears back. Flow control is this one number.",
+      note: "How much more this side can receive before it hears back. This number is TCP's flow control.",
     },
     {
       name: "Checksum",
@@ -783,7 +783,7 @@ const dnsAnswer = (id: number, host: string, addr: string): LayerBlock => ({
       name: "Answer: name",
       value: "pointer to the question's name",
       bytes: u16(0xc00c),
-      note: "A pointer back to the name instead of repeating it. DNS was designed when every byte cost something.",
+      note: "A pointer back to the name instead of repeating it, to save bytes.",
     },
     {
       name: "Answer: type · class",
@@ -883,7 +883,7 @@ const httpGet = (host: string, path: string): LayerBlock => {
         name: "Host",
         value: host,
         bytes: ascii(`Host: ${host}\r\n`),
-        note: "The same name as the TLS extension, repeated inside the encryption. One address, many sites.",
+        note: "The same name as the TLS extension, repeated inside the encryption.",
       },
       {
         name: "User-Agent",
