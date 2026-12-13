@@ -221,6 +221,14 @@ Thirteen faces were measured the same way. Alegreya runs **1.49:1**, the lowest 
 
 **The check to run before adopting any face here:** thin stroke, in CSS pixels, at the size that gives the intended x-height. Under 1.0px it will not hold on `--ground`. Contrast alone is not the test and neither is x-height alone; it is the two together, resolved into pixels.
 
+**Chinese: Noto Serif TC, second in the stack.** Thirteen posts are Traditional Chinese, and Alegreya has no Han glyphs, so until 13 December 2026 their text fell to whatever the reader's system called `serif` — usually a sans such as Microsoft JhengHei beside Alegreya's Latin. Noto Serif TC (思源宋體) is a Ming face, the Han counterpart of the book register Alegreya carries, and is the usual pick for long Chinese reading on screen.
+
+- **Order is the whole trick.** `--font-display` and `--font-body` are composed in `global.css` as Alegreya, then Noto Serif TC, then Palatino, Georgia, `serif`. Alegreya is registered with **no fallbacks**, because a generic family ends the search: browsers resolve `serif` per script, so it always has a Han glyph and Noto would never be reached. Noto must come second, not first — Google's most common slice carries basic Latin, and first it would set every English word in Noto.
+- **Cost on English pages is zero.** Google slices the face into ~100 woff2 files by `unicode-range`; a page fetches only the slices for characters it holds. A Chinese post loads about 14.
+- **Chinese posts are found by counting, not by frontmatter.** `src/utils/postLang.ts` compares Han characters against Latin words with code stripped, and tags the post's gate and article `lang="zh-Hant"`. The split is clean: every Chinese post is above 0.6 Han, every English post is at 0.
+- **`:lang(zh)` re-solves the prose for Han** (`typography.css`): line-height 1.85 against Latin's 1.65, since a Han character is a full em square with no ascenders or descenders to open the line; tracking 0.02em; and a measure of 34em — 33 characters, inside the 30–40 that Chinese long-form reads best at, where 52ch gave 27. Size is unchanged.
+- `nctu.astro` names its own CJK stack for the projector laptop and uses `--font-alegreya-body` directly, ending in the webfont Noto, because the site stack's generic `serif` would stop the search before its Japanese faces.
+
 **One place the family is spelled out, and it does not fail loudly.** Mermaid
 takes a family _name_, not a custom property, so `Mermaid.astro` carries the
 literal string. It has gone stale twice now: Cinzel in August 2026, Cardo in

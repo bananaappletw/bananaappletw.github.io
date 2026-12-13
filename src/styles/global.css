@@ -15,8 +15,6 @@
   --color-torch-dim: var(--torch-dim);
   --color-arcane: var(--arcane);
   --color-blood: var(--blood);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
   --font-mono: var(--font-google-sans-code);
 }
 
@@ -24,6 +22,13 @@
 
 @layer base {
   :root {
+    /* The two families every rule reads. Alegreya first, so Latin is always
+       Alegreya; Noto Serif TC second, for the Han characters Alegreya lacks;
+       its own fallbacks (Palatino, Georgia, serif) close the stack. See the
+       Noto entry in astro.config.ts for why Alegreya carries no fallbacks. */
+    --font-display: var(--font-alegreya-display), var(--font-noto-serif-tc);
+    --font-body: var(--font-alegreya-body), var(--font-noto-serif-tc);
+
     /* Content width, and the width the atmosphere is built around —
        `app-layout` and `.air` both read it so they cannot drift. The
        reading measure does NOT follow it: see typography.css.

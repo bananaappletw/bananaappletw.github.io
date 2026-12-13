@@ -75,10 +75,11 @@ const tocTitle = (slide: (typeof slides)[number], label: string) => {
     <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
     <title>2026 陽明交大資訊系友日 ＠ 東京</title>
     <Font
-      cssVariable="--font-display"
+      cssVariable="--font-alegreya-display"
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}
     />
-    <Font cssVariable="--font-body" />
+    <Font cssVariable="--font-alegreya-body" />
+    <Font cssVariable="--font-noto-serif-tc" />
 
     <!--
       Same contract as Layout.astro: localStorage decides, hollowed is the
@@ -298,11 +299,16 @@ const tocTitle = (slide: (typeof slides)[number], label: string) => {
            choice to whatever the projector laptop happens to have first. The
            Japanese faces come after the Traditional Chinese ones and before
            the generic serif: the questions contain kanji a TC face does not
-           ship (区 in 中野区), which otherwise lands on tofu. */
+           ship (区 in 中野区), which otherwise lands on tofu.
+
+           Alegreya alone here, not the site's --font-body: that stack ends in
+           the generic serif, which would stop the search before the Japanese
+           faces. The site's webfont Noto Serif TC closes the list instead,
+           for a laptop with none of the local faces installed. */
         font-family:
-          var(--font-body), "Noto Serif TC", "Source Han Serif TC",
+          var(--font-alegreya-body), "Noto Serif TC", "Source Han Serif TC",
           "PingFang TC", "Microsoft JhengHei", "Hiragino Mincho ProN",
-          "Yu Mincho", "Noto Serif JP", serif;
+          "Yu Mincho", "Noto Serif JP", var(--font-noto-serif-tc);
         font-size: min(2.5vw, 4.4vh);
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;

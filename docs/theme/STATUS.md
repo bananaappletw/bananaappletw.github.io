@@ -1,6 +1,6 @@
 # Torchlight — status and handoff
 
-**Last updated:** 27 August 2026
+**Last updated:** 13 December 2026
 **Branch:** `main` — work goes straight to `main` and a push is the deploy.
 **State:** **released and live** at <https://bananaappletw.github.io/>. The
 direction is settled: B — Ash (§1).
@@ -88,6 +88,7 @@ Each of these was reached the hard way. Reasons are in `design.md`; summarised s
 6. **The roguelike/terminal direction was considered and declined** (`design.md` §14). The escape hatch, if ever wanted, is a single `>` for "read more".
 7. **One family, no capitals.** Cardo sets everything — display and body. Cinzel was the obvious pick (Dark Souls uses Optimus Princeps, and Cinzel is the closest OFL relative) and it was wrong: it is a capitals face whose lowercase sprawls, which forced every title into small caps to hide it. Nothing on the site is set in capitals now, because capitals are slower to read. See `design.md` §5 for the full history.
 8. **Check the weights a face actually ships.** Asking for a weight a family does not have gets you a synthesised fake bold — and breaks the build outright, because `ogTemplate.ts` resolves fonts _by weight_. That generator names its families by role rather than by typeface for the same reason.
+9. **Chinese posts get Noto Serif TC and their own spacing** (13 December 2026). Alegreya stays for all Latin. The stack order and why Alegreya carries no fallbacks are in `design.md` §5 — read that before touching any `fallbacks:` in `astro.config.ts`.
 
 ---
 

@@ -15,6 +15,7 @@ import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import Mermaid from "@/components/Mermaid.astro";
 import config from "@/config";
+import { postLang } from "@/utils/postLang";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
@@ -72,6 +73,7 @@ const {
 } = post.data;
 
 const { Content } = await render(post);
+const lang = postLang(post.body ?? "");
 
 let ogImageUrl: string | undefined;
 
@@ -111,7 +113,7 @@ const ogImage = ogImageUrl
       /* The gate: tall and mostly empty. Title first — metadata follows
         what it describes, rather than an eyebrow above it. */
     }
-    <section class="gate">
+    <section class="gate" {lang}>
       <h1
         style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
       >
@@ -129,7 +131,7 @@ const ogImage = ogImageUrl
       /* No rule here: the gate's clearance separates them, and Ash says
         that once is enough. */
     }
-    <article id="article" class="app-prose">
+    <article id="article" class="app-prose" {lang}>
       <Content />
     </article>
 

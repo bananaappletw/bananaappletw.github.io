@@ -262,4 +262,28 @@
     font-size: clamp(20.5px, 0.62vw + 18.19px, 24.5px);
     line-height: 1.72;
   }
+
+  /* Chinese prose. Every Han character is a full em square with no ascenders
+     or descenders to open the line, so the Latin 1.65 reads cramped; 1.85 is
+     the band Chinese reading sites settle in. A light 0.02em track stops the
+     squares touching. The measure is re-solved in em, because ch is
+     Alegreya's zero and says nothing about a Han character: 34em at that
+     tracking is 33 characters, inside the 30-40 that Chinese long-form
+     reads best at, where 52ch gave 27. Size is unchanged — 19.5-20.5px of
+     Noto Serif TC is a comfortable body for Han, and English words inside
+     these posts stay matched to the English posts. */
+  .app-prose:lang(zh) {
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    max-width: 34em;
+  }
+
+  .app-prose:lang(zh) > p:first-of-type {
+    line-height: 1.85;
+  }
+
+  /* Code is Latin and monospaced; tracking would break its columns. */
+  .app-prose:lang(zh) :is(pre, code) {
+    letter-spacing: 0;
+  }
 }
