@@ -780,7 +780,10 @@ const payload = {
                 : null}
 
               {step.takeaway ? (
-                <p class="gstep-lead gstep-end" set:html={ticks(step.takeaway)} />
+                <p
+                  class="gstep-lead gstep-end"
+                  set:html={ticks(step.takeaway)}
+                />
               ) : null}
             </li>
           );
