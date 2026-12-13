@@ -695,7 +695,7 @@ const tcp = (
       name: "Window",
       value: `${window} bytes`,
       bytes: u16(window),
-      note: "How much the sender is willing to receive before hearing back. Flow control is one number.",
+      note: "How much more this side can receive before it hears back. Flow control is this one number.",
     },
     {
       name: "Checksum",
@@ -717,8 +717,7 @@ const tcp = (
   return {
     osi: 4,
     name: "TCP",
-    summary:
-      "Turns a stream of separate packets into one ordered, acknowledged stream.",
+    summary: "Turns separate packets into one ordered, acknowledged stream.",
     fields,
   };
 };
@@ -872,13 +871,13 @@ const httpGet = (host: string, path: string): LayerBlock => {
     osi: 7,
     offWire: true,
     name: "HTTP request",
-    summary: "Text. The oldest and plainest thing in the stack.",
+    summary: "Plain text: a request line, headers and a blank line.",
     fields: [
       {
         name: "Request line",
         value: `GET ${path} HTTP/1.1`,
         bytes: ascii(text.split("\r\n")[0] + "\r\n"),
-        note: "A verb, a path and a version — the whole protocol in one line.",
+        note: "Method, path and version, on one line.",
       },
       {
         name: "Host",
@@ -896,7 +895,7 @@ const httpGet = (host: string, path: string): LayerBlock => {
         name: "End of headers",
         value: "a blank line",
         bytes: ascii("\r\n"),
-        note: "Two line endings in a row. That is the entire framing.",
+        note: "Two line endings in a row mark the end of the headers.",
       },
     ],
   };
@@ -939,7 +938,8 @@ const httpResponse = (): LayerBlock => ({
 const tlsApplicationData = (bytes: number, seed: number): LayerBlock => ({
   osi: 6,
   name: "TLS application data",
-  summary: "The record that carries encrypted bytes. This is all a tap sees.",
+  summary:
+    "The record that carries encrypted bytes. This is all an observer sees.",
   fields: [
     { name: "Record type", value: "23 · application data", bytes: u8(23) },
     {
@@ -1627,19 +1627,19 @@ export const PHASES: { id: Step["phase"]; name: string; blurb: string }[] = [
   {
     id: "connect",
     name: "Connect",
-    blurb: "three packets, and a stream exists",
+    blurb: "the TCP handshake",
   },
-  { id: "secure", name: "Secure", blurb: "agreeing on a key in the open" },
+  { id: "secure", name: "Secure", blurb: "agreeing on a key" },
   { id: "fetch", name: "Fetch", blurb: "the request, and the page" },
 ];
 
 /** The OSI column, top to bottom, with what each layer is for. */
 export const OSI = [
-  { n: 7, name: "Application", blurb: "HTTP, DNS — what the program means" },
-  { n: 6, name: "Presentation", blurb: "TLS — how it is encoded and sealed" },
-  { n: 5, name: "Session", blurb: "the handshake that sets up the seal" },
-  { n: 4, name: "Transport", blurb: "TCP, UDP — ports, order, delivery" },
-  { n: 3, name: "Network", blurb: "IP — the address at the far end" },
-  { n: 2, name: "Data link", blurb: "Ethernet — the address on this cable" },
+  { n: 7, name: "Application", blurb: "HTTP, DNS: what the program means" },
+  { n: 6, name: "Presentation", blurb: "TLS: how it is encoded and encrypted" },
+  { n: 5, name: "Session", blurb: "the handshake that sets up encryption" },
+  { n: 4, name: "Transport", blurb: "TCP, UDP: ports, order, delivery" },
+  { n: 3, name: "Network", blurb: "IP: the address at the far end" },
+  { n: 2, name: "Data link", blurb: "Ethernet: the address on this cable" },
   { n: 1, name: "Physical", blurb: "the bits, and the thing carrying them" },
 ] as const;

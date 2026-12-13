@@ -77,7 +77,7 @@ export const HOSTS: Host[] = [
     id: "control",
     name: "control node",
     fqdn: "laptop",
-    role: "where the playbook is, and all the thinking",
+    role: "holds the playbook and does all the work",
     groups: [],
     about:
       "This is the only machine with Ansible installed. It holds the inventory, resolves variables, renders templates, builds modules and reads replies. The managed hosts only receive finished Python and know nothing about the play. Nothing is installed on them for this, which is why Ansible is called agentless.",
@@ -138,7 +138,7 @@ export const HOSTS: Host[] = [
     id: "web3",
     name: "web3",
     fqdn: "web3.example.net",
-    role: "a different distribution, and the third fork",
+    role: "a different distribution, waiting for a free fork",
     groups: ["webservers", "prod", "all"],
     about:
       "Debian, in a group written for Red Hat. Two things follow. First, `package` picks apt instead of dnf, so the same task builds a different program. Second, the firewall task is skipped because of a fact, and that decision is made on the control node, so no connection is opened at all. web3 also has no fork of its own, so it starts every task late and the whole play waits for it.",
@@ -374,7 +374,7 @@ export const PLAYS: Play[] = [
     target: "webservers",
     hosts: ["web1", "web2", "web3"],
     summary:
-      "Three hosts, two forks, and the default linear strategy. So the play is a column of barriers, and each one takes as long as the slowest host in that row.",
+      "Three hosts, two forks, and the default linear strategy. Each task is a barrier and takes as long as the slowest host.",
     head: [
       { text: "- name: Web tier", part: "play" },
       { text: "  hosts: webservers", part: "play" },
@@ -412,7 +412,7 @@ export const TASKS: Task[] = [
     name: "Gathering Facts",
     module: "ansible.builtin.setup",
     summary:
-      "The task nobody writes. Unless you set `gather_facts: false`, every play starts by running the biggest module in Ansible on every host, to learn a few hundred facts about it. Most plays read none of them. In a fast run this is often the most expensive part.",
+      "A task you did not write. Unless you set `gather_facts: false`, every play starts by running `setup`, the biggest module in Ansible, on every host to collect a few hundred facts. Most plays use none of them. In a fast run this is often the slowest part.",
     yaml: ["    # implicit: gather_facts"],
     hosts: ["web1", "web2", "web3"],
   },
@@ -422,7 +422,7 @@ export const TASKS: Task[] = [
     name: "Install nginx",
     module: "ansible.builtin.package",
     summary:
-      "`package` is not a package manager. It reads `ansible_facts.pkg_mgr` and builds a different module for each host. web1 and web2 get dnf, web3 gets apt. One task, two programs.",
+      "`package` is not a package manager. It reads `ansible_facts.pkg_mgr` and builds a different module for each host: dnf for web1 and web2, apt for web3.",
     yaml: [
       "    - name: Install nginx",
       "      ansible.builtin.package:",
@@ -437,7 +437,7 @@ export const TASKS: Task[] = [
     name: "Write the site config",
     module: "ansible.builtin.template",
     summary:
-      "Jinja2 runs on the control node, never on the target. The host is sent a finished file and never knows a template existed. That is why `nginx_port` can be a variable at all, and why the host is asked for its checksum before anything is sent.",
+      "Jinja2 runs on the control node, never on the target; the host receives a finished file. So `nginx_port` can be a variable, and the host is asked for its current file's checksum before anything is sent.",
     yaml: [
       "    - name: Write the site config",
       "      ansible.builtin.template:",
@@ -472,7 +472,7 @@ export const TASKS: Task[] = [
     name: "Start nginx",
     module: "ansible.builtin.service",
     summary:
-      "Two separate checks in one task: running now, and running after a reboot. The module says `changed` if either one was not already true. That is how one verdict can hide two actions.",
+      "Two separate checks in one task: running now, and running after a reboot. The module reports `changed` if either was not already true, so one result can cover two actions.",
     yaml: [
       "    - name: Start nginx",
       "      ansible.builtin.service:",
@@ -489,7 +489,7 @@ export const TASKS: Task[] = [
     module: "ansible.builtin.service",
     handler: true,
     summary:
-      "Notified by two hosts during the play, and run once on each of them at the end of it — only on the hosts whose task actually changed. web3's config already matched, so web3 never notified and is not in this row.",
+      "Notified by two hosts during the play, and run once on each at the end, only on hosts whose task changed. web3's config already matched, so web3 is not in this row.",
     yaml: [
       "    - name: Reload nginx",
       "      ansible.builtin.service:",
@@ -514,7 +514,7 @@ export const TASKS: Task[] = [
     name: "Create the application database",
     module: "community.postgresql.postgresql_db",
     summary:
-      "Not `builtin` and not `posix`: a collection installed from Galaxy and pinned in `requirements.yml`. The full name is the whole addressing scheme — namespace, collection, module.",
+      "Not `builtin` or `posix`: a collection installed from Galaxy and pinned in `requirements.yml`. The full name is namespace, collection, module.",
     yaml: [
       "    - name: Create the application database",
       "      community.postgresql.postgresql_db:",
@@ -642,7 +642,7 @@ const transport = (
       name: "Build",
       where: "control",
       summary:
-        "The module's source, the Python it imports, and the finished arguments are zipped into one self-extracting script. Nothing is installed on the target. The program is the message.",
+        "The module's source, the Python it imports and the resolved arguments are zipped into one self-extracting script. Nothing is installed on the target.",
       lines: [
         {
           text: `AnsiballZ_${short}.py   ${kb.toFixed(1)} KB`,
@@ -759,7 +759,7 @@ for (const host of ["web1", "web2", "web3", "db1"] as HostId[]) {
         name: "Return",
         where: "wire",
         summary:
-          "One JSON object: around 170 top-level keys, most of them holding more. Every one becomes a variable you can use in any later task or template on this host.",
+          "One JSON object: about 170 top-level keys, many of them nested. Each becomes a variable for any later task or template on this host.",
         lines: [
           { text: `"ansible_facts": { … 174 keys … }` },
           ...h.facts.slice(0, 3).map(f => ({
@@ -818,7 +818,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
       {
         key: "state",
         raw: "present",
-        note: "`present`, not `latest`. `latest` is what makes a run non-idempotent.",
+        note: "`present`, not `latest`. `latest` makes a run non-idempotent.",
       },
     ],
     stages: [
@@ -841,7 +841,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         where: "wire",
         summary:
           verdict === "changed"
-            ? "The package manager's own transaction, summarised — and a `changed` that came from counting what it did, not from the task having run."
+            ? "The package manager's transaction summary. `changed` comes from what it actually did, not from the task running."
             : "A resolved version and nothing else. The module checked, found the assertion already true and stopped.",
         lines:
           verdict === "changed"
@@ -881,7 +881,7 @@ const TEMPLATE: Record<string, [Verdict, string, string, string | undefined]> =
     web2: [
       "changed",
       "8c2e71…",
-      "A file existed and its checksum differed — the port was still 80.",
+      "A file existed and its checksum differed: the port was still 80.",
       "Reload nginx",
     ],
     web3: [
@@ -916,13 +916,13 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         key: "port",
         raw: "{{ nginx_port }}",
         resolved: "8080",
-        note: "a play var — level 12 on the precedence ladder",
+        note: "a play var: level 12 in the precedence list",
       },
       {
         key: "server_name",
         raw: "{{ inventory_hostname }}",
         resolved: h.name,
-        note: "the inventory's name for the host — the alias, not `ansible_host` and not a fact",
+        note: "the inventory's name for the host: the alias, not `ansible_host` and not a fact",
       },
     ],
     stages: [
@@ -930,7 +930,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         name: "Render",
         where: "control",
         summary:
-          "The stage that explains the whole module. Jinja2 runs here, with this host's variables and facts, and produces bytes. The target never sees the template, the variables, or Jinja.",
+          "Jinja2 runs here, with this host's variables and facts, and produces bytes. The target never sees the template, the variables or Jinja.",
         lines: [
           { text: "site.conf.j2 + vars(web) + facts(host)" },
           ...RENDERED.map(text => ({
@@ -971,7 +971,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
               name: "Return",
               where: "wire" as const,
               summary:
-                "`template` reports as `copy`, because by the time anything reached the host, that is all it was.",
+                "`template` reports as `copy`, because the host only received a copy.",
               lines: [
                 { text: `"changed": true` },
                 { text: `"dest": "/etc/nginx/conf.d/site.conf"` },
@@ -1010,7 +1010,7 @@ const FIREWALL: Record<string, [Verdict, string]> = {
   web2: ["ok", "8080/tcp was already enabled in the public zone."],
   web3: [
     "skipped",
-    "Debian — the `when` was false, so no connection was opened.",
+    "Debian: the `when` was false, so no connection was opened.",
   ],
 };
 
@@ -1040,14 +1040,14 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
       {
         key: "immediate",
         raw: "true",
-        note: "and applied to the firewall running now. `permanent` alone edits the file and leaves the port shut — the module's classic trap, and the reason both appear here",
+        note: "and applied to the running firewall. `permanent` alone edits the file and leaves the port closed, a common mistake, so both are set",
       },
       { key: "state", raw: "enabled" },
       {
         key: "when",
         raw: 'ansible_facts.os_family == "RedHat"',
         resolved: String(!skipped),
-        note: "not a module argument — a gate, tested on the control node",
+        note: "not a module argument: a condition tested on the control node",
       },
     ],
     stages: skipped
@@ -1060,7 +1060,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
             name: "Verdict",
             where: "control",
             summary:
-              "A skipped host is still in the play and still in the recap. It simply did nothing. The next task will include it again.",
+              "A skipped host stays in the play and in the recap; it just did nothing. The next task includes it again.",
             lines: [
               { text: `"skipped": true` },
               {
@@ -1077,7 +1077,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
             where: "wire",
             summary:
               verdict === "changed"
-                ? "Both halves at once: `permanent` writes the zone file so the rule survives a reboot, `immediate` applies it to the firewall running now. `permanent` on its own is the classic trap — the file changes and the port stays shut until something reloads it."
+                ? "`permanent` writes the zone file so the rule survives a reboot; `immediate` applies it to the running firewall. With `permanent` alone the file changes but the port stays closed until a reload."
                 : "Queried, found, and left alone.",
             lines: [
               { text: `"changed": ${verdict === "changed"}` },
@@ -1114,10 +1114,10 @@ const SERVICE: Record<string, [Verdict, string, string]> = {
     "It was dead and disabled; now it is running and will come back after a reboot.",
     "started, enabled",
   ],
-  web2: ["ok", "Already running, already enabled — both assertions held.", "—"],
+  web2: ["ok", "Already running and enabled; both checks passed.", "—"],
   web3: [
     "changed",
-    "Running now; the enable was already true, and one half is enough.",
+    "Started now; it was already enabled, so one change was enough to report changed.",
     "started",
   ],
 };
@@ -1136,12 +1136,12 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
       {
         key: "state",
         raw: "started",
-        note: "running now — an assertion, not a command",
+        note: "running now: a state, not a command",
       },
       {
         key: "enabled",
         raw: "true",
-        note: "running after a reboot — a second, separate check",
+        note: "running after a reboot: a second, separate check",
       },
     ],
     stages: [
@@ -1150,7 +1150,7 @@ for (const host of ["web1", "web2", "web3"] as HostId[]) {
         name: "Return",
         where: "wire",
         summary:
-          "One `changed` covering two checks. The reply says which one moved; the recap does not. That is the honest limit of a one-word verdict.",
+          "One `changed` covers two checks. The reply says which one changed; the recap does not.",
         lines: [
           { text: `"changed": ${verdict === "changed"}` },
           { text: `"state": "started"` },
@@ -1194,7 +1194,7 @@ for (const host of ["web1", "web2"] as HostId[]) {
         name: "Flush",
         where: "control",
         summary:
-          "The play's tasks are over, so the notification queue is emptied. Handlers run in the order they were DEFINED, not the order they were notified, and once per host however many times it was notified.",
+          "The play's tasks are done, so queued handlers run. Handlers run in the order they are defined, not the order they were notified, and once per host however often they were notified.",
         lines: [
           { text: "RUNNING HANDLER [Reload nginx]" },
           {
@@ -1249,7 +1249,7 @@ push({
       name: "Build",
       where: "control",
       summary:
-        "A collection module, so the Python comes from `~/.ansible/collections` rather than the Ansible package. It also needs psycopg2 on the TARGET, which is the usual first failure with any database module.",
+        "A collection module, so its Python comes from `~/.ansible/collections`, not the Ansible package. It also needs psycopg2 on the target, the usual first failure with any database module.",
       lines: [
         { text: "AnsiballZ_postgresql_db.py   66.7 KB" },
         {
@@ -1263,7 +1263,7 @@ push({
       name: "Return",
       where: "wire",
       summary:
-        "One round trip, fourteen milliseconds each way. Without pipelining this task would have crossed that link four times instead of once.",
+        "One round trip, 14 ms each way. Without pipelining this task would cross that link four times.",
       lines: [
         { text: `"changed": true` },
         { text: `"db": "app"` },
@@ -1627,12 +1627,12 @@ export const PRECEDENCE: { n: number; what: string; note?: string }[] = [
   {
     n: 1,
     what: "command line values",
-    note: "`-u deploy`, `-b` — not really variables",
+    note: "`-u deploy`, `-b`: command-line options, not really variables",
   },
   {
     n: 2,
     what: "role defaults",
-    note: "`roles/x/defaults/main.yml` — the real floor; any vars file you write beats it, which is what makes it a knob",
+    note: "`roles/x/defaults/main.yml`: the lowest real level. Any vars file you write overrides it, which is its purpose",
   },
   { n: 3, what: "inventory file group vars" },
   { n: 4, what: "inventory `group_vars/all`" },
@@ -1657,7 +1657,7 @@ export const PRECEDENCE: { n: number; what: string; note?: string }[] = [
   {
     n: 15,
     what: "role vars",
-    note: "`roles/x/vars/main.yml` — high up, and the usual surprise",
+    note: "`roles/x/vars/main.yml`: high up, and often a surprise",
   },
   { n: 16, what: "block vars" },
   { n: 17, what: "task vars" },
@@ -1668,7 +1668,7 @@ export const PRECEDENCE: { n: number; what: string; note?: string }[] = [
   {
     n: 22,
     what: "extra vars",
-    note: "`-e` — beats everything, and nothing can override it",
+    note: "`-e`: beats everything; nothing overrides it",
   },
 ];
 
@@ -1702,11 +1702,11 @@ export const CONNECTION: { name: string; what: string }[] = [
   },
   {
     name: "ssh_args / ControlPersist",
-    what: "the SSH options Ansible adds to every connection. `-o ControlMaster=auto -o ControlPersist=60s` keeps the first task's socket open and reuses it for all the rest, so only one task pays for the handshake — which is where most of a run's speed comes from on a slow link",
+    what: "the SSH options added to every connection. `-o ControlMaster=auto -o ControlPersist=60s` keeps the first task's socket open and reuses it, so only one task pays for the handshake. On a slow link this is most of the speed-up",
   },
   {
     name: "host key checking",
-    what: "the first run against a new host fails with `Host key verification failed` until its key is in `~/.ssh/known_hosts`. `ANSIBLE_HOST_KEY_CHECKING=False` skips the check, and trades away the protection it gives you",
+    what: "the first run against a new host fails with `Host key verification failed` until its key is in `~/.ssh/known_hosts`. `ANSIBLE_HOST_KEY_CHECKING=False` skips the check and loses its protection",
   },
 ];
 
@@ -1748,7 +1748,7 @@ export const LAYOUT: { path: string; depth: number; note?: string }[] = [
   {
     path: "all.yml",
     depth: 1,
-    note: "every host; level 5 beside a playbook, 4 inside an inventory — above a role's defaults, under every other group file",
+    note: "every host; level 5 next to a playbook, 4 inside an inventory: above role defaults, below every other group file",
   },
   { path: "webservers.yml", depth: 1 },
   { path: "prod/vault.yml", depth: 1, note: "encrypted; still committed" },
@@ -1775,7 +1775,7 @@ export const CFG_ORDER: { where: string; note?: string }[] = [
   },
   {
     where: "./ansible.cfg",
-    note: "the directory you run from — ignored if that directory is world-writable, which is why a config in /tmp silently does nothing",
+    note: "the directory you run from; ignored if it is world-writable, so a config in /tmp silently does nothing",
   },
   { where: "~/.ansible.cfg", note: "your home directory" },
   { where: "/etc/ansible/ansible.cfg", note: "the system-wide fallback" },
@@ -1784,8 +1784,8 @@ export const CFG_ORDER: { where: string; note?: string }[] = [
 /** A role is a directory layout, and the layout is the API. */
 export const ROLE_TREE: { path: string; depth: number; note?: string }[] = [
   { path: "roles/webserver/", depth: 0 },
-  { path: "defaults/main.yml", depth: 1, note: "level 2 — easy to override" },
-  { path: "vars/main.yml", depth: 1, note: "level 15 — hard to override" },
+  { path: "defaults/main.yml", depth: 1, note: "level 2: easy to override" },
+  { path: "vars/main.yml", depth: 1, note: "level 15: hard to override" },
   {
     path: "tasks/main.yml",
     depth: 1,
@@ -1872,7 +1872,7 @@ export const VERDICTS: {
   {
     id: "skipped",
     what: "never ran on this host",
-    from: "usually a false `when:`, tested on the control node with no connection at all. Check mode also skips, and that one does contact the host first. `creates:` does NOT skip — the module runs and reports `ok`",
+    from: "usually a false `when:`, tested on the control node without connecting. Check mode also skips, but contacts the host first. `creates:` does not skip: the module runs and reports `ok`",
   },
   {
     id: "failed",
@@ -1890,14 +1890,14 @@ export const VERDICTS: {
 export const CHECK_MODE = [
   {
     text: "ansible-playbook site.yml --check --diff",
-    note: "every module is asked what it WOULD do, and changes nothing",
+    note: "every module is asked what it would do, and nothing changes",
   },
   {
     text: "changed  = would change",
-    note: "the verdict becomes a prediction, which is what makes it reviewable",
+    note: "the result becomes a prediction you can review",
   },
   {
     text: "command, shell",
-    note: "skipped in check mode unless you set `check_mode: false` — they cannot predict",
+    note: "skipped in check mode unless you set `check_mode: false`, because they cannot predict their result",
   },
 ];

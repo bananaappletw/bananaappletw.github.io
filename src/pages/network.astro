@@ -1079,9 +1079,8 @@ const payload = {
       const packetPanel = (f: Flight) => {
         if (f.tick === null) {
           return (
-            `<p class="side-lead">The phone, keeping a connection of its own ` +
-            `alive. It is here so the map is a network and not a diagram, and ` +
-            `so the router's table has a row the laptop did not put there.</p>`
+            `<p class="side-lead">A phone with its own open connection, so the ` +
+            `router's NAT table has a row the laptop did not create.</p>`
           );
         }
 
@@ -1124,7 +1123,7 @@ const payload = {
           `<span class="block-name">${block.name}</span>` +
           `<span class="block-summary">${block.summary}${
             block.offWire
-              ? " <b>Not on the wire</b> — this is what the application handed to TLS."
+              ? " <b>Not on the wire</b>: this is what the application handed to TLS."
               : ""
           }</span></div>` +
           block.fields
@@ -1156,16 +1155,16 @@ const payload = {
 
         return (
           `<p class="side-lead">The page arrived after <b>${firstByte.toFixed(1)} ms</b>. ` +
-          `Of that, <b>${onWire.toFixed(1)} ms</b> was cable. The rest was devices ` +
-          `thinking, and nearly all of that was the server.</p>` +
+          `Of that, <b>${onWire.toFixed(1)} ms</b> was cable. The rest was device ` +
+          `processing, nearly all of it on the server.</p>` +
           `<div class="fields">` +
           `<div class="row"><dt>Cables crossed</dt><dd>${real.length}</dd></div>` +
           `<div class="row"><dt>Before the request</dt><dd>${handshakes.toFixed(1)} ms` +
-          `<em>Finding the address, opening the connection and agreeing a key. All of ` +
-          `it happens before one byte of the page is even asked for. That is why a cold ` +
-          `load feels slow on a connection that is not.</em></dd></div>` +
+          `<em>Finding the address, opening the connection and agreeing a key, all ` +
+          `before the page is requested. This is why a cold load feels slow on a ` +
+          `fast connection.</em></dd></div>` +
           `<div class="row"><dt>Round trips</dt><dd>four<em>DNS, the handshake, the TLS ` +
-          `hello, then the request. Each one pays the distance to the far end again. ` +
+          `hello, then the request. Each one crosses the full distance again. ` +
           `A real TLS 1.3 handshake adds one more exchange, which this page does not draw.` +
           `</em></dd></div>` +
           `</div>` +
@@ -1217,9 +1216,9 @@ const payload = {
                 `${m.port}`,
                 nodes[m.who].name,
               ]),
-              "Empty. It has heard nobody yet, so a frame arriving now would go out of every port.",
+              "Empty. It has heard no one yet, so a frame arriving now goes out of every port.",
             ) +
-            `<p class="side-note">The printer is not in this table, and will not be until it speaks. A switch only knows what it has overheard.</p>`;
+            `<p class="side-note">The printer is not in this table until it sends something. A switch only knows the addresses it has seen.</p>`;
         }
         if (id === "router") {
           extra =
@@ -1233,7 +1232,7 @@ const payload = {
               ]),
               "No translations yet.",
             ) +
-            `<p class="side-note">Two machines, one public address. The port in the right-hand column is the only thing that tells them apart on the way back.</p>` +
+            `<p class="side-note">Two machines, one public address. Only the port in the right-hand column tells their replies apart.</p>` +
             `<p class="label sub">ARP cache</p>` +
             table(
               ["Address", "Hardware"],
@@ -1254,7 +1253,7 @@ const payload = {
                 `<code>${r.mac}</code>`,
                 nodes[r.who].name,
               ]),
-              "Empty — which is why the first thing that happens on this page is a question shouted at the whole segment.",
+              "Empty, which is why the first thing on this page is an ARP broadcast to the whole segment.",
             );
         }
         if (id === "server") {
@@ -1269,7 +1268,7 @@ const payload = {
                       [
                         `<code>${mine.outside.split(":")[0]}</code>`,
                         mine.outside.split(":")[1],
-                        "one customer of that ISP — it cannot tell which machine",
+                        "one customer of that ISP; it cannot tell which machine",
                       ],
                     ]
                   : []),
@@ -1299,14 +1298,12 @@ const payload = {
         const l = linkById[id];
         const on = inFlight(now).filter(f => f.link === id);
         return (
-          `<p class="side-lead">${l.medium}. One way, ${l.ms} ms — ${
-            l.ms < 1
-              ? "short enough that the cable is never the thing you wait for."
-              : "long enough that it is most of what you wait for."
+          `<p class="side-lead">${l.medium}. One way, ${l.ms} ms: ${
+            l.ms < 1 ? "too short to matter." : "most of the wait."
           }</p>` +
           `<div class="fields">` +
           `<div class="row"><dt>Between</dt><dd>${nodes[l.from].name} and ${nodes[l.to].name}</dd></div>` +
-          `<div class="row"><dt>MTU</dt><dd>${l.mtu} bytes<em>The largest payload one frame can carry here. Anything longer has to be split up first.</em></dd></div>` +
+          `<div class="row"><dt>MTU</dt><dd>${l.mtu} bytes<em>The largest payload one frame can carry here. Anything longer must be split first.</em></dd></div>` +
           `<div class="row"><dt>One-way delay</dt><dd>${l.ms} ms</dd></div>` +
           `<div class="row"><dt>Carrying now</dt><dd>${
             on.length ? on.map(f => f.label).join(", ") : "nothing"

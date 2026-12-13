@@ -275,7 +275,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Validating tasks: check mode and diff mode",
-      "every module is asked what it WOULD do, and changes nothing",
+      "every module is asked what it would do, and nothing changes",
       "A dry run",
     ],
     [
@@ -364,7 +364,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "ControlPersist",
-      "reuses it for all the rest, so only one task pays for the handshake",
+      "reuses it, so only one task pays for the handshake",
       "ControlPersist",
     ],
     ["Setting a remote user", "the SSH user to log in as", "ansible_user"],
@@ -612,7 +612,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "ansible.cfg discovery order",
-      "The first one found wins outright",
+      "The first file found wins; settings are not merged",
       "ANSIBLE_CONFIG",
     ],
     [
@@ -680,8 +680,8 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "role defaults are the real floor",
-      "the real floor; any vars file you write beats it",
-      "the real floor",
+      "the lowest real level. Any vars file you write overrides it",
+      "the lowest real level",
     ],
     [
       "the two fact spellings",
@@ -794,7 +794,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "Organizing host and group variables",
-      "level 5 beside a playbook, 4 inside an inventory",
+      "level 5 next to a playbook, 4 inside an inventory",
       "group_vars/",
     ],
     [
@@ -931,7 +931,7 @@ describe("/ansible covers Ansible's own documented topics", () => {
     ],
     [
       "ControlPersist and paramiko",
-      "keeps the first task's socket open and reuses it for all the rest",
+      "keeps the first task's socket open and reuses it",
       "ControlMaster=auto",
     ],
   ];
@@ -1667,15 +1667,15 @@ describe("/network covers the stack a request crosses", () => {
       "Layer 1 · Physical (ISO/IEC 7498-1)",
       "the bits, and the thing carrying them",
     ],
-    ["Layer 2 · Data link", "Ethernet — the address on this cable"],
-    ["Layer 3 · Network", "IP — the address at the far end"],
+    ["Layer 2 · Data link", "Ethernet: the address on this cable"],
+    ["Layer 3 · Network", "IP: the address at the far end"],
     [
       "Layer 4 · Transport",
       "An address finds the machine. A port finds the program",
     ],
-    ["Layer 5 · Session", "the handshake that sets up the seal"],
-    ["Layer 6 · Presentation", "TLS — how it is encoded and sealed"],
-    ["Layer 7 · Application", "HTTP, DNS — what the program means"],
+    ["Layer 5 · Session", "the handshake that sets up encryption"],
+    ["Layer 6 · Presentation", "TLS: how it is encoded and encrypted"],
+    ["Layer 7 · Application", "HTTP, DNS: what the program means"],
     [
       "MDN · What is a URL?",
       "Seven parts, three jobs: find the machine, find the program",

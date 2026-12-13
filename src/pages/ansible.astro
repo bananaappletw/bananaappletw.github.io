@@ -1222,7 +1222,7 @@ const payload = {
             <code>implicit</code> runs <code>setup</code> on every host at the start
             of every play, and ignores any cache. <code>smart</code> only scans a
             host it has no facts for, so one already in the cache is never contacted.
-            Caching is two further settings —
+            Caching needs two more settings:
             <code>fact_caching = jsonfile</code> and
             <code>fact_caching_connection</code>. Together they save the most
             time here.
@@ -1525,9 +1525,9 @@ const payload = {
             }
           </ul>
           <p class="tree-foot">
-            The first one found wins outright — settings are not merged across
-            files. <code>ansible-config dump --only-changed</code> says which file
-            each value came from.
+            The first file found wins; settings are not merged across files. <code
+              >ansible-config dump --only-changed</code
+            > says which file each value came from.
           </p>
 
           <p class="tree-head sub">a role is its layout</p>
@@ -2229,18 +2229,18 @@ const payload = {
         kindOut.textContent = `CACHED FACTS · ${host.name}`;
         return (
           `<p class="side-task"><b>Gathering Facts</b>` +
-          `<span>ansible.builtin.setup — not run</span></p>` +
+          `<span>ansible.builtin.setup: not run</span></p>` +
           `<p class="side-lead">Nothing happened on this host. With ` +
           `<code>gathering = smart</code> and a <code>fact_caching</code> ` +
           `plugin, the control node reads facts an earlier run saved, and ` +
-          `only scans a host it has none for. The biggest module in Ansible ` +
-          `is never built, never sent and never run.</p>` +
-          `<p class="swap">Nothing breaks either. Task 3's <code>when</code> ` +
+          `only scans a host it has none for. So <code>setup</code>, the ` +
+          `biggest module in Ansible, is not run at all.</p>` +
+          `<p class="swap">Nothing breaks: task 3's <code>when</code> ` +
           `reads <code>os_family</code>, and the cache has it. ` +
           `<code>explicit</code> uses the cache too; only ` +
           `<code>implicit</code> ignores it. Turning gathering off with ` +
-          `<code>gather_facts: false</code> is the one that would break the ` +
-          `conditional.</p>` +
+          `<code>gather_facts: false</code> would break the ` +
+          `condition.</p>` +
           `<p class="label sub">What the cache held</p>` +
           `<div class="fields">` +
           host.facts
@@ -2441,12 +2441,12 @@ const payload = {
           `</p>` +
           (beat
             ? `<p class="swap">Under ${(run.target / 1000).toFixed(1)} s. ` +
-              `Nothing in the playbook changed. The whole difference is four ` +
+              `The playbook did not change; the difference is four ` +
               `lines of <code>ansible.cfg</code>.</p>`
             : `<p class="swap">Still over ` +
               `${(run.target / 1000).toFixed(1)} s. The fastest this run can ` +
-              `go is ${(run.best / 1000).toFixed(2)} s, and the controls ` +
-              `above are the only way to get there.</p>`) +
+              `go is ${(run.best / 1000).toFixed(2)} s, using the settings ` +
+              `above.</p>`) +
           `<div class="fields">` +
           row(
             "inside modules",
@@ -2458,8 +2458,8 @@ const payload = {
           row(
             "the two installs",
             `${(spent.installs / 1000).toFixed(2)} s`,
-            `${pct(spent.installs)} of the run, in one task. It is the one ` +
-              `number on this page that no setting can move.`,
+            `${pct(spent.installs)} of the run, in one task. No setting ` +
+              `changes it.`,
           ) +
           row(
             "gathering facts",
@@ -2476,10 +2476,9 @@ const payload = {
               `${options.pipelining ? "" : "s"} per task.`,
           ) +
           `</div>` +
-          `<p class="side-note">The playbook was never edited. How long a ` +
-          `run takes depends on how many hosts work at once, whether they ` +
-          `wait for each other, and how often facts are fetched. None of ` +
-          `that is in the YAML.</p>`
+          `<p class="side-note">The playbook did not change. Run time depends ` +
+          `on how many hosts work at once, whether they wait for each other, ` +
+          `and how often facts are gathered, all set outside the YAML.</p>`
         );
       };
 
@@ -2508,7 +2507,7 @@ const payload = {
             kindOut.textContent = "Following the run";
             html =
               `<p class="side-empty">Press play. The first thing any play ` +
-              `does is gather facts, whether anything reads them or not.</p>`;
+              `does is gather facts, whether or not anything uses them.</p>`;
           } else {
             key = `s${i}:${pickedStage}:${litLine}`;
             html = slotPanel(i);
@@ -2871,7 +2870,7 @@ const payload = {
             (split
               ? `<span class="won-line split"><b>on web3: ` +
                 `${web3.value}</b> <span>level ${web3.rung} · ` +
-                `<code>${esc(fileOf(web3.rung))}</code> — a host beats its ` +
+                `<code>${esc(fileOf(web3.rung))}</code>: a host beats its ` +
                 `group</span></span>`
               : "");
         };

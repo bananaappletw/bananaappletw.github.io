@@ -272,7 +272,7 @@ const TRANSCRIPT: Record<number, OutLine[]> = {
     ),
     o(
       "note",
-      "same machine, same server, same port 443 — only the source port tells them apart",
+      "same machine, same server, same port 443: only the source port tells them apart",
     ),
   ],
   8: [
@@ -881,7 +881,7 @@ export const STEPS: Step[] = [
       {
         title: "the handshake, in four messages",
         body: [
-          "  →  ClientHello   versions, ciphers, a random, a key share — and the SNI",
+          "  →  ClientHello   versions, ciphers, a random, a key share, and the SNI",
           "  ←  ServerHello   the cipher it picked, and its own key share",
           "  ←  Certificate   the proof of the name, already encrypted in TLS 1.3",
           "  →  Finished      both sides hold the same key. one round trip has passed",
