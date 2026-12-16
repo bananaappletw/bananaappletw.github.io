@@ -6,6 +6,7 @@
   --ground: #100f0d;
   --border: #33302a;
   --border-recess: #33302a;
+  --heading: #f4f1ed;
   --text: #dbd4c7;
   --text-2: #c2bbac;
   --text-3: #a79b89;
@@ -39,6 +40,7 @@
     --ground: #ffffff;
     --border: #e7e1d1;
     --border-recess: #cbc6b8;
+    --heading: #1c1915;
     --text: #332f26;
     --text-2: #433f32;
     --text-3: #5f5849;
@@ -73,6 +75,7 @@
   --ground: #ffffff;
   --border: #e7e1d1;
   --border-recess: #cbc6b8;
+  --heading: #1c1915;
   --text: #332f26;
   --text-2: #433f32;
   --text-3: #5f5849;

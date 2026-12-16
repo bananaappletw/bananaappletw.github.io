@@ -401,9 +401,10 @@ large dark space is the point. Read on a real screen it was simply hard work.
 It moved as a whole rather than one step at a time, because raising body alone
 flattens the hierarchy.
 
-Section headings stay _smaller than the lead_ and dimmer than the text: a
-marker you pass, not a banner. The clearance above them carries the hierarchy
-instead.
+Section headings stay _smaller than the lead_, but since 16 Dec 2026 they are
+brighter than the text: titles and h1-h3 take `--heading` (about 17:1, matched
+to midori.land), h4 takes `--text`. Size and clearance still carry the
+hierarchy; the extra contrast makes a heading easy to find when scanning.
 
 Display weight is 600 only; body is 400 and 600. Faux bold is forbidden.
 
@@ -560,6 +561,7 @@ The shaft and vignette remain the one exception to "no gradients": they are the 
 
   | Token                       | Hollowed | Kindled | Floor         |
   | --------------------------- | -------- | ------- | ------------- |
+  | `--heading`                 | 17.02:1  | 17.51:1 | 16:1          |
   | `--text`                    | 13.00:1  | 13.33:1 | 7:1           |
   | `--text-2`                  | 10.03:1  | 10.52:1 | 4.5:1         |
   | `--text-3`                  | 7.02:1   | 7.05:1  | 4.5:1         |
@@ -572,7 +574,7 @@ The shaft and vignette remain the one exception to "no gradients": they are the 
 
 ### Contrast has a ceiling as well as a floor
 
-Body text is held **near 13:1 in both worlds, not at the maximum the palette allows.** Raised on 16 Dec 2026 from 10.2:1 hollowed and 12.2:1 kindled, matched to midori.land (`#333` on white, 12.6:1), because the hollowed text read as dim. An earlier revision ran bone `#f4efde` at 15.1:1 and near-black `#14130e` at 18.6:1; both were legible and both were wrong. Maximum-contrast text detaches from the page — it reads as glowing rather than as printed, and every hard edge in the layout starts to buzz.
+Body text is held **near 13:1 in both worlds, not at the maximum the palette allows.** Raised on 16 Dec 2026 from 10.2:1 hollowed and 12.2:1 kindled, matched to midori.land (`#333` on white, 12.6:1), because the hollowed text read as dim. Headings got their own `--heading` step at about 17:1 (midori's are 18:1); body text stays at 13:1, because that contrast at paragraph length glares. An earlier revision ran bone `#f4efde` at 15.1:1 and near-black `#14130e` at 18.6:1; both were legible and both were wrong. Maximum-contrast text detaches from the page — it reads as glowing rather than as printed, and every hard edge in the layout starts to buzz.
 
 The rule that follows: **`--text` targets 8–13:1, never above 14:1.** Borders are held deliberately low against the ground (around 1.3:1) for the same reason — a hairline at high contrast reads as harshly as glaring type. Nothing here relaxes a floor; the floors are unchanged and still met with margin.
 

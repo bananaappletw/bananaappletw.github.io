@@ -8,7 +8,7 @@
        jamesclear.com's article body (near-black on white): long reads want the
        highest contrast the ceiling allows, not low-light dimming. */
     --tw-prose-body: var(--text);
-    --tw-prose-headings: var(--text);
+    --tw-prose-headings: var(--heading);
     --tw-prose-links: var(--text);
     --tw-prose-bold: var(--text);
     --tw-prose-counters: var(--text-4);
@@ -87,7 +87,7 @@
       font-size: clamp(25px, 1vw + 21.24px, 31.5px);
       letter-spacing: 0.06em;
       line-height: 1.3;
-      color: var(--text-2);
+      color: var(--heading);
       margin-block: clamp(56px, 8vh, 92px) 18px;
     }
 
@@ -97,7 +97,7 @@
       font-size: clamp(18.5px, 0.39vw + 17.06px, 21px);
       font-style: normal;
       letter-spacing: 0.01em;
-      color: var(--text);
+      color: var(--heading);
       margin-block: 48px 12px;
     }
 
@@ -106,7 +106,7 @@
       font-weight: 400;
       font-size: clamp(18.5px, 0.23vw + 17.63px, 20px);
       letter-spacing: 0.05em;
-      color: var(--text-3);
+      color: var(--text);
       margin-block: 36px 10px;
     }
 

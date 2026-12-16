@@ -54,6 +54,15 @@ describe("contrast floors (design.md section 11)", () => {
       expect(contrastRatio(tokens[world]["--text"], ground)).toBeLessThan(14);
     });
 
+    it(`${world}: --heading sits above --text, near 17:1`, () => {
+      const heading = contrastRatio(tokens[world]["--heading"], ground);
+      expect(heading).toBeGreaterThan(
+        contrastRatio(tokens[world]["--text"], ground),
+      );
+      expect(heading).toBeGreaterThanOrEqual(16);
+      expect(heading).toBeLessThan(19);
+    });
+
     for (const name of ["--text-2", "--text-3", "--torch", "--arcane"]) {
       it(`${world}: ${name} meets 4.5:1 on --ground`, () => {
         expect(
