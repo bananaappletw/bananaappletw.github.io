@@ -70,7 +70,7 @@ Taken from how FromSoftware actually builds, not from how Souls looks in a scree
 |                 | Kindled                                  | Hollowed                                          |
 | --------------- | ---------------------------------------- | ------------------------------------------------- |
 | Ground          | White `#ffffff`                          | Warm sepia `#100f0d`                              |
-| Ink             | `#39352a` (12.2:1)                       | Parchment `#c6bca8` (10.2:1)                      |
+| Ink             | `#332f26` (13.3:1)                       | Parchment `#dbd4c7` (13.0:1)                      |
 | Neutrals        | Warm ivory                               | Desaturated sepia                                 |
 | Gold            | Gold leaf `#96631a`                      | Biscuit `#cda76b`                                 |
 | Arcane register | Lapis ultramarine `#2f5296`              | Dulled teal `#659091`                             |
@@ -560,9 +560,9 @@ The shaft and vignette remain the one exception to "no gradients": they are the 
 
   | Token                       | Hollowed | Kindled | Floor         |
   | --------------------------- | -------- | ------- | ------------- |
-  | `--text`                    | 8.88:1   | 12.23:1 | 7:1           |
-  | `--text-2`                  | 6.37:1   | 8.54:1  | 4.5:1         |
-  | `--text-3`                  | 5.03:1   | 5.79:1  | 4.5:1         |
+  | `--text`                    | 13.00:1  | 13.33:1 | 7:1           |
+  | `--text-2`                  | 10.03:1  | 10.52:1 | 4.5:1         |
+  | `--text-3`                  | 7.02:1   | 7.05:1  | 4.5:1         |
   | `--text-4`                  | 2.81:1   | 3.31:1  | ornament only |
   | `--torch`                   | 7.23:1   | 5.13:1  | 4.5:1         |
   | `--arcane`                  | 4.93:1   | 7.59:1  | 4.5:1         |
@@ -572,7 +572,7 @@ The shaft and vignette remain the one exception to "no gradients": they are the 
 
 ### Contrast has a ceiling as well as a floor
 
-Body text is held **near 10:1 hollowed and 12:1 kindled, not at the maximum the palette allows.** An earlier revision ran bone `#f4efde` at 15.1:1 and near-black `#14130e` at 18.6:1; both were legible and both were wrong. Maximum-contrast text detaches from the page — it reads as glowing rather than as printed, and every hard edge in the layout starts to buzz.
+Body text is held **near 13:1 in both worlds, not at the maximum the palette allows.** Raised on 16 Dec 2026 from 10.2:1 hollowed and 12.2:1 kindled, matched to midori.land (`#333` on white, 12.6:1), because the hollowed text read as dim. An earlier revision ran bone `#f4efde` at 15.1:1 and near-black `#14130e` at 18.6:1; both were legible and both were wrong. Maximum-contrast text detaches from the page — it reads as glowing rather than as printed, and every hard edge in the layout starts to buzz.
 
 The rule that follows: **`--text` targets 8–13:1, never above 14:1.** Borders are held deliberately low against the ground (around 1.3:1) for the same reason — a hairline at high contrast reads as harshly as glaring type. Nothing here relaxes a floor; the floors are unchanged and still met with margin.
 
