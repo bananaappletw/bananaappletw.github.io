@@ -389,8 +389,10 @@ the same x-height, so every one of those figures rose with the December swap.
 **The measure never grows with the page.** Prose stays capped at 56ch, so a
 wider window buys room around the text rather than longer lines: 42 characters
 a line on a 375px phone, 68 at full width. It is **left-aligned inside the hall, not
-centred**: at 52ch the column is 624px against ~944px of usable hall, so
-breadcrumb, title, date, tags and footer all hang off the hall's left edge.
+centred**, so breadcrumb, title, date, tags and footer all hang off the same
+left edge. Since 16 Dec 2026 the hall is only a little wider than the measure
+(688px usable against a ~600px column), so left-aligned prose still sits in
+the middle of the screen.
 Centring the prose alone stepped it in by about 40px and the page read as two
 competing left margins. The centring survived unnoticed only while the measure
 and the hall happened to be the same width, which the 30px scale had made
@@ -501,9 +503,9 @@ RSS, sitemap, dynamic OG images, Pagefind search, tags, archives and pagination 
 
 ## 9. Layout
 
-Single column, centered, inside **the hall** — `--hall`, one custom property at `64rem` (1024px) that `app-layout` and the atmosphere both read, so the content width and the room built around it cannot drift apart.
+Single column, centered, inside **the hall** — `--hall`, one custom property at `48rem` (768px) that `app-layout` and the atmosphere both read, so the content width and the room built around it cannot drift apart.
 
-**The hall and the measure are different things, and this is the rule that matters:** the hall widened from 46rem to 60rem and then to 64rem in August 2026 — first because at 736px the page occupied under a third of a large monitor, then because the measure outgrew it. The reading measure did **not** widen with it. `.app-prose` stays capped at 52ch and sits against the hall's left edge, so a wider window buys more room around the text and never longer sentences. Gutters `clamp(22px, 6vw, 40px)`.
+**The hall and the measure are different things, and this is the rule that matters:** the hall widened from 46rem to 60rem and then to 64rem in August 2026 — first because at 736px the page occupied under a third of a large monitor, then because the measure outgrew it. On 16 Dec 2026 it came back down to 48rem: at 64rem the left-aligned column left about 480px of empty screen on the left and 840px on the right of a 1920px window, and the page read as off-centre. 48rem is the narrowest hall that keeps the header's menu on one line, and close to jamesclear.com's 730px and midori.land's column. The reading measure did **not** widen with the earlier changes. `.app-prose` stays capped at 52ch and sits against the hall's left edge, so a wider window buys more room around the text and never longer sentences. Gutters `clamp(22px, 6vw, 40px)`.
 
 **The hall is borderless.** It has no edges of its own; the only thing marking where the content ends is the falloff in `.air`. Vertical hairlines at its edges were built and removed the same day — even as two rules rather than four, they gave the column a container, and Ash does not put the reader inside a box (§0). If the page feels unmoored on a wide screen the lever is the atmosphere, not an edge.
 

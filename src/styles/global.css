@@ -30,13 +30,16 @@
     --font-body: var(--font-latin-body), var(--font-noto-serif-tc);
 
     /* Content width, and the width the atmosphere is built around —
-       `app-layout` and `.air` both read it so they cannot drift. The
-       reading measure does NOT follow it: see typography.css.
+       `app-layout` and `.air` both read it so they cannot drift.
 
-       64rem, not 60: at 30px prose a 66ch line needs about 930px, and a
-       60rem hall offers only ~880 usable. The container would have become
-       the measure. The ch cap must stay the thing that limits the line. */
-    --hall: 64rem;
+       48rem: the reading column plus room for the header's menu on one
+       line, and no more. At 64rem the 56ch prose column sat at the left of
+       a 944px box, so on a wide screen the page looked off-centre, with
+       twice as much empty space on the right as on the left. Narrowed on
+       16 Dec 2026 so the text sits in the middle, as on jamesclear.com and
+       midori.land. Below 48rem the menu wraps; check the header if this
+       ever shrinks. */
+    --hall: 48rem;
   }
 
   html {
