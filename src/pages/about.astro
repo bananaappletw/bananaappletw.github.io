@@ -4,6 +4,7 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
+import Portrait from "@/components/Portrait.astro";
 import Footer from "@/components/Footer.astro";
 import Rest from "@/components/scenes/Rest.astro";
 import config from "@/config";
@@ -33,6 +34,7 @@ const { Content } = await render(about);
        app-layout, and that utility's max-width won, so the about page was
        set to the full width of the hall rather than to the 66ch measure. -->
   <Main pageTitle={about.data.title}>
+    <Portrait slot="gate" />
     <div class="app-prose">
       <Content />
     </div>

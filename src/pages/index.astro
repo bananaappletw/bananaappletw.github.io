@@ -9,8 +9,7 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 import Approach from "@/components/scenes/Approach.astro";
-import { Image } from "astro:assets";
-import avatar from "@/assets/avatar.jpg";
+import Portrait from "@/components/Portrait.astro";
 
 const { posts: postsConfig } = config;
 
@@ -41,15 +40,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
     }
     <section class="gate">
       <h1 class="sr-only">{config.site.title}</h1>
-      <Image
-        src={avatar}
-        alt=""
-        width={128}
-        height={128}
-        densities={[1, 1.25]}
-        loading="eager"
-        class="avatar"
-      />
+      <Portrait />
     </section>
 
     {
@@ -91,44 +82,6 @@ const homePath = getRelativeLocaleUrl(locale, "");
     display: flex;
     justify-content: center;
     padding-block: clamp(32px, 6vh, 56px) 0;
-  }
-
-  /* The source image is 161px, so 128px is the largest size that stays
-     sharp on a 1.25x screen. Cropped to a circle; the face sits a little
-     above centre in the source. */
-  .avatar {
-    width: 128px;
-    height: 128px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: 50% 40%;
-    border: 1px solid var(--border);
-    /* Rise from ash: on load the portrait comes out of blur and grey,
-       once. Picked from six blur studies on 16 Dec 2026. */
-    animation: rise-from-ash 2.4s ease-out both;
-  }
-
-  @keyframes rise-from-ash {
-    0% {
-      opacity: 0;
-      filter: blur(10px) grayscale(1) contrast(1.6);
-      transform: scale(1.06);
-    }
-    60% {
-      opacity: 1;
-      filter: blur(2px) grayscale(0.6);
-    }
-    100% {
-      opacity: 1;
-      filter: none;
-      transform: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .avatar {
-      animation: none;
-    }
   }
 
   .shelf {

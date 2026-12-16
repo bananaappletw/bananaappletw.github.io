@@ -10,6 +10,7 @@ const { pageTitle, class: className } = Astro.props;
 <main id="main-content" class:list={["app-layout pb-4", className]}>
   <section class="gate">
     <h1>{pageTitle}</h1>
+    <slot name="gate" />
   </section>
 
   <hr class="rule" />
@@ -18,7 +19,15 @@ const { pageTitle, class: className } = Astro.props;
 </main>
 
 <style>
+  /* A page may put one thing beside its title (the About page's
+     portrait) through the "gate" slot. It sits at the far right, centred
+     on the title, and drops below it on a narrow phone. */
   .gate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
     padding-block: clamp(40px, 8vh, 80px) clamp(32px, 5vh, 56px);
   }
 
