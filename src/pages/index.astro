@@ -103,6 +103,32 @@ const homePath = getRelativeLocaleUrl(locale, "");
     object-fit: cover;
     object-position: 50% 40%;
     border: 1px solid var(--border);
+    /* Rise from ash: on load the portrait comes out of blur and grey,
+       once. Picked from six blur studies on 16 Dec 2026. */
+    animation: rise-from-ash 2.4s ease-out both;
+  }
+
+  @keyframes rise-from-ash {
+    0% {
+      opacity: 0;
+      filter: blur(10px) grayscale(1) contrast(1.6);
+      transform: scale(1.06);
+    }
+    60% {
+      opacity: 1;
+      filter: blur(2px) grayscale(0.6);
+    }
+    100% {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar {
+      animation: none;
+    }
   }
 
   .shelf {
