@@ -270,7 +270,6 @@ those two widths.
 
 | Role           | 375px | Full | at full width | Tracking |
 | -------------- | ----- | ---- | ------------- | -------- |
-| Home title     | 32.5  | 47   | 36.0 asc      | +0.03em  |
 | Post title     | 33.5  | 48.5 | 37.2 asc      | +0.03em  |
 | Lead paragraph | 18.5  | 22   | 11.2 x        | 0        |
 | Prose          | 16.5  | 18.5 | 9.4 x         | 0        |
@@ -285,6 +284,12 @@ those two widths.
 | Table          | 14.5  | 16   | 8.1 x         | 0        |
 | Table head     | 14    | 14   | 7.3 x (mono)  | +0.06em  |
 | Figcaption     | 14    | 14   | 7.1 x         | 0        |
+
+The home page has no title since 16 Dec 2026: its opening is a 128px round
+portrait, centred, then the post list. The motto it replaced took most of the
+first screen and said nothing about the site. Menu, labels, dates and post
+descriptions moved off `--text-4` (3.3:1) to reading inks at the same time,
+because they are read, not glanced at.
 
 The Face column is gone because there is only one now (§5).
 

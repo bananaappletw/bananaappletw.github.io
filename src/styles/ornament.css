@@ -29,7 +29,7 @@
        the rest. */
     font-size: clamp(13px, 0.31vw + 11.84px, 15px);
     letter-spacing: 0.06em;
-    color: var(--text-4);
+    color: var(--text-3);
     font-variant-numeric: tabular-nums;
   }
 

@@ -9,6 +9,8 @@ import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 import Approach from "@/components/scenes/Approach.astro";
+import { Image } from "astro:assets";
+import avatar from "@/assets/avatar.jpg";
 
 const { posts: postsConfig } = config;
 
@@ -33,12 +35,22 @@ const homePath = getRelativeLocaleUrl(locale, "");
     data-home-path={homePath}
     class="app-layout"
   >
-    {/* The entrance. Almost nothing here — the scale is the content. */}
+    {
+      /* The entrance: one round portrait, centred, then the posts. The page
+        title is for screen readers only; the header already shows it. */
+    }
     <section class="gate">
-      <h1>The journey matters more than the destination.</h1>
+      <h1 class="sr-only">{config.site.title}</h1>
+      <Image
+        src={avatar}
+        alt=""
+        width={128}
+        height={128}
+        densities={[1, 1.25]}
+        loading="eager"
+        class="avatar"
+      />
     </section>
-
-    <hr class="rule" />
 
     {
       featuredPosts.length > 0 && (
@@ -76,23 +88,25 @@ const homePath = getRelativeLocaleUrl(locale, "");
 
 <style>
   .gate {
-    padding-block: clamp(56px, 12vh, 120px) clamp(44px, 8vh, 84px);
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(32px, 6vh, 56px) 0;
   }
 
-  .gate h1 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(32.5px, 5vw, 47px);
-    line-height: 1.22;
-    letter-spacing: 0.03em;
-    color: var(--heading);
-    margin: clamp(18px, 3vh, 30px) 0 0;
-    max-width: 22ch;
-    text-wrap: balance;
+  /* The source image is 161px, so 128px is the largest size that stays
+     sharp on a 1.25x screen. Cropped to a circle; the face sits a little
+     above centre in the source. */
+  .avatar {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 40%;
+    border: 1px solid var(--border);
   }
 
   .shelf {
-    padding-block: clamp(40px, 6vh, 68px) 0;
+    padding-block: clamp(32px, 5vh, 56px) 0;
   }
 
   .shelf h2 {
