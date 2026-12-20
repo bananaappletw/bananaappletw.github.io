@@ -1,8 +1,11 @@
 ---
 /**
- * /japanese: how the 300 daily lessons work, then the list of them.
- * The text is src/content/pages/japanese.md; the lessons are
- * src/content/japanese/<n>.md, served at /japanese/<n>.
+ * /japanese: the way into the lessons. A reader sees every level and
+ * every lesson, written or not, can jump to a level, search the grammar,
+ * and pick up where they stopped. Progress is kept in this browser.
+ *
+ * The prose is src/content/pages/japanese.md (top) and
+ * japanese-about.md (exam facts and sources, bottom).
  */
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
@@ -11,104 +14,430 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
-import { STAGE_NAMES, stageOf, type Stage } from "@/data/japanese/syllabus";
+import { GRAMMAR } from "@/data/japanese/grammar";
+import {
+  LEVELS,
+  LEVEL_ABOUT,
+  LEVEL_NAMES,
+  WORDS,
+  lessonsOf,
+} from "@/data/japanese/syllabus";
 
-const overview = await getEntry("pages", "japanese");
-if (!overview) {
-  throw new Error("Missing content entry: src/content/pages/japanese.md");
+const intro = await getEntry("pages", "japanese");
+const about = await getEntry("pages", "japanese-about");
+if (!intro || !about) {
+  throw new Error("Missing src/content/pages/japanese.md or japanese-about.md");
 }
-const { Content } = await render(overview);
+const { Content: Intro } = await render(intro);
+const { Content: About } = await render(about);
 
-const lessons = (await getCollection("japanese")).sort(
-  (a, b) => a.data.day - b.data.day,
+const written = new Map(
+  (await getCollection("japanese")).map(e => [e.data.lesson, e.data.title]),
 );
-const stages = (Object.keys(STAGE_NAMES) as Stage[])
-  .map(stage => ({
-    stage,
-    lessons: lessons.filter(l => stageOf(l.data.day) === stage),
-  }))
-  .filter(s => s.lessons.length > 0);
+
+const levels = LEVELS.map(level => {
+  const lessons = lessonsOf(level);
+  const themes: { theme: string; lessons: typeof lessons }[] = [];
+  for (const l of lessons) {
+    const last = themes.at(-1);
+    if (last?.theme === l.theme) last.lessons.push(l);
+    else themes.push({ theme: l.theme, lessons: [l] });
+  }
+  return {
+    level,
+    name: LEVEL_NAMES[level],
+    first: lessons[0].number,
+    last: lessons.at(-1)!.number,
+    count: lessons.length,
+    grammar: GRAMMAR[level].reduce((n, t) => n + t.patterns.length, 0),
+    words: WORDS[level].length,
+    written: lessons.filter(l => written.has(l.number)).length,
+    themes,
+  };
+});
+
+const firstWritten = Math.min(...written.keys());
+const openLevel = levels.find(l => l.written > 0)?.level;
 ---
 
 <Layout
-  title={`${overview.data.title} | ${config.site.title}`}
-  description={overview.data.description}
+  title={`${intro.data.title} | ${config.site.title}`}
+  description={intro.data.description}
 >
   <Header />
 
   <Breadcrumb title="日語" />
 
-  <Main pageTitle={overview.data.title}>
+  <Main pageTitle={intro.data.title}>
     <div class="app-prose" lang="zh-Hant">
-      <Content />
+      <Intro />
+    </div>
 
-      <h2>課程</h2>
-      <p>目前寫到第 {lessons.at(-1)?.data.day ?? 0} 天，共 300 天。</p>
+    <div class="nav" lang="zh-Hant">
+      <p class="resume">
+        <a href={`/japanese/${firstWritten}/`} data-resume>
+          從第 {firstWritten} 課開始
+        </a>
+        <span data-count></span>
+      </p>
+
+      <ol class="levels">
+        {
+          levels.map(l => (
+            <li>
+              <a href={`#${l.level}`} data-level-link={l.level}>
+                <span class="name">{l.name}</span>
+                <span class="range">
+                  第 {l.first}–{l.last} 課
+                </span>
+                <span class="sizes">
+                  {l.count} 課 · {l.grammar} 個文法 · {l.words} 個單字
+                </span>
+                <span class="bar" aria-hidden="true">
+                  <span data-bar={l.level} />
+                </span>
+                <span class="state" data-state={l.level}>
+                  {l.written === l.count
+                    ? "全部寫好"
+                    : l.written === 0
+                      ? "還沒寫"
+                      : `寫好 ${l.written} 課`}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <label class="search">
+        <span>找文法</span>
+        <input
+          type="search"
+          lang="ja"
+          placeholder="例如：ばかりに、ために"
+          data-search
+        />
+      </label>
+      <p class="none" data-none hidden>沒有符合的課。</p>
     </div>
 
     {
-      stages.map(({ stage, lessons }) => (
-        <section class="stage" lang="zh-Hant">
-          <h3>{STAGE_NAMES[stage]}</h3>
-          <ol class="days">
-            {lessons.map(l => (
-              <li>
-                <a href={`/japanese/${l.data.day}/`}>
-                  <span class="n">第 {l.data.day} 天</span>
-                  <span lang="ja">{l.data.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+      levels.map(l => (
+        <details
+          class="level"
+          id={l.level}
+          data-level={l.level}
+          lang="zh-Hant"
+          open={l.level === openLevel}
+        >
+          <summary>
+            <span class="name">{l.name}</span>
+            <span class="range">
+              第 {l.first}–{l.last} 課
+            </span>
+          </summary>
+          <p class="about">{LEVEL_ABOUT[l.level]}</p>
+          {l.themes.map(t => (
+            <section class="theme" data-theme>
+              <h3>{t.theme}</h3>
+              <ol class="lessons">
+                {t.lessons.map(lesson => (
+                  <li
+                    data-lesson={lesson.number}
+                    data-text={`${t.theme} ${lesson.grammar
+                      .map(g => g.pattern)
+                      .join(" ")}`}
+                  >
+                    {written.has(lesson.number) ? (
+                      <a href={`/japanese/${lesson.number}/`}>
+                        <span class="n">{lesson.number}</span>
+                        <span lang="ja">
+                          {lesson.grammar.map(g => g.pattern).join("、")}
+                        </span>
+                      </a>
+                    ) : (
+                      <span class="todo">
+                        <span class="n">{lesson.number}</span>
+                        <span lang="ja">
+                          {lesson.grammar.map(g => g.pattern).join("、")}
+                        </span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </details>
       ))
     }
+
+    <div class="app-prose after" lang="zh-Hant">
+      <About />
+    </div>
   </Main>
 
   <Footer />
 </Layout>
 
+<script>
+  const setup = () => {
+    const root = document.querySelector<HTMLElement>("[data-search]");
+    if (!root) return;
+
+    /* progress, kept by the lesson pages in localStorage */
+    const done: number[] = JSON.parse(
+      localStorage.getItem("japanese:done") ?? "[]",
+    );
+    const last = Number(localStorage.getItem("japanese:last") ?? 0);
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-lesson]")];
+    for (const row of rows) {
+      row.classList.toggle("read", done.includes(Number(row.dataset.lesson)));
+    }
+    const count = document.querySelector<HTMLElement>("[data-count]");
+    if (count && done.length) count.textContent = `已讀 ${done.length} 課`;
+
+    const resume = document.querySelector<HTMLAnchorElement>("[data-resume]");
+    const lastRow = rows.find(r => Number(r.dataset.lesson) === last);
+    if (resume && lastRow?.querySelector("a")) {
+      resume.href = `/japanese/${last}/`;
+      resume.textContent = `繼續第 ${last} 課`;
+      lastRow.closest("details")?.setAttribute("open", "");
+    }
+
+    for (const bar of document.querySelectorAll<HTMLElement>("[data-bar]")) {
+      const level = bar.dataset.bar;
+      const mine = rows.filter(
+        r => r.closest<HTMLElement>("[data-level]")?.dataset.level === level,
+      );
+      const read = mine.filter(r => r.classList.contains("read")).length;
+      bar.style.width = `${(100 * read) / mine.length}%`;
+    }
+
+    /* a level link opens its level */
+    for (const a of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-level-link]",
+    )) {
+      a.onclick = () => {
+        document
+          .getElementById(a.dataset.levelLink ?? "")
+          ?.setAttribute("open", "");
+      };
+    }
+    if (location.hash) {
+      document.querySelector(location.hash)?.setAttribute("open", "");
+    }
+
+    /* search: keep the lessons whose grammar or theme holds the query */
+    const input = root as HTMLInputElement;
+    const none = document.querySelector<HTMLElement>("[data-none]");
+    input.oninput = () => {
+      const q = input.value.trim().replace(/[〜～]/g, "");
+      let shown = 0;
+      for (const row of rows) {
+        const hit = !q || (row.dataset.text ?? "").includes(q);
+        row.hidden = !hit;
+        if (hit) shown++;
+      }
+      for (const theme of document.querySelectorAll<HTMLElement>(
+        "[data-theme]",
+      )) {
+        theme.hidden = !theme.querySelector("[data-lesson]:not([hidden])");
+      }
+      for (const level of document.querySelectorAll<HTMLDetailsElement>(
+        "[data-level]",
+      )) {
+        const any = level.querySelector("[data-lesson]:not([hidden])");
+        level.hidden = !any;
+        if (q && any) level.open = true;
+      }
+      if (none) none.hidden = shown > 0;
+    };
+  };
+
+  document.addEventListener("astro:page-load", setup);
+</script>
+
 <style>
-  .stage {
+  .nav {
     max-width: 66ch;
-    margin-top: 24px;
+    margin: 32px 0 16px;
   }
 
-  .stage h3 {
+  .resume {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    margin: 0 0 20px;
+  }
+
+  .resume a {
     font-family: var(--font-display);
-    font-weight: 400;
     font-size: 20px;
+    color: var(--text);
+  }
+
+  .resume span {
+    color: var(--text-3);
+    font-size: 15px;
+  }
+
+  .levels {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5em, 1fr));
+    gap: 12px;
+  }
+
+  .levels a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-recess);
+    border-radius: 3px;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .levels a:hover,
+  .levels a:focus-visible {
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .levels .name {
+    font-family: var(--font-display);
+    font-size: 24px;
     color: var(--heading);
   }
 
-  .days {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    columns: 2 16em;
-    column-gap: 32px;
+  .levels .sizes,
+  .levels .state {
+    color: var(--text-3);
   }
 
-  .days li {
-    padding: 6px 0;
-    break-inside: avoid;
+  .bar {
+    display: block;
+    height: 3px;
+    margin: 6px 0 2px;
+    background: var(--border-recess);
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--text-2);
+  }
+
+  .search {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 24px;
+    color: var(--text-3);
+    font-size: 15px;
+  }
+
+  .search input {
+    flex: 1;
+    font: inherit;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--border-recess);
+    border-radius: 3px;
+    padding: 6px 10px;
+  }
+
+  .search input:focus {
+    outline: none;
+    border-color: var(--border);
+  }
+
+  .none {
+    color: var(--text-3);
+  }
+
+  .level {
+    max-width: 66ch;
+    border-top: 1px solid var(--border-recess);
+    padding: 14px 0;
+    scroll-margin-top: 80px;
+  }
+
+  .level summary {
+    cursor: pointer;
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .level summary .name {
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--heading);
+  }
+
+  .level summary .range,
+  .about {
+    color: var(--text-3);
+    font-size: 15px;
+  }
+
+  .theme h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 17px;
+    color: var(--text-2);
+    margin: 20px 0 6px;
+  }
+
+  .lessons {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .lessons li {
+    padding: 4px 0;
   }
 
   /* links are neutral until hovered; listing titles are never gold */
-  .days a {
+  .lessons a {
     color: var(--text);
     text-decoration: none;
   }
 
-  .days a:hover,
-  .days a:focus-visible {
+  .lessons a:hover,
+  .lessons a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .days .n {
+  .lessons .todo {
+    color: var(--text-4);
+  }
+
+  .lessons .n {
     display: inline-block;
-    min-width: 5.5em;
+    min-width: 3em;
     color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lessons .todo .n {
+    color: var(--text-4);
+  }
+
+  .lessons li.read .n::after {
+    content: " ✓";
+  }
+
+  .after {
+    margin-top: 48px;
   }
 </style>

@@ -1,0 +1,132 @@
+1. 間（あいだ） — while; during; between ~
+2. 間に（あいだに） — while; during~ something happened
+3. あまり～ない — not very, not much ~
+4. 後で（あとで） — after~; later
+5. ば — conditional form; If [A] then [B]
+6. 場合は（ばあいは） — in the event of; in the case that ~
+7. ばかり — only; nothing but ~
+8. だけで — just by; just by doing
+9. 出す（だす） — to begin to; to start to; to burst into; ... out (e.g. to jump out, to carry out)​
+10. でございます — to be (honorific)
+11. でも — ... or something; how about~
+12. ではないか — right?; isn't it?
+13. が必要（がひつよう） — need; necessary
+14. がする — to smell; hear; taste
+15. がり — personality (someone tends to; has a tendency to; has a sensitivity to ~)
+16. がる / がっている — to show signs of; to appear; to feel, to think ~
+17. ございます — to be, to exist (the polite form of いる/ある)
+18. 始める（はじめる） — to start; to begin to ~
+19. はずだ — it must be; it should be (expectation)
+20. はずがない — cannot be (impossible)
+21. 必要がある（ひつようがある） — need to; it is necessary to
+22. 意向形 （いこうけい） — volitional form​; let's do ~
+23. いらっしゃる — to be; to come; to go (polite version)
+24. いたします — to do (polite form of する)
+25. じゃないか — right? isn't it? let's~; confirmation
+26. かどうか — whether or not ~
+27. かしら — I wonder (feminine)
+28. かい — turns a sentence into a yes/no question
+29. かもしれない — might; perhaps; indicates possibility
+30. かな — I wonder; should I?
+31. から作る（からつくる） — made from; made with
+32. きっと — surely; undoubtedly; almost certainly; most likely
+33. 頃（ころ / ごろ） — around; about; when
+34. こと — Verb nominalizer
+35. ことがある — there are times when
+36. ことができる — can; able to
+37. ことになる — It has been decided that..; it turns out that..
+38. ことにする — to decide on
+39. くする — to make something ~
+40. 急に（きゅうに） — quickly; immediately; hastily; suddenly; abruptly; unexpectedly ~
+41. までに — by; by the time; indicates time limit
+42. まま — as it is; current state; without changing
+43. または — both; or; otherwise​; choice between [A] or [B]
+44. みたいだ — like; similar to; resembling ~
+45. みたいな — like, similar to ~
+46. みたいに — like; similar to ~
+47. も — as many as; as much as; up to; nearly ~
+48. な — don’t ~ (order somebody to not do something)
+49. など — such as; things like ~
+50. ながら — while; during; as; simultaneously
+51. なかなか～ない — not easy to; struggling to; not able to ~
+52. なければいけない — must do something; have to do something
+53. なければならない — must do something; have to do something
+54. なら — if; in the case that ~
+55. なさい — do this (soft/firm command)
+56. なさる — to do (honorific)
+57. に気がつく（にきがつく） — to notice; to realize
+58. に見える（にみえる） — to look; to seem; to appear
+59. にする — to make something ~
+60. にくい — difficult to do ~
+61. の中で（のなかで） — in; among ~
+62. のに（逆接） — although, in spite of, even though ~
+63. のに（目的） — to (do something); in order to ~
+64. のは〜だ — [A] is [B]; the reason for [A] is [B]
+65. お～ください — please do ~ (honorific)
+66. お～になる — to do (honorific)
+67. おきに — repeated at intervals, every ~
+68. 終わる（おわる） — to finish; to end~
+69. られる — potential form; ability or inability to do something
+70. らしい — it seems like; I heard; apparently ~
+71. さ — -ness​ ; nominalizer for adjective
+72. さっき — some time ago; just now
+73. させられる — causative-passive; to be made to do something
+74. させる — causative form; to make/let somebody do something
+75. させてください — please let me do
+76. さすが — as one would expect; as is to be expected; even ~
+77. し — and; and what’s more ~ (emphasis)
+78. そんなに — so much; so; like that
+79. それでも — but still; and yet; even so ~
+80. それに — besides; in addition; also; moreover ~
+81. そうだ（伝聞） — I heard that; it is said that ~
+82. そうだ（様態） — looks like; appears like; seeming ~
+83. そうに / そうな — seems like; looks like ~
+84. たばかり — just finished; something just occurred
+85. たところ — just finished doing, was just doing
+86. 他動詞 & 自動詞（たどうし & じどうし） — Transitive & Intransitive Verbs
+87. たがる — wants to do ~ (third person)
+88. たら — if; after; when ~
+89. たらどう — why don't you; how about ~ (used to give advice)
+90. たらいいですか — what should I do?; speaker seeking instructions from listener
+91. て / で — conjunctive particle; so; because of [A], [B]...
+92. てあげる — to do for; to do a favor
+93. てほしい — I want you to; need you to ~
+94. ていく — to start; to continue; to go on
+95. ていた — was doing something (past continuous)
+96. ていただけませんか — could you please ~
+97. てくれる — to do a favor; do something for someone
+98. てくる — to do… and come back; to become; to continue; to start ~
+99. てみる — try doing
+100. てもらう — to get somebody to do something
+101. ておく — to do something in advance
+102. てしまう / ちゃう — to do something by accident, to finish completely
+103. てすみません — I’m sorry for
+104. てやる — to do for; to do a favor (casual)
+105. てよかった — I’m glad that ~
+106. ているところ — in the process of doing
+107. ても — even; even if; even though ~
+108. と — whenever [A] happens, [B] also happens
+109. と言ってもいい（といってもいい） — you could say; one might say; I'd say ~
+110. という — called; named; that ~
+111. ということ — convert phrase into noun
+112. と言われている（といわれている） — it is said that ~
+113. と聞いた（ときいた） — I heard...
+114. と思う（とおもう） — to think…; I think…; you think…
+115. とか～とか — among other things; such as; like ~
+116. ところ — just about to; on the verge of doing something
+117. 続ける（つづける） — continue to; keen on ~
+118. って — named; called ~
+119. 受身形（うけみけい） — passive form; passive voice
+120. は〜が… は — [A] but [B]; however; comparison
+121. やすい — easy to; likely to; prone to; have a tendency to ~
+122. やっと — at last; finally; barely; narrowly ~
+123. より — than; rather than; more than ~
+124. 予定だ（よていだ） — plan to, intend to
+125. ようだ — appears; seems; looks as if ~
+126. ように / ような — like; as; similar to ~
+127. ようになる — to reach the point that; to come to be that; to turn into ~
+128. ようにする — to try to; to make sure that ~
+129. ようと思う（ようとおもう） — thinking of doing; planning to ~
+130. ぜひ — by all means; certainly; definitely ~
+131. 全然～ない（ぜんぜん～ない） — (not) at all
+132. づらい — difficult to do ~

@@ -1705,8 +1705,8 @@ describe("/guides", () => {
 
 describe("/japanese", () => {
   /**
-   * The daily lessons: an overview at /japanese and one page a day at
-   * /japanese/<n>, reached through /guides like the guides.
+   * The lessons: an overview at /japanese listing every lesson, written or
+   * not, and one page a lesson at /japanese/<n>, reached through /guides.
    */
   const index = readFileSync(join(DIST, "japanese", "index.html"), "utf8");
   const days = readdirSync(join(DIST, "japanese"))
@@ -1716,7 +1716,7 @@ describe("/japanese", () => {
   const lesson = (n: number) =>
     readFileSync(join(DIST, "japanese", String(n), "index.html"), "utf8");
 
-  it("lists every lesson, and has one", () => {
+  it("links every written lesson, and has one", () => {
     expect(days.length).toBeGreaterThan(0);
     for (const n of days) {
       expect(index, `day ${n}`).toMatch(new RegExp(`href="/japanese/${n}/?"`));
@@ -1731,10 +1731,17 @@ describe("/japanese", () => {
     }
   });
 
-  it("brings back earlier days for review", () => {
-    // day 2 reviews day 1 (one day back); day 1 has nothing to review
+  it("brings back earlier lessons for review", () => {
+    // lesson 2 reviews lesson 1; lesson 1 has nothing to review
     expect(lesson(1)).not.toContain("複習");
-    if (days.includes(2)) expect(lesson(2)).toMatch(/1 天前：第 1 天/);
+    if (days.includes(2)) expect(lesson(2)).toMatch(/1 課前：第 1 課/);
+  });
+
+  it("shows every level and links each to its section", () => {
+    for (const level of ["n5", "n4", "n3", "n2", "n1"]) {
+      expect(index).toMatch(new RegExp(`href="#${level}"`));
+      expect(index).toMatch(new RegExp(`id="${level}"`));
+    }
   });
 
   it("marks the Japanese as Japanese", () => {

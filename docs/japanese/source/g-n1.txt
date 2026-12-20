@@ -1,7 +1,3 @@
-# JLPT Sensei N1 grammar list, 253 entries, in the site's order (romaji).
-# https://jlptsensei.com/jlpt-n1-grammar-list/ , fetched 20 Dec 2026.
-# English glosses are short paraphrases. To be regrouped by function into
-# src/data/japanese/n1-grammar.ts for days 169-288; see STATUS.md.
 1. 敢えて（あえて） — dare to; deliberately
 2. あくまでも — to the end; absolutely
 3. 案の定（あんのじょう） — just as one thought

@@ -1,85 +1,102 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { parse } from "yaml";
-import { N2_GRAMMAR_DAYS } from "../src/data/japanese/n2-grammar";
-import { WORDS, planFor, teachingIndex } from "../src/data/japanese/syllabus";
+import { GRAMMAR } from "../src/data/japanese/grammar";
+import {
+  LESSONS,
+  LEVELS,
+  WORDS,
+  lessonAt,
+} from "../src/data/japanese/syllabus";
 
 /**
  * The lessons at /japanese/<n> are written a batch at a time, by hand, to
- * a syllabus fixed in src/data/japanese. These checks keep a lesson from
- * drifting off its day: the grammar it teaches and the words it lists are
- * the ones the syllabus gives that day.
+ * a syllabus fixed in src/data/japanese. These checks keep the syllabus
+ * whole and keep each lesson to what the syllabus gives it.
  */
 
 const DIR = "src/content/japanese";
 
 type Lesson = {
-  day: number;
-  title: string;
+  lesson: number;
   grammar: { pattern: string }[];
   words: { w: string; r: string; zh: string }[];
   questions: { choices: string[]; answer: number }[];
 };
 
-const lessons: Lesson[] = readdirSync(DIR)
-  .filter(f => /^\d+\.md$/.test(f))
-  .map(f => parse(readFileSync(`${DIR}/${f}`, "utf8").split(/^---$/m)[1]));
+const files = readdirSync(DIR).filter(f => /^\d+\.md$/.test(f));
+const lessons: Lesson[] = files.map(f =>
+  parse(readFileSync(`${DIR}/${f}`, "utf8").split(/^---$/m)[1]),
+);
 
 /** "以上は（いじょうは）" and "〜以上は" both come down to "以上は" */
 const core = (p: string) =>
   p
     .replace(/（[^）]*）/g, "")
     .replace(/[〜～]/g, "")
-    .split(/\s*\/\s*/)[0]
     .trim();
 
 describe("syllabus", () => {
-  it("teaches each of the 197 N2 patterns once, over 156 days", () => {
-    const all = N2_GRAMMAR_DAYS.flatMap(d => d.grammar.map(g => g.pattern));
-    expect(N2_GRAMMAR_DAYS).toHaveLength(156);
-    expect(all).toHaveLength(197);
-    expect(new Set(all).size).toBe(197);
+  const sizes = { n5: 84, n4: 132, n3: 182, n2: 197, n1: 253 };
+
+  for (const level of LEVELS) {
+    it(`teaches each of the ${sizes[level]} ${level.toUpperCase()} patterns once`, () => {
+      const all = GRAMMAR[level].flatMap(t => t.patterns.map(p => p.pattern));
+      expect(all).toHaveLength(sizes[level]);
+      expect(new Set(all).size).toBe(sizes[level]);
+      const taught = LESSONS.filter(l => l.level === level).flatMap(l =>
+        l.grammar.map(g => g.pattern),
+      );
+      expect(taught).toEqual(all);
+    });
+  }
+
+  it("goes from N5 to N1, numbered straight through", () => {
+    expect(LESSONS.map(l => l.number)).toEqual(LESSONS.map((_, i) => i + 1));
+    const order = LESSONS.map(l => LEVELS.indexOf(l.level));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("gives every word to exactly one teaching day", () => {
-    const given = Array.from({ length: 300 }, (_, i) => planFor(i + 1).words)
-      .flat()
-      .map(w => w.expression);
-    expect(given).toHaveLength(WORDS.length);
-    expect(new Set(given).size).toBe(WORDS.length);
-  });
-
-  it("gives no new material on practice days", () => {
-    for (const day of [157, 168, 289, 300]) {
-      expect(teachingIndex(day)).toBe(0);
-      expect(planFor(day).words).toEqual([]);
+  it("keeps every lesson to at most three patterns and twenty words", () => {
+    for (const l of LESSONS) {
+      expect(l.grammar.length, `lesson ${l.number}`).toBeGreaterThan(0);
+      expect(l.grammar.length, `lesson ${l.number}`).toBeLessThanOrEqual(3);
+      expect(l.words.length, `lesson ${l.number}`).toBeLessThanOrEqual(20);
     }
+  });
+
+  it("gives every word to exactly one lesson", () => {
+    const given = LESSONS.flatMap(l => l.words.map(w => w.expression));
+    const all = LEVELS.flatMap(level => WORDS[level].map(w => w.expression));
+    expect(given).toEqual(all);
+    expect(new Set(given).size).toBe(given.length);
   });
 });
 
 describe("lessons", () => {
-  it("are numbered by their file name, with no gaps", () => {
-    const days = lessons.map(l => l.day).sort((a, b) => a - b);
-    expect(days).toEqual(days.map((_, i) => i + 1));
+  it("are named by their number", () => {
+    for (const [i, f] of files.entries()) {
+      expect(lessons[i].lesson, f).toBe(Number(f.replace(".md", "")));
+    }
   });
 
   for (const lesson of lessons) {
-    const plan = planFor(lesson.day);
+    const plan = lessonAt(lesson.lesson)!;
 
-    it(`day ${lesson.day} teaches its syllabus grammar`, () => {
+    it(`lesson ${lesson.lesson} teaches its syllabus grammar`, () => {
       expect(lesson.grammar.map(g => core(g.pattern))).toEqual(
         plan.grammar.map(g => core(g.pattern)),
       );
     });
 
-    it(`day ${lesson.day} lists its syllabus words`, () => {
+    it(`lesson ${lesson.lesson} lists its syllabus words`, () => {
       expect(lesson.words.map(w => [w.w, w.r])).toEqual(
         plan.words.map(w => [w.expression, w.reading]),
       );
       for (const w of lesson.words) expect(w.zh, w.w).not.toBe("");
     });
 
-    it(`day ${lesson.day} answers every question with one of its choices`, () => {
+    it(`lesson ${lesson.lesson} answers every question with one of its choices`, () => {
       for (const q of lesson.questions) {
         expect(q.answer).toBeGreaterThanOrEqual(1);
         expect(q.answer).toBeLessThanOrEqual(q.choices.length);

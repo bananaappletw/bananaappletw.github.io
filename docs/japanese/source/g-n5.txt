@@ -1,0 +1,84 @@
+1. ちゃいけない・じゃいけない — must not do (spoken Japanese)
+2. だ / です — to be (am, is, are, were, used to)
+3. だけ — only; just; as much as ~
+4. だろう — I think; it seems; probably; right?
+5. で — in; at; on; by; with; via ~
+6. でも — but; however; though ~
+7. でしょう — I think; it seems; probably; right?
+8. どんな — what kind of; what sort of
+9. どうして — why; for what reason; how
+10. どうやって — how; in what way; by what means​
+11. が — subject marker; however; but ~
+12. があります — there is; is (non-living things)
+13. がほしい — to want something
+14. がいます — there is; to be; is (living things)
+15. ほうがいい — had better; it'd be better to; should ~
+16. い形容詞 — i-adjectives
+17. 一番（いちばん） — the most; the best
+18. 一緒に（いっしょに） — together
+19. いつも — always; usually; habitually
+20. じゃない・ではない — to not be (am not; is not; are not)
+21. か — question particle
+22. か～か — or
+23. から — because; since; from
+24. 方（かた） — the way of doing something; how to do ~
+25. けど — but; however; although ~
+26. けれども — but; however; although ~
+27. まだ — still; not yet
+28. まだ～ていません — have not yet ~
+29. まで — until; as far as; to (an extent); even ~
+30. 前に（まえに） — before; in front of ~
+31. ませんか — would you; do you want to; shall we ~
+32. ましょう — let's ~; shall we ~
+33. ましょうか — shall I ~; used to offer help to the listener
+34. も — too; also; as well
+35. もう — already; anymore; again; other
+36. な形容詞 — na-adjectives
+37. なあ — sentence ending particle; confirmation; admiration, etc
+38. ないで — without doing ~; to do [B] without doing [A]
+39. ないでください — please don't do ~
+40. ないといけない — must do; have an obligation to do ~
+41. なくてもいい — don't have to
+42. なくちゃ — must do; need to; gotta do ~
+43. なくてはいけない — must do; need to do
+44. なくてはならない — must do; need to do ~
+45. なる — to become
+46. んです — to explain something; show emphasis
+47. ね — isn't it? right? eh?
+48. に — destination particle; in; at; on; to
+49. に行く（にいく） — go to do ~
+50. にする — to decide on
+51. に/へ — to (indicates direction / destination)
+52. の — possessive particle
+53. のです — to explain something; show emphasis
+54. のが下手（のがへた） — to be bad at doing something
+55. のが上手（のがじょうず） — to be good at
+56. のが好き（のがすき） — to like doing something
+57. の中で[A]が一番（のなかで[A]がいちばん） — out of this group, [A] is best
+58. ので — because of; given that; since ~
+59. お / ご — polite marker; honorific prefix particle
+60. を — object marker particle
+61. をください — please give me ~
+62. しかし — but; however ~
+63. それから — and; and then; after that; since then
+64. そして — and; and then; thus; and now ~
+65. すぎる — too much
+66. たことがある — to have done something before
+67. たい — want to do something
+68. たり～たり — do such things as A and B
+69. てある — is/has been done (resulting state)
+70. ている — ongoing action or current state
+71. てから — after doing ~
+72. てください — please do
+73. てはいけない — must not; may not; cannot
+74. てもいいです — is OK to ~; is alright to ~; may I ~?
+75. と — and; with; as; connecting particle
+76. とき — when; at this time
+77. とても — very; awfully; exceedingly​
+78. つもり — plan to ~; intend to ~
+79. は — topic marker
+80. は〜より・・・です — [Noun-1] is more ~ than [Noun-2]
+81. はどうですか — how about; how is
+82. や — and; or; connecting particle
+83. よ — you know; emphasis (ending particle)
+84. より～ほうが — [2] is more than [1]

@@ -1,9 +1,9 @@
 ---
 /**
- * /japanese/<n>: one day's lesson. What the day teaches (its grammar and
- * words) is fixed by src/data/japanese/syllabus.ts; the lesson file in
+ * /japanese/<n>: one lesson. What it teaches (its grammar and words) is
+ * fixed by src/data/japanese/syllabus.ts; the lesson file in
  * src/content/japanese/<n>.md explains it, adds examples, a passage and
- * questions. Earlier days' words and grammar come back in the review
+ * questions. Earlier lessons' words and grammar come back in the review
  * section on the widening gaps REVIEW_GAPS sets.
  */
 import type { GetStaticPaths } from "astro";
@@ -15,62 +15,78 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
 import {
+  LEVEL_NAMES,
   REVIEW_GAPS,
-  STAGE_NAMES,
-  planFor,
-  teachingIndex,
+  lessonAt,
+  lessonsOf,
 } from "@/data/japanese/syllabus";
 
-type Lesson = CollectionEntry<"japanese">;
+type Entry = CollectionEntry<"japanese">;
 
 export const getStaticPaths = (async () => {
-  const lessons = (await getCollection("japanese")).sort(
-    (a, b) => a.data.day - b.data.day,
+  const entries = (await getCollection("japanese")).sort(
+    (a, b) => a.data.lesson - b.data.lesson,
   );
-  const byDay = new Map(lessons.map(l => [l.data.day, l]));
-  return lessons.map((lesson, i) => ({
-    params: { day: String(lesson.data.day) },
+  const byNumber = new Map(entries.map(e => [e.data.lesson, e]));
+  return entries.map(entry => ({
+    params: { lesson: String(entry.data.lesson) },
     props: {
-      lesson,
-      prev: lessons[i - 1],
-      next: lessons[i + 1],
+      entry,
+      prev: byNumber.get(entry.data.lesson - 1),
+      next: byNumber.get(entry.data.lesson + 1),
       /* the lessons whose words and grammar come back today */
-      review: REVIEW_GAPS.map(gap => {
-        const t = teachingIndex(lesson.data.day) - gap;
-        const day = t < 1 ? 0 : t <= 156 ? t : t + 12;
-        return { gap, lesson: byDay.get(day) };
-      }).filter((r): r is { gap: number; lesson: Lesson } => !!r.lesson),
+      review: REVIEW_GAPS.map(gap => ({
+        gap,
+        entry: byNumber.get(entry.data.lesson - gap),
+      })).filter((r): r is { gap: number; entry: Entry } => !!r.entry),
     },
   }));
 }) satisfies GetStaticPaths;
 
 type Props = {
-  lesson: Lesson;
-  prev?: Lesson;
-  next?: Lesson;
-  review: { gap: number; lesson: Lesson }[];
+  entry: Entry;
+  prev?: Entry;
+  next?: Entry;
+  review: { gap: number; entry: Entry }[];
 };
 
-const { lesson, prev, next, review } = Astro.props;
-const { day, title, grammar, words, passage, questions } = lesson.data;
-const plan = planFor(day);
-const heading = `第 ${day} 天：${title}`;
+const { entry, prev, next, review } = Astro.props;
+const {
+  lesson: number,
+  title,
+  grammar,
+  words,
+  passage,
+  questions,
+} = entry.data;
+const plan = lessonAt(number)!;
+const levelSize = lessonsOf(plan.level).length;
+const level = LEVEL_NAMES[plan.level];
+const heading = `第 ${number} 課：${title}`;
 const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
 ---
 
 <Layout
   title={`${heading} | 日語 | ${config.site.title}`}
-  description={`${STAGE_NAMES[plan.stage]}，第 ${day} 天：${title}`}
+  description={`${level} 第 ${plan.index} 課：${title}`}
 >
   <Header />
 
-  <Breadcrumb title={`第 ${day} 天`} />
+  <Breadcrumb title={`第 ${number} 課`} />
 
   <Main pageTitle={heading}>
     <div class="lesson app-prose" lang="zh-Hant">
       <p class="where">
-        {STAGE_NAMES[plan.stage]}
-        {plan.theme && <> · {plan.theme}</>} · 第 {day} 天，共 300 天
+        <a href={`/japanese/#${plan.level}`}>{level}</a> · {plan.theme} ·
+        {level} 第 {plan.index} 課，共 {levelSize} 課
+        <button
+          type="button"
+          class="done"
+          data-done={number}
+          aria-pressed="false"
+        >
+          讀完了
+        </button>
       </p>
 
       {
@@ -193,13 +209,13 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
           <section>
             <h2>複習</h2>
             <p class="hint">
-              前幾天學過的內容，間隔 1、3、7、14、30
-              天回來一次。先自己說出意思，再打開。
+              前面學過的內容，隔 1、3、7、14、30
+              課回來一次。先自己說出意思，再打開。
             </p>
-            {review.map(({ gap, lesson: r }) => (
+            {review.map(({ gap, entry: r }) => (
               <details class="review">
                 <summary>
-                  {gap} 天前：第 {r.data.day} 天
+                  {gap} 課前：第 {r.data.lesson} 課
                   <span lang="ja">
                     {r.data.grammar.map(g => g.pattern).join("、")}
                   </span>
@@ -227,11 +243,11 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
       }
     </div>
 
-    <nav class="turn" aria-label="其他天" lang="zh-Hant">
+    <nav class="turn" aria-label="其他課" lang="zh-Hant">
       {
         prev ? (
-          <a href={`/japanese/${prev.data.day}/`} rel="prev">
-            ← 第 {prev.data.day} 天
+          <a href={`/japanese/${prev.data.lesson}/`} rel="prev">
+            ← 第 {prev.data.lesson} 課
           </a>
         ) : (
           <a href="/japanese/">← 總覽</a>
@@ -240,8 +256,8 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
       <a href="/japanese/">總覽</a>
       {
         next ? (
-          <a href={`/japanese/${next.data.day}/`} rel="next">
-            第 {next.data.day} 天 →
+          <a href={`/japanese/${next.data.lesson}/`} rel="next">
+            第 {next.data.lesson} 課 →
           </a>
         ) : (
           <span />
@@ -292,11 +308,32 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
     });
   };
 
+  /* Progress lives in this browser only: the lessons marked read, and the
+     last lesson opened, which the overview offers to continue from. */
+  const progress = () => {
+    const button = document.querySelector<HTMLButtonElement>("[data-done]");
+    if (!button) return;
+    const n = Number(button.dataset.done);
+    localStorage.setItem("japanese:last", String(n));
+    const read = (): number[] =>
+      JSON.parse(localStorage.getItem("japanese:done") ?? "[]");
+    const show = () =>
+      button.setAttribute("aria-pressed", String(read().includes(n)));
+    show();
+    button.onclick = () => {
+      const done = read();
+      const next = done.includes(n) ? done.filter(d => d !== n) : [...done, n];
+      localStorage.setItem("japanese:done", JSON.stringify(next));
+      show();
+    };
+  };
+
   document.addEventListener("astro:page-load", () => {
     document.documentElement.removeAttribute("data-cover-r");
     document.documentElement.removeAttribute("data-cover-zh");
     setup();
     covers();
+    progress();
   });
 </script>
 
@@ -305,6 +342,10 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
     color: var(--text-3);
     font-size: 15px;
     margin-top: 0;
+  }
+
+  .lesson .where a {
+    color: var(--text-2);
   }
 
   .point {
@@ -347,7 +388,8 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
   }
 
   .speak,
-  .cover {
+  .cover,
+  .done {
     font: inherit;
     font-size: 14px;
     color: var(--text-3);
@@ -360,9 +402,15 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
 
   .speak:hover,
   .cover:hover,
-  .cover[aria-pressed="true"] {
+  .done:hover,
+  .cover[aria-pressed="true"],
+  .done[aria-pressed="true"] {
     color: var(--text);
     border-color: var(--border);
+  }
+
+  .done[aria-pressed="true"]::before {
+    content: "✓ ";
   }
 
   .speak.long {

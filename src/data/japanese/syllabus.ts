@@ -1,38 +1,62 @@
 /**
- * The 300-day plan behind /japanese/1 to /japanese/300.
+ * The lesson plan behind /japanese/<n>: every JLPT grammar pattern and
+ * word, N5 to N1, cut into lessons from easy to hard.
  *
- * Six lessons a week; the seventh day is for review and has no page.
- * Started on Monday 21 December 2026, lesson 168 falls on the Saturday
- * before the July 2027 JLPT (4 July) and lesson 300 on the Saturday before
- * the December one (5 December).
+ * Each level is cut into as many lessons as it needs so that no lesson has
+ * more than three grammar patterns or about twenty words. A level's themes
+ * (grammar.ts) get lessons in proportion to their size, and the level's
+ * words are spread evenly over its lessons.
  *
- *   1–156    N2 grammar and words
- *   157–168  N2 exam practice: no new grammar or words
- *   169–288  N1 grammar and words
- *   289–300  N1 exam practice
+ * Words come from the open JLPT lists in n5.csv to n1.csv (MIT, from
+ * github.com/elzup/jlpt-word-list, built on tanos.co.uk's lists). Lessons
+ * give each word's meaning in Chinese.
  *
- * Words come from the open JLPT lists in n2.csv and n1.csv (MIT, from
- * github.com/elzup/jlpt-word-list, built on tanos.co.uk's lists), N2 first,
- * spread evenly over the 276 teaching days. Lessons give each word's
- * meaning in Chinese.
+ * Lessons are numbered straight through, N5's first lesson being 1, so
+ * /japanese/<n> is the n-th lesson from the start.
  */
+import n5csv from "./n5.csv?raw";
+import n4csv from "./n4.csv?raw";
+import n3csv from "./n3.csv?raw";
 import n2csv from "./n2.csv?raw";
 import n1csv from "./n1.csv?raw";
-import { N2_GRAMMAR_DAYS, type Pattern } from "./n2-grammar";
+import { GRAMMAR, type Level, type Pattern } from "./grammar";
 
-export const TOTAL_DAYS = 300;
+export type { Level, Pattern };
 
-export type Stage = "n2" | "n2-practice" | "n1" | "n1-practice";
+export const LEVELS: Level[] = ["n5", "n4", "n3", "n2", "n1"];
+
+export const LEVEL_NAMES: Record<Level, string> = {
+  n5: "N5",
+  n4: "N4",
+  n3: "N3",
+  n2: "N2",
+  n1: "N1",
+};
+
+/** what passing each level means, in the JLPT's own terms, shortened */
+export const LEVEL_ABOUT: Record<Level, string> = {
+  n5: "看得懂用平假名、片假名和基本漢字寫的句子，聽得懂慢速的日常短對話。",
+  n4: "看得懂日常話題的簡單文章，聽得懂稍慢的日常對話。",
+  n3: "看得懂日常話題的具體文章、報紙標題，聽得懂接近自然速度的對話。",
+  n2: "看得懂報紙、雜誌的評論和一般話題的文章，聽得懂自然速度的對話和新聞。",
+  n1: "看得懂論說文、評論和內容較深的文章，聽得懂各種場合自然速度的對話、新聞和講課。",
+};
 
 export type Word = { expression: string; reading: string; en: string };
 
-export type DayPlan = {
-  day: number;
-  stage: Stage;
-  theme?: string;
+export type Lesson = {
+  /** 1-based, straight through all levels */
+  number: number;
+  level: Level;
+  /** 1-based within the level */
+  index: number;
+  theme: string;
   grammar: Pattern[];
   words: Word[];
 };
+
+const MAX_GRAMMAR = 3;
+const WORDS_PER_LESSON = 20;
 
 /** RFC 4180 fields: quoted fields may hold commas and doubled quotes */
 const fields = (line: string) =>
@@ -58,9 +82,9 @@ const parse = (csv: string): Word[] =>
     .filter(w => w.expression && !AFFIX.test(w.expression + w.reading));
 
 /**
- * The lists are in kana order, which would put a dozen しょう words on one
- * day. A fixed shuffle (mulberry32, seed 2027) mixes them and keeps every
- * day's words the same from build to build.
+ * The lists are in kana order, which would put a dozen しょう words in one
+ * lesson. A fixed shuffle (mulberry32, seed 2027) mixes them and keeps
+ * every lesson's words the same from build to build.
  */
 const shuffle = <T>(items: T[], seed: number): T[] => {
   let a = seed;
@@ -78,57 +102,99 @@ const shuffle = <T>(items: T[], seed: number): T[] => {
   return out;
 };
 
-/** N2 then N1, each expression once */
-export const WORDS: Word[] = (() => {
+/** each level's words, a word kept only at the lowest level listing it */
+export const WORDS: Record<Level, Word[]> = (() => {
+  const raw: Record<Level, string> = {
+    n5: n5csv,
+    n4: n4csv,
+    n3: n3csv,
+    n2: n2csv,
+    n1: n1csv,
+  };
   const seen = new Set<string>();
-  return [
-    ...shuffle(parse(n2csv), 2027),
-    ...shuffle(parse(n1csv), 2027),
-  ].filter(w => {
-    if (seen.has(w.expression)) return false;
-    seen.add(w.expression);
-    return true;
-  });
+  return Object.fromEntries(
+    LEVELS.map(level => [
+      level,
+      shuffle(parse(raw[level]), 2027).filter(w => {
+        if (seen.has(w.expression)) return false;
+        seen.add(w.expression);
+        return true;
+      }),
+    ]),
+  ) as Record<Level, Word[]>;
 })();
 
-/** 1-based index among the 276 days that teach new material, or 0 */
-export const teachingIndex = (day: number) =>
-  day <= 156 ? day : day >= 169 && day <= 288 ? day - 12 : 0;
+/** split n items into k runs as even as possible */
+const runs = <T>(items: T[], k: number): T[][] =>
+  Array.from({ length: k }, (_, i) =>
+    items.slice(
+      Math.round((i * items.length) / k),
+      Math.round(((i + 1) * items.length) / k),
+    ),
+  );
 
-const TEACHING_DAYS = 276;
+const levelLessons = (level: Level, start: number): Lesson[] => {
+  const themes = GRAMMAR[level];
+  const total = themes.reduce((n, t) => n + t.patterns.length, 0);
+  const words = WORDS[level];
+  const count = Math.max(
+    themes.reduce((n, t) => n + Math.ceil(t.patterns.length / MAX_GRAMMAR), 0),
+    Math.ceil(words.length / WORDS_PER_LESSON),
+  );
 
-export const stageOf = (day: number): Stage =>
-  day <= 156
-    ? "n2"
-    : day <= 168
-      ? "n2-practice"
-      : day <= 288
-        ? "n1"
-        : "n1-practice";
+  /* lessons per theme, in proportion to its patterns, at least enough
+     to keep within MAX_GRAMMAR */
+  const share = themes.map(t =>
+    Math.max(
+      Math.ceil(t.patterns.length / MAX_GRAMMAR),
+      Math.round((t.patterns.length * count) / total),
+    ),
+  );
+  /* then even out the rounding: add a lesson where patterns per lesson
+     is highest, take one away where it is lowest and the theme can spare
+     it */
+  const ratio = (i: number) => themes[i].patterns.length / share[i];
+  const floor = (i: number) =>
+    Math.ceil(themes[i].patterns.length / MAX_GRAMMAR);
+  const indices = themes.map((_, i) => i);
+  for (let sum = share.reduce((a, b) => a + b, 0); sum < count; sum++) {
+    share[indices.reduce((a, b) => (ratio(b) > ratio(a) ? b : a))]++;
+  }
+  for (let sum = share.reduce((a, b) => a + b, 0); sum > count; sum--) {
+    const spare = indices.filter(i => share[i] > floor(i));
+    share[spare.reduce((a, b) => (ratio(b) < ratio(a) ? b : a))]--;
+  }
 
-export const planFor = (day: number): DayPlan => {
-  const stage = stageOf(day);
-  const t = teachingIndex(day);
-  const words = t
-    ? WORDS.slice(
-        Math.round(((t - 1) * WORDS.length) / TEACHING_DAYS),
-        Math.round((t * WORDS.length) / TEACHING_DAYS),
-      )
-    : [];
-  const g = stage === "n2" ? N2_GRAMMAR_DAYS[day - 1] : undefined;
-  return { day, stage, theme: g?.theme, grammar: g?.grammar ?? [], words };
+  const grammar = themes.flatMap((t, i) =>
+    runs(t.patterns, share[i]).map(patterns => ({ theme: t.theme, patterns })),
+  );
+  const wordRuns = runs(words, grammar.length);
+  return grammar.map((g, i) => ({
+    number: start + i,
+    level,
+    index: i + 1,
+    theme: g.theme,
+    grammar: g.patterns,
+    words: wordRuns[i],
+  }));
 };
 
-export const STAGE_NAMES: Record<Stage, string> = {
-  n2: "N2",
-  "n2-practice": "N2 考前練習",
-  n1: "N1",
-  "n1-practice": "N1 考前練習",
-};
+export const LESSONS: Lesson[] = LEVELS.reduce<Lesson[]>(
+  (all, level) => [...all, ...levelLessons(level, all.length + 1)],
+  [],
+);
+
+export const TOTAL_LESSONS = LESSONS.length;
+
+export const lessonAt = (number: number): Lesson | undefined =>
+  LESSONS[number - 1];
+
+export const lessonsOf = (level: Level) =>
+  LESSONS.filter(l => l.level === level);
 
 /**
- * Days whose words come back for review on a given day: one, three, seven,
- * fourteen and thirty teaching days earlier, the usual widening intervals
- * of spaced repetition.
+ * Lessons whose words and grammar come back for review in a given lesson:
+ * one, three, seven, fourteen and thirty lessons earlier, the usual
+ * widening intervals of spaced repetition.
  */
 export const REVIEW_GAPS = [1, 3, 7, 14, 30];

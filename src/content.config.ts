@@ -34,7 +34,7 @@ const pages = defineCollection({
   }),
 });
 
-/* /japanese/1 to /japanese/300: one lesson a day, N3 to N1. What each day
+/* /japanese/<n>: lessons from N5 to N1, easy to hard. What each lesson
    teaches is fixed by src/data/japanese/syllabus.ts; a lesson file holds the
    explanations, examples, passage and questions for it. */
 const example = z.object({ ja: z.string(), zh: z.string() });
@@ -42,7 +42,7 @@ const example = z.object({ ja: z.string(), zh: z.string() });
 const japanese = defineCollection({
   loader: glob({ pattern: "[0-9]*.md", base: "./src/content/japanese" }),
   schema: z.object({
-    day: z.number().int().min(1).max(300),
+    lesson: z.number().int().min(1),
     title: z.string(),
     grammar: z
       .array(
