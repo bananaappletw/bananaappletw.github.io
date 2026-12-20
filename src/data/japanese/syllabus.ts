@@ -68,6 +68,45 @@ const fields = (line: string) =>
 const clean = (s: string) => s.replace(/\s*\([^)]*\)\s*/g, " ").trim();
 const AFFIX = /[～〜]/;
 
+/** entries the rules below cannot mend: wrong kanji, or a typo */
+const CORRECTIONS: Record<string, Partial<Word>> = {
+  "下る|さがる": { expression: "下がる" },
+  "楽む|たのしむ": { expression: "楽しむ" },
+  "伯父; 叔父さん|おじさん": { expression: "伯父さん・叔父さん" },
+  "堅; 硬; 固い|かたい": { expression: "堅い・硬い・固い" },
+};
+
+const KANJI = /[\u4e00-\u9fff々]/;
+
+/**
+ * The source lists carry a few systematic slips, mended here so every
+ * lesson shows the same thing:
+ * - two spellings joined by "; " ("足; 脚") are shown as "足・脚";
+ * - a noun given a する reading ("運動", "うんどうする") loses the する;
+ * - a kana word whose reading holds the kanji ("うそ", "嘘") is swapped
+ *   round, kanji as the word and kana as the reading;
+ * - a kana word with no reading is read as written.
+ */
+const mend = (w: Word): Word => {
+  const fixed = CORRECTIONS[`${w.expression}|${w.reading}`];
+  if (fixed) return { ...w, ...fixed };
+  let { expression, reading } = w;
+  expression = expression.replace(/\s*;\s*/g, "・");
+  reading = reading.replace(/\s*;\s*/g, "・");
+  if (!KANJI.test(expression) && KANJI.test(reading)) {
+    [expression, reading] = [reading, expression];
+  }
+  if (!reading && !KANJI.test(expression)) reading = expression;
+  if (
+    reading.endsWith("する") &&
+    !expression.endsWith("する") &&
+    KANJI.test(expression.at(-1) ?? "")
+  ) {
+    reading = reading.slice(0, -2);
+  }
+  return { ...w, expression, reading };
+};
+
 const parse = (csv: string): Word[] =>
   csv
     .trim()
@@ -79,7 +118,8 @@ const parse = (csv: string): Word[] =>
       reading: clean(reading),
       en,
     }))
-    .filter(w => w.expression && !AFFIX.test(w.expression + w.reading));
+    .filter(w => w.expression && !AFFIX.test(w.expression + w.reading))
+    .map(mend);
 
 /**
  * The lists are in kana order, which would put a dozen しょう words in one

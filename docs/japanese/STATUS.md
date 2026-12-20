@@ -2,34 +2,61 @@
 
 **Last updated:** 20 December 2026
 
-/japanese/<n> is 300 daily lessons, JLPT N3 to N1, in Traditional Chinese.
-The user asked that reading this blog alone be enough, so each lesson
-teaches; it does not point at textbooks.
+/japanese is a course from JLPT N5 to N1 in Traditional Chinese, easy to
+hard, in 397 lessons: N5 1–34, N4 35–82, N3 83–186, N2 187–265, N1
+266–397. The user asked that reading this blog alone be enough, so each
+lesson teaches; it does not point at textbooks. /japanese/ is the
+overview: level cards, search, the full roadmap (unwritten lessons
+greyed), progress and a resume link.
 
 ## Written
 
-Days 1–6. Write the rest in batches of six (one week), in order.
+Lessons 1–82: all of N5 and N4. Next is N3, from lesson 83.
 
 ## How a lesson is made
 
-1. `planFor(day)` in `src/data/japanese/syllabus.ts` gives the day's
+1. `lessonAt(n)` in `src/data/japanese/syllabus.ts` gives the lesson's
    grammar patterns and words. Do not choose them; the syllabus does.
-2. Write `src/content/japanese/<day>.md` with the schema in
-   `src/content.config.ts`: each pattern's Chinese meaning, 接續, a note
+2. Write `src/content/japanese/<n>.md`, frontmatter only, with the schema
+   in `src/content.config.ts`: each pattern's Chinese meaning, 接續, a note
    comparing it with nearby patterns, two or three examples; each word's
-   reading (copy the syllabus's) and Chinese meaning; a passage of about
-   300–500 characters that uses the day's grammar and some of its words,
-   with a translation; three questions (two grammar, one comprehension).
-3. `npx vitest run tests/japanese.test.ts` checks the lesson matches its day.
+   expression and reading exactly as the syllabus gives them, with a
+   Chinese meaning; a passage that uses the lesson's grammar and some of
+   its words, with a translation (N5 about 150–300 characters, N4 250–400,
+   longer from N3); three questions (two grammar, one comprehension).
+3. `npx vitest run tests/japanese.test.ts` checks the lesson matches its
+   syllabus slot.
 
 Prose rules are the site's: plain, no flourishes.
 
-## Still to do
+## Writing in parallel
 
-- **N1 grammar order (days 169–288).** `syllabus.ts` gives N1 days no
-  grammar yet. Regroup the 253 patterns in `n1-grammar-source.txt` by
-  function, as `n2-grammar.ts` does for N2, into 120 days, and wire it into
-  `planFor`.
-- **Practice days (157–168, 289–300).** No grammar or words; each should
-  be a JLPT-format practice set. The schema requires a passage and
-  questions, which fits; decide whether they need more.
+Lessons 4–82 were written by eight subagents at once, about ten lessons
+each, from one brief. It works because each lesson is its own file and the
+test pins it to the syllabus. Give each writer the lesson's plan (grammar
+and words from `lessonAt(n)`, exported to JSON), tell it to write only its
+own files and run the lesson test, then read a sample of each writer's
+lessons before committing. Writers report doubtful usages; act on them.
+
+## Word list fixes
+
+The word lists (`src/data/japanese/n*.csv`, from elzup/jlpt-word-list) have
+slips. `mend()` in `syllabus.ts` fixes the systematic ones (two spellings
+joined by "; ", nouns given a する reading, kana word and kanji reading
+swapped, empty readings); `CORRECTIONS` holds one-off fixes such as
+下る/さがる to 下がる. If either changes, the words of written lessons
+must be brought back in line, or the lesson test fails.
+
+## Regenerating the syllabus
+
+`python3 -I docs/japanese/source/gen.py docs/japanese/source` rewrites
+`src/data/japanese/grammar.ts` from the fetched JLPT Sensei lists in
+`docs/japanese/source/g-*.txt`, grouped by `themes.py`. Changing the
+grouping renumbers lessons, which breaks written lessons and the "第 n 課"
+cross-references in their notes.
+
+## Old drafts
+
+`docs/japanese/drafts/n2-draft-*.md` are N2 lessons from the earlier plan
+(ばかりに, だけに, からこそ, 以上は, 上は, ことだから), for reuse when N2
+(lesson 187 on) is written.
