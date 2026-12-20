@@ -34,13 +34,45 @@ const pages = defineCollection({
   }),
 });
 
-/* /japanese/1 to /japanese/12: a one-year plan to JLPT N1, one month a file */
+/* /japanese/1 to /japanese/300: one lesson a day, N3 to N1. What each day
+   teaches is fixed by src/data/japanese/syllabus.ts; a lesson file holds the
+   explanations, examples, passage and questions for it. */
+const example = z.object({ ja: z.string(), zh: z.string() });
+
 const japanese = defineCollection({
   loader: glob({ pattern: "[0-9]*.md", base: "./src/content/japanese" }),
   schema: z.object({
-    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(300),
     title: z.string(),
-    description: z.string(),
+    grammar: z
+      .array(
+        z.object({
+          pattern: z.string(),
+          meaning: z.string(),
+          form: z.string(),
+          note: z.string().optional(),
+          examples: z.array(example).min(2),
+        }),
+      )
+      .default([]),
+    words: z
+      .array(z.object({ w: z.string(), r: z.string(), zh: z.string() }))
+      .default([]),
+    passage: z.object({
+      title: z.string(),
+      ja: z.string(),
+      zh: z.string(),
+    }),
+    questions: z
+      .array(
+        z.object({
+          q: z.string(),
+          choices: z.array(z.string()).length(4),
+          answer: z.number().int().min(1).max(4),
+          why: z.string(),
+        }),
+      )
+      .min(2),
   }),
 });
 

@@ -1705,33 +1705,40 @@ describe("/guides", () => {
 
 describe("/japanese", () => {
   /**
-   * The N1 plan: an overview at /japanese and one page a month at
-   * /japanese/1 to /japanese/12, reached through /guides like the guides.
+   * The daily lessons: an overview at /japanese and one page a day at
+   * /japanese/<n>, reached through /guides like the guides.
    */
   const index = readFileSync(join(DIST, "japanese", "index.html"), "utf8");
+  const days = readdirSync(join(DIST, "japanese"))
+    .filter(d => /^\d+$/.test(d))
+    .map(Number)
+    .sort((a, b) => a - b);
+  const lesson = (n: number) =>
+    readFileSync(join(DIST, "japanese", String(n), "index.html"), "utf8");
 
-  it("lists twelve months, each with its own page", () => {
-    for (let n = 1; n <= 12; n++) {
-      expect(index, `month ${n}`).toMatch(
-        new RegExp(`href="/japanese/${n}/?"`),
-      );
-      expect(existsSync(join(DIST, "japanese", String(n), "index.html"))).toBe(
-        true,
-      );
+  it("lists every lesson, and has one", () => {
+    expect(days.length).toBeGreaterThan(0);
+    for (const n of days) {
+      expect(index, `day ${n}`).toMatch(new RegExp(`href="/japanese/${n}/?"`));
     }
-    expect(existsSync(join(DIST, "japanese", "13", "index.html"))).toBe(false);
   });
 
-  it("links each month to the next", () => {
-    for (let n = 1; n < 12; n++) {
-      const html = readFileSync(
-        join(DIST, "japanese", String(n), "index.html"),
-        "utf8",
-      );
-      expect(html, `month ${n}`).toMatch(
+  it("links each lesson to the next", () => {
+    for (const n of days.slice(0, -1)) {
+      expect(lesson(n), `day ${n}`).toMatch(
         new RegExp(`href="/japanese/${n + 1}/?" rel="next"`),
       );
     }
+  });
+
+  it("brings back earlier days for review", () => {
+    // day 2 reviews day 1 (one day back); day 1 has nothing to review
+    expect(lesson(1)).not.toContain("複習");
+    if (days.includes(2)) expect(lesson(2)).toMatch(/1 天前：第 1 天/);
+  });
+
+  it("marks the Japanese as Japanese", () => {
+    expect(lesson(1)).toMatch(/<div class="passage"[^>]*lang="ja"/);
   });
 
   it("is linked from /guides", () => {

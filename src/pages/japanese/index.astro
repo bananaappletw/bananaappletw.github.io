@@ -1,8 +1,8 @@
 ---
 /**
- * /japanese: a one-year plan to JLPT N1, written for a native Chinese
- * reader. The overview is src/content/pages/japanese.md; each month is
- * src/content/japanese/<n>.md and is served at /japanese/<n>.
+ * /japanese: how the 300 daily lessons work, then the list of them.
+ * The text is src/content/pages/japanese.md; the lessons are
+ * src/content/japanese/<n>.md, served at /japanese/<n>.
  */
 import { getCollection, getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
@@ -11,6 +11,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
+import { STAGE_NAMES, stageOf, type Stage } from "@/data/japanese/syllabus";
 
 const overview = await getEntry("pages", "japanese");
 if (!overview) {
@@ -18,9 +19,15 @@ if (!overview) {
 }
 const { Content } = await render(overview);
 
-const months = (await getCollection("japanese")).sort(
-  (a, b) => a.data.month - b.data.month,
+const lessons = (await getCollection("japanese")).sort(
+  (a, b) => a.data.day - b.data.day,
 );
+const stages = (Object.keys(STAGE_NAMES) as Stage[])
+  .map(stage => ({
+    stage,
+    lessons: lessons.filter(l => stageOf(l.data.day) === stage),
+  }))
+  .filter(s => s.lessons.length > 0);
 ---
 
 <Layout
@@ -35,69 +42,73 @@ const months = (await getCollection("japanese")).sort(
     <div class="app-prose" lang="zh-Hant">
       <Content />
 
-      <h2>十二個月</h2>
+      <h2>課程</h2>
+      <p>目前寫到第 {lessons.at(-1)?.data.day ?? 0} 天，共 300 天。</p>
     </div>
 
-    <ol class="months" lang="zh-Hant">
-      {
-        months.map(m => (
-          <li>
-            <a href={`/japanese/${m.data.month}/`}>
-              <span class="n">第 {m.data.month} 個月</span>
-              {m.data.title}
-            </a>
-            <p>{m.data.description}</p>
-          </li>
-        ))
-      }
-    </ol>
+    {
+      stages.map(({ stage, lessons }) => (
+        <section class="stage" lang="zh-Hant">
+          <h3>{STAGE_NAMES[stage]}</h3>
+          <ol class="days">
+            {lessons.map(l => (
+              <li>
+                <a href={`/japanese/${l.data.day}/`}>
+                  <span class="n">第 {l.data.day} 天</span>
+                  <span lang="ja">{l.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
   </Main>
 
   <Footer />
 </Layout>
 
 <style>
-  .months {
+  .stage {
+    max-width: 66ch;
+    margin-top: 24px;
+  }
+
+  .stage h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 20px;
+    color: var(--heading);
+  }
+
+  .days {
     list-style: none;
     margin: 8px 0 0;
     padding: 0;
-    max-width: 66ch;
+    columns: 2 16em;
+    column-gap: 32px;
   }
 
-  .months li {
-    padding: 16px 0;
-    border-top: 1px solid var(--border-recess);
-  }
-
-  .months li:first-child {
-    border-top: 0;
-    padding-top: 0;
+  .days li {
+    padding: 6px 0;
+    break-inside: avoid;
   }
 
   /* links are neutral until hovered; listing titles are never gold */
-  .months a {
-    font-family: var(--font-display);
-    font-size: 20px;
+  .days a {
     color: var(--text);
     text-decoration: none;
   }
 
-  .months a:hover,
-  .months a:focus-visible {
+  .days a:hover,
+  .days a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .months .n {
+  .days .n {
     display: inline-block;
-    min-width: 6.5em;
-    color: var(--text-3);
-  }
-
-  .months p {
-    margin: 4px 0 0;
-    font-size: 15.5px;
-    line-height: 1.65;
+    min-width: 5.5em;
     color: var(--text-3);
   }
 </style>
