@@ -33,6 +33,10 @@
  * somewhere still occupied, and the header already spends two golds on the
  * sigil and the world control. Cold, and nobody home.
  *
+ * A CUT SILHOUETTE since December 2026, like the other four: the moon lights
+ * the sky and the water, the ruin is the hole cut out of both, and the sky
+ * shows through its lancets. The reflection is sampled bands of that hole.
+ *
  * Everything takes `currentColor`, so the scene recolours with the world.
  */
 
@@ -112,82 +116,34 @@ const edges = (b: Block, y: number): [number, number] => {
 const silhouette = (y: number): [number, number][] =>
   BLOCKS.filter(b => y >= b.top && y <= WATER).map(b => edges(b, y));
 
-/* ── masonry ───────────────────────────────────────────────────────────────
-   Courses, with vertical joints staggered by course and a share of both
-   simply missing. An unbroken wall of complete courses reads as new. */
-const COURSE = 9.5;
-
-/**
- * Courses, per block rather than in one path, so the three masses can carry
- * different amounts of ink. Approach's lesson: one flat mass has no depth of
- * its own, and a step in value between two of them is what gives it any. The
- * moon is behind and to the right, so the tower — the piece nearest it and
- * standing clear of the rest — is the one that catches it.
- */
-const masonry = ((): string[] => {
-  const out: string[] = [];
-  const d: string[] = [];
-  for (const b of BLOCKS) {
-    let row = 0;
-    for (let y = WATER + SUNK - COURSE; y > b.top + 2; y -= COURSE, row++) {
-      const [xl, xr] = edges(b, y);
-      /* a course is a course, then a gap where the stone has gone */
-      const gapAt = rnd() < 0.22 ? xl + (xr - xl) * (0.2 + rnd() * 0.5) : null;
-      if (gapAt === null) {
-        d.push(`M${n2(xl)} ${n2(y + j(0.7))}L${n2(xr)} ${n2(y + j(0.7))}`);
-      } else {
-        const g = 10 + rnd() * 14;
-        d.push(`M${n2(xl)} ${n2(y + j(0.7))}L${n2(gapAt)} ${n2(y + j(0.7))}`);
-        d.push(
-          `M${n2(gapAt + g)} ${n2(y + j(0.7))}L${n2(xr)} ${n2(y + j(0.7))}`,
-        );
-      }
-
-      /* joints: half a stone's offset every other course, and never a
-         perfect grid — the eye finds a grid before it finds a wall */
-      const step = 17 + j(2);
-      const off = row % 2 ? step * 0.5 : 0;
-      for (let x = xl + off + 4; x < xr - 4; x += step) {
-        if (rnd() < 0.34) continue;
-        const jx = x + j(1.4);
-        d.push(
-          `M${n2(jx)} ${n2(y)}L${n2(jx + LEAN * COURSE)} ${n2(y + COURSE)}`,
-        );
-      }
-    }
-    out.push(d.join(""));
-    d.length = 0;
-  }
-  return out;
-})();
-
 /* ── the outline, broken at the top ────────────────────────────────────────
    The top edge of each block is a ragged line rather than a straight one:
    the difference between a building missing its roof and a building drawn
    without one. */
-const outline = (() => {
+const RUIN = (() => {
   const d: string[] = [];
   for (const b of BLOCKS) {
-    const [xl, xr] = edges(b, b.top);
+    const [xl] = edges(b, b.top);
     const [bl, br] = edges(b, WATER);
-    d.push(`M${n2(bl)} ${n2(WATER + SUNK)}L${n2(xl)} ${n2(b.top)}`);
-
     /* the break: five or six steps across the top, alternating down and
        along, each one a stone's worth */
     const steps = 5 + Math.floor(rnd() * 2);
+    const run = (edges(b, b.top)[1] - xl) / steps;
     let x = xl;
     let y = b.top;
-    const run = (xr - xl) / steps;
-    const parts: string[] = [`M${n2(x)} ${n2(y)}`];
+    const parts: string[] = [
+      `M${n2(bl)} ${n2(WATER + SUNK)}`,
+      `L${n2(xl)} ${n2(b.top)}`,
+    ];
     for (let i = 0; i < steps; i++) {
       const drop = (rnd() - 0.35) * 9;
       y = Math.max(b.top - 3, Math.min(b.top + 26, y + drop));
       x += run;
-      parts.push(`L${n2(x)} ${n2(y)}`);
+      parts.push(`L${n2(x - run * 0.5)} ${n2(y)}`);
       parts.push(`L${n2(x + j(2))} ${n2(y + j(4))}`);
     }
+    parts.push(`L${n2(br)} ${n2(WATER + SUNK)}Z`);
     d.push(parts.join(""));
-    d.push(`M${n2(xr)} ${n2(y)}L${n2(br)} ${n2(WATER + SUNK)}`);
   }
   return d.join("");
 })();
@@ -223,23 +179,6 @@ const lancet = (o: Opening) => {
 
 const OPENING_PATHS = OPENINGS.map(lancet).join("");
 
-/* An opening is a hole, and a hole is darker than the wall around it. A pen
-   has no grey, so the dark is hatched — the same rule Approach settled. */
-const OPENING_HATCH = (() => {
-  const d: string[] = [];
-  for (const o of OPENINGS) {
-    const half = o.span / 2;
-    for (let y = o.sill - 4; y > o.sill - 34 - o.rise * 0.55; y -= 3.4) {
-      const inset = y < o.sill - 34 ? (o.sill - 34 - y) * 0.42 : 0;
-      const xl = lean(o.cx - half + inset + 1.5, y);
-      const xr = lean(o.cx + half - inset - 1.5, y);
-      if (xr - xl < 2) continue;
-      d.push(`M${n2(xl)} ${n2(y + j(0.5))}L${n2(xr)} ${n2(y + j(0.5))}`);
-    }
-  }
-  return d.join("");
-})();
-
 /* ── rubble ────────────────────────────────────────────────────────────────
    A handful of stones at the foot, half in the water. They are what stops the
    ruin from meeting its reflection along one clean edge, which is the line
@@ -261,16 +200,10 @@ const RUBBLE = (() => {
 
 /* ── the moon ──────────────────────────────────────────────────────────────
    High and right, clear of the ruin so its reflection has open water to fall
-   into. Drawn as an outline with two faint haloes rather than as a disc: a
-   filled circle at this size is the brightest thing in the frame, and §2 puts
-   the top of the value range in the light source only — but this scene's
-   light is cold, and cold light does not glare. */
-const MOON = { cx: 444, cy: 122, r: 17 };
-
-const HALO = [1.9, 2.9].map(k => ({
-  r: MOON.r * k,
-  o: k === 1.9 ? 0.16 : 0.07,
-}));
+   into. A small near-solid disc inside a wide soft glow: a hard disc with no
+   glow read as a button, and the glow is what makes it light rather than a
+   mark. The glow is also the sky the ruin is cut out of. */
+const MOON = { cx: 444, cy: 122, r: 13 };
 
 /* ── water ─────────────────────────────────────────────────────────────────
    Ripples, spaced by an easing rather than evenly: the near water shows a
@@ -378,44 +311,17 @@ const NEAR_RIPPLES = (() => {
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
     <defs>
       {
-        /* The same pen as Approach and Clerestory: a small displacement so no
-          ruled line is mechanically straight. The filter region is widened
-          because displacement pushes pixels outward and would clip itself. */
-      }
-      <filter
-        id="drowned-pen"
-        x="-6%"
-        y="-6%"
-        width="112%"
-        height="112%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.028"
-          numOctaves="3"
-          seed="41"
-          result="pen"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="pen"
-          scale="1.4"
-          xChannelSelector="R"
-          yChannelSelector="G"></feDisplacementMap>
-      </filter>
-
-      {
         /* SVG masks are LUMINANCE by default — white reveals, black hides.
           Written with the black stops that are correct for a CSS mask-image,
           this hides the entire drawing. */
       }
       <linearGradient id="drowned-fade-x" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
-        <stop offset="32%" stop-color="white" stop-opacity="1"></stop>
+        <stop offset="30%" stop-color="white" stop-opacity="1"></stop>
       </linearGradient>
       <linearGradient id="drowned-fade-y" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
-        <stop offset="24%" stop-color="white" stop-opacity="1"></stop>
+        <stop offset="20%" stop-color="white" stop-opacity="1"></stop>
       </linearGradient>
       <mask id="drowned-fade-left">
         <rect width={W} height={H} fill="url(#drowned-fade-x)"></rect>
@@ -423,26 +329,74 @@ const NEAR_RIPPLES = (() => {
       <mask id="drowned-fade-top">
         <rect width={W} height={H} fill="url(#drowned-fade-y)"></rect>
       </mask>
+
+      {/* the sky the moon lights, and the same sky lying on the water */}
+      <radialGradient
+        id="drowned-sky"
+        cx={MOON.cx}
+        cy={MOON.cy}
+        r="330"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.6"></stop>
+        <stop offset="0.4" stop-color="currentColor" stop-opacity="0.24"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="drowned-lake" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.3"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0.04"></stop>
+      </linearGradient>
+      <filter id="drowned-glow" x="-200%" y="-200%" width="500%" height="500%">
+        <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+      </filter>
+
+      {
+        /* The ruin is the hole, with sky through its lancets. On the water,
+          its reflection is the same hole sampled band by band, and the
+          ripples are fine dark breaks across the lit surface. */
+      }
+      <mask id="drowned-cut">
+        <rect width={W} height={H} fill="white"></rect>
+        <g transform={`rotate(${TILT} ${PIVOT.x} ${PIVOT.y})`}>
+          <path d={RUIN} fill="black"></path>
+          <path d={OPENING_PATHS} fill="white" fill-opacity="0.8"></path>
+        </g>
+        <path d={RUBBLE} fill="black"></path>
+        <g transform={`rotate(${-TILT} ${PIVOT.x} ${PIVOT.y})`}>
+          {
+            REFLECTION.map(b => (
+              <path
+                d={b.d}
+                stroke="black"
+                stroke-width="2.6"
+                style={`stroke-opacity:${n2(b.o)}`}
+              />
+            ))
+          }
+        </g>
+        <path d={RIPPLES} stroke="black" stroke-width="0.9" fill="none"></path>
+      </mask>
     </defs>
 
     <g mask="url(#drowned-fade-top)">
-      <g mask="url(#drowned-fade-left)" filter="url(#drowned-pen)">
-        {/* the sky, such as it is: the moon and what it throws */}
-        {
-          HALO.map(h => (
-            <circle
-              class="halo"
-              cx={MOON.cx}
-              cy={MOON.cy}
-              r={n2(h.r)}
-              style={`stroke-opacity:${h.o}`}
-            />
-          ))
-        }
+      <g mask="url(#drowned-fade-left)">
+        <g mask="url(#drowned-cut)">
+          <rect width={W} height={WATER} fill="url(#drowned-sky)"></rect>
+          <rect y={WATER} width={W} height={H - WATER} fill="url(#drowned-lake)"
+          ></rect>
+        </g>
+
+        {/* the moon: a small disc, and a glow so it reads as light */}
+        <circle
+          class="moon"
+          cx={MOON.cx}
+          cy={MOON.cy}
+          r={MOON.r * 2.2}
+          opacity="0.32"
+          filter="url(#drowned-glow)"></circle>
         <circle class="moon" cx={MOON.cx} cy={MOON.cy} r={MOON.r}></circle>
 
-        {/* the water, before the ruin, so the ruin stands in front of it */}
-        <path class="ripple" d={RIPPLES}></path>
+        {/* its reflection runs the full depth: the ruin blocks the sky only */}
         {
           MOON_REFLECTION.map(b => (
             <path
@@ -452,31 +406,12 @@ const NEAR_RIPPLES = (() => {
             />
           ))
         }
-        <g transform={`rotate(${-TILT} ${PIVOT.x} ${PIVOT.y})`}>
-          {
-            REFLECTION.map(b => (
-              <path class="band" d={b.d} style={`stroke-opacity:${n2(b.o)}`} />
-            ))
-          }
-        </g>
-        <path class="shore" d={SHORE}></path>
-
-        {/* the ruin, tilted as one mass — see TILT */}
-        <g transform={`rotate(${TILT} ${PIVOT.x} ${PIVOT.y})`}>
-          {masonry.map((d, i) => <path class={`course m${i}`} d={d} />)}
-          <path class="wall" d={outline}></path>
-          <path class="hatch" d={OPENING_HATCH}></path>
-          <path class="opening" d={OPENING_PATHS}></path>
-        </g>
-        <path class="rubble" d={RUBBLE}></path>
 
         {
-          /* the surface again, over the masonry that goes under it: the near
-            ripples and the shore are the only marks in the drawing that are
-            in FRONT of the ruin, and they are what put it in the water
+          /* the surface, over the ruin's foot: what puts it in the water
             rather than against it */
         }
-        <path class="ripple near" d={NEAR_RIPPLES}></path>
+        <path class="ripple" d={NEAR_RIPPLES}></path>
         <path class="shore" d={SHORE}></path>
       </g>
     </g>
@@ -488,116 +423,31 @@ const NEAR_RIPPLES = (() => {
     color: var(--scene-ink);
   }
 
-  /* The ruin is drawn in line only. The moon and its reflection are the only
-     marks with any area, which is what makes the light the subject — the same
-     rule Clerestory settled with its shafts. */
-  .wall {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.9;
-  }
-
-  .course {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.55;
-    stroke-linecap: round;
-  }
-
-  /* keep, tower, curtain — the step in value is what gives the mass depth */
-  .m0 {
-    opacity: 0.3;
-  }
-
-  .m1 {
-    opacity: 0.52;
-  }
-
-  .m2 {
-    opacity: 0.24;
-  }
-
-  .opening {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.85;
-  }
-
-  .hatch {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    opacity: 0.4;
-  }
-
-  .rubble {
-    fill: currentColor;
-    fill-opacity: 0.24;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    stroke-opacity: 0.5;
-  }
-
-  /* The one thing in the drawing that is allowed to be nearly solid. Every
-     other mark is a line, so the disc reads as the source without needing to
-     be large — it was at 0.5 and read as a hole in the sky rather than as the
-     moon. */
+  /* the only near-solid mark in the drawing: the source */
   .moon {
     fill: currentColor;
-    fill-opacity: 0.88;
-    stroke: none;
-  }
-
-  /* A halo is what the eye reads as cold air, and it is cheaper than any
-     amount of detail in the disc itself. */
-  .halo {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.7;
-  }
-
-  /* One unbroken line in the whole drawing. */
-  .shore {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.8;
-    opacity: 0.5;
-  }
-
-  .ripple {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    stroke-linecap: round;
-    opacity: 0.16;
-  }
-
-  /* Heavier than the rest of the water, because these are the ones doing the
-     work of hiding a wall. */
-  .ripple.near {
-    stroke-width: 0.9;
-    opacity: 0.3;
-  }
-
-  .band {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: butt;
-    opacity: 0.3;
+    fill-opacity: 0.95;
   }
 
   .moon-band {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: 1.3;
     stroke-linecap: round;
-    opacity: 0.42;
+  }
+
+  .ripple {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.7;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+
+  .shore {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.6;
+    opacity: 0.35;
   }
 </style>

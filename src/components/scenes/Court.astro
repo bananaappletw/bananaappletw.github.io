@@ -21,8 +21,10 @@
  * three long verticals hanging in a row IS the composition. Drawing the hall
  * properly would put a second rhythm against the first and lose it.
  *
- * NO DRAMATIC LIGHT. It is the only scene of the five with no source in it:
- * flat, from high and behind, a hall nobody is standing in. Stillness is the
+ * NO DRAMATIC LIGHT. Flat, from high and behind, a hall nobody is standing
+ * in: the open arch at the back is the light, and the banners, rail and
+ * piers are CUT out of it, the silhouette manner all five scenes share
+ * since December 2026. Only the dye is laid on top. Stillness is the
  * subject, so the value range is narrow on purpose. There is no gold either.
  * §3.3 allows one thread of it in a device; the archive is a page of links,
  * and the same argument that kept Clerestory at zero applies here.
@@ -72,7 +74,6 @@ const ARCH = (() => {
 })();
 
 const PIERS = `M118 0L118 ${FLOOR}M470 0L470 ${FLOOR}`;
-const FLOOR_LINE = `M0 ${FLOOR}L${W} ${FLOOR}`;
 
 /* the rail: one beam, with a short bracket where each banner hangs */
 type Banner = {
@@ -214,50 +215,6 @@ const DEVICE = (() => {
   return d.join("");
 })();
 
-/**
- * Folds. Two or three per banner, running the full drop and easing with the
- * sway, plus the horizontal creases where the cloth has hung long enough to
- * remember them. Folds are what give a flat shape a surface.
- */
-const folds = (b: Banner) => {
-  const d: string[] = [];
-  const n = 2 + Math.floor(rnd() * 2);
-  for (let i = 0; i < n; i++) {
-    const off = (-0.5 + (i + 1) / (n + 1)) * b.w * 0.82;
-    const pts: string[] = [];
-    for (let y = RAIL + 6; y <= b.bottom - 6; y += 16) {
-      pts.push(`${n2(swayAt(b, y) + off + j(1.1))} ${n2(y)}`);
-    }
-    d.push(`M${pts.join("L")}`);
-  }
-  for (let k = 0; k < 3; k++) {
-    const y = RAIL + 20 + rnd() * (b.bottom - RAIL - 40);
-    const c = swayAt(b, y);
-    const h = halfAt(b, y) * (0.5 + rnd() * 0.4);
-    d.push(`M${n2(c - h)} ${n2(y)}L${n2(c + h)} ${n2(y + j(2))}`);
-  }
-  return d.join("");
-};
-
-/**
- * Wear: the cloth thins where it has been hanging longest. Drawn as a hatch
- * that only appears in the lower third, never as a hole — §3.3's "faded, not
- * destroyed". A hole would make this a ruin, and the ruin is on the 404.
- */
-const wear = (b: Banner) => {
-  const d: string[] = [];
-  const from = RAIL + (b.bottom - RAIL) * 0.62;
-  for (let y = from; y < b.bottom - 4; y += 3.6) {
-    if (rnd() < 0.35) continue;
-    const c = swayAt(b, y);
-    const h = halfAt(b, y) - 2;
-    const x0 = c - h + rnd() * h * 0.7;
-    const x1 = Math.min(c + h, x0 + 6 + rnd() * (h * 1.1));
-    d.push(`M${n2(x0)} ${n2(y + j(0.6))}L${n2(x1)} ${n2(y + j(0.6))}`);
-  }
-  return d.join("");
-};
-
 /** the head of each banner: the rod it hangs on, and its two rings */
 const heading = (b: Banner) => {
   const h = b.w / 2 + 5;
@@ -273,41 +230,12 @@ const RAIL_LINE = `M96 ${RAIL}L${W} ${RAIL}`;
 
 const CLOTH = BANNERS.map(cloth);
 const FRAY = BANNERS.map(fray);
-const FOLDS = BANNERS.map(folds);
-const WEAR = BANNERS.map(wear);
 const HEADS = BANNERS.map(heading).join("");
 ---
 
 <div class="scene scene-court absolute" aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
     <defs>
-      {
-        /* The same pen as the other three scenes: a small displacement so no
-          ruled line is mechanically straight. The region is widened because
-          displacement pushes pixels outward and would clip its own edges. */
-      }
-      <filter
-        id="court-pen"
-        x="-6%"
-        y="-6%"
-        width="112%"
-        height="112%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.032"
-          numOctaves="3"
-          seed="17"
-          result="pen"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="pen"
-          scale="1.5"
-          xChannelSelector="R"
-          yChannelSelector="G"></feDisplacementMap>
-      </filter>
-
       {
         /* SVG masks are LUMINANCE by default — white reveals, black hides.
           Written with the black stops that are correct for a CSS mask-image,
@@ -328,6 +256,26 @@ const HEADS = BANNERS.map(heading).join("");
         <rect width={W} height={H} fill="url(#court-fade-y)"></rect>
       </mask>
 
+      {/* the light: flat, high and behind, through the arch at the back */}
+      <radialGradient
+        id="court-air"
+        cx="290"
+        cy="190"
+        r="260"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.34"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="court-opening" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.72"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0.3"></stop>
+      </linearGradient>
+      <linearGradient id="court-spill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.34"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </linearGradient>
+
       {
         /* The dye is strongest where the cloth is newest — under the rail,
           out of the light. By the hem it has gone. */
@@ -342,31 +290,34 @@ const HEADS = BANNERS.map(heading).join("");
           stop-color="var(--blood)"
           style="stop-opacity: var(--dye-hem)"></stop>
       </linearGradient>
+
+      {/* banners, rail and piers are the holes */}
+      <mask id="court-cut">
+        <rect width={W} height={H} fill="white"></rect>
+        <g fill="none" stroke="black" stroke-linecap="round">
+          <path d={PIERS} stroke-width="16"></path>
+          <path d={RAIL_LINE} stroke-width="3"></path>
+          <path d={HEADS} stroke-width="2"></path>
+          {FRAY.map(d => <path d={d} stroke-width="1" />)}
+        </g>
+        {CLOTH.map(d => <path d={d} fill="black" />)}
+      </mask>
     </defs>
 
     <g mask="url(#court-fade-top)">
-      <g mask="url(#court-fade-left)" filter="url(#court-pen)">
-        {/* the hall, barely */}
-        <path class="stone" d={PIERS}></path>
-        <path class="stone" d={ARCH}></path>
-        <path class="floor" d={FLOOR_LINE}></path>
+      <g mask="url(#court-fade-left)">
+        <g mask="url(#court-cut)">
+          <rect width={W} height={FLOOR} fill="url(#court-air)"></rect>
+          <path d={ARCH} fill="url(#court-opening)"></path>
+          {/* the arch's light, laid down the floor toward the viewer */}
+          <path
+            d={`M196 ${FLOOR}L344 ${FLOOR}L420 ${H}L120 ${H}Z`}
+            fill="url(#court-spill)"></path>
+        </g>
 
-        {/* the rail */}
-        <path class="rail" d={RAIL_LINE}></path>
-        <path class="rail" d={HEADS}></path>
-
-        {
-          BANNERS.map((b, i) => (
-            <g style={`opacity:${b.value}`}>
-              <path class="cloth" d={CLOTH[i]} />
-              <path class="edge" d={CLOTH[i]} />
-              <path class="fold" d={FOLDS[i]} />
-              <path class="wear" d={WEAR[i]} />
-              {i === 1 && <path class="device" d={DEVICE} />}
-              <path class="hem" d={FRAY[i]} />
-            </g>
-          ))
-        }
+        {/* only the dye is laid on top of the cut */}
+        {CLOTH.map(d => <path class="cloth" d={d} />)}
+        <path class="device" d={DEVICE}></path>
       </g>
     </g>
   </svg>
@@ -375,9 +326,11 @@ const HEADS = BANNERS.map(heading).join("");
 <style>
   .scene-court {
     /* How much dye is left. Two numbers rather than one, because the wash
-       runs out down the drop — strongest under the rail, gone at the hem. */
-    --dye-head: 0.2;
-    --dye-hem: 0.03;
+       runs out down the drop — strongest under the rail, gone at the hem.
+       Higher than the line drawing needed, because a dye laid over a hole
+       has only the ground under it. */
+    --dye-head: 0.32;
+    --dye-hem: 0.06;
   }
 
   /* Paper takes a dye far harder than a dark ground does: the same wash that
@@ -385,8 +338,8 @@ const HEADS = BANNERS.map(heading).join("");
      would be the only saturated thing on the page. Half of it there. */
   :global(:root[data-theme="kindled"]) .scene-court,
   :global(:root[data-theme="light"]) .scene-court {
-    --dye-head: 0.1;
-    --dye-hem: 0.02;
+    --dye-head: 0.16;
+    --dye-hem: 0.03;
   }
 
   .scene-court svg {
@@ -394,73 +347,18 @@ const HEADS = BANNERS.map(heading).join("");
   }
 
   /* The one place in the system where --blood is decorative — scoped to this
-     scene by design.md §4. It is a wash, not a fill: the cloth reads as dyed
-     rather than as painted, which is the difference between faded and flat. */
+     scene by design.md §4. A wash, not a fill: dyed, not painted. */
   .cloth {
     fill: url(#court-dye);
     stroke: none;
   }
 
-  .edge {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.9;
-    stroke-linejoin: round;
-    opacity: 0.7;
-  }
-
-  .fold {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.6;
-    stroke-linecap: round;
-    opacity: 0.4;
-  }
-
-  .wear {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    stroke-linecap: round;
-    opacity: 0.24;
-  }
-
-  .hem {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.7;
-    stroke-linecap: round;
-    opacity: 0.55;
-  }
-
+  /* the charge: light through the cloth where it is thinnest */
   .device {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.1;
+    stroke-width: 1.4;
     stroke-linecap: round;
-    opacity: 0.5;
-  }
-
-  .rail {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    stroke-linecap: round;
-    opacity: 0.6;
-  }
-
-  /* The architecture is the quietest thing here: present, and not looked at */
-  .stone {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.8;
-    opacity: 0.22;
-  }
-
-  .floor {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.6;
-    opacity: 0.3;
+    opacity: 0.45;
   }
 </style>

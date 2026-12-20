@@ -7,13 +7,76 @@ generated or drawn by someone who has never seen the theme, and still come back
 usable. Read [`design.md`](./design.md) for the system the scenes have to live
 inside; §0 (Ash), §4 (gold budget) and §11 (motion) all constrain what follows.
 
-**Status: all five built** — Approach, Clerestory, Court, Rest and Drowned, as
-SVG components rather than as the raster assets §2 specifies. §4 and §5 are
+**Status: all five built, redrawn as cut silhouettes in December 2026 (§0)** —
+Approach, Clerestory, Court, Rest and Drowned, as SVG components rather than as the raster assets §2 specifies. §4 and §5 are
 both decided. §7 stands as written about the painting program, with one
 correction recorded in §3.4: figuration is reachable from a skeleton, which is
 not what that program was doing. Nothing here blocks the release — see
 [`STATUS.md`](./STATUS.md) §8. Painting these programmatically was attempted
 and rejected; §7 records why.
+
+---
+
+## 0. Redrawn as cut silhouettes (20 December 2026)
+
+The owner looked at the five line drawings and said they "can be better". A
+prototype page compared the current home scene with three redrawn versions in
+both worlds: cut silhouette, etched line, ink wash. The owner picked **cut
+silhouette**, and all five scenes were redrawn that way.
+
+**What was weak before**, at 460px and 0.62 opacity:
+
+- Approach read as a church and a farmhouse, filled only the lower half of the
+  frame, and its mist could not be seen.
+- Rest was a small grey blob against the footer, with a faint fire.
+- Clerestory was the strongest; its shafts were hard-edged grey shapes that
+  looked like steps.
+- Court's banners faced straight on with a grid inside them and read as
+  curtains.
+- Drowned's ruin read as a cardboard box and its moon as a grey button.
+- In all five, every mark was the same thin line, so nothing read as a shape
+  first, which §1 asks for.
+
+**How they are drawn now.** Each scene has one light source. What is drawn is
+the light: a soft gradient of `--scene-ink` for the lit air, plus mist bands,
+openings, beams or water. The subject is the hole cut out of that light with
+an SVG luminance mask (black hides). Interior detail is mostly gone. The few
+marks laid on top are rim light on the knight, the moon and its reflection,
+Court's dye and its cross, and the one gold where a scene has one.
+
+| Scene      | Light                                  | Cut out of it                                                               |
+| ---------- | -------------------------------------- | --------------------------------------------------------------------------- |
+| Approach   | glow behind the keep, mist bands       | a new, taller castle with needle spires; trees                              |
+| Rest       | the fire, on the air and floor         | the knight, rock, helm, sword; his cast shadow                              |
+| Clerestory | lancet openings, beams, floor pools    | the piers and the window tracery                                            |
+| Court      | the open arch at the back, floor spill | banners, rail, piers; dye laid on top                                       |
+| Drowned    | moon glow on sky and lake              | the leaning ruin (sky through its lancets), its sampled reflection, ripples |
+
+Things to keep:
+
+- **Far planes are half cut.** Grey in the mask (`fill-opacity` about 0.5 on
+  black) puts a plane in the mist. That is Approach's depth.
+- **Rest was enlarged by 1.3** about the fire (`PLACE`), because the figure
+  filled too little of the frame. The skeleton in §3.4 is unchanged.
+- **The kindled world inverts the mood.** The lit air becomes a sepia fog and
+  the subject becomes white paper. The owner saw this on the prototype and
+  chose it anyway. It is the cost of one drawing for both worlds (§5).
+- **Court's dye went up** to 0.32/0.06 (kindled 0.16/0.03), because a wash
+  laid over a hole has only the ground under it.
+- **Masks take `white` and `black`, never hex.** `npm test` forbids hex under
+  `src/`. An id that starts with three to eight hex letters and then a
+  dash (`#face-x`) also fails that test, because it reads as a colour.
+- **Check the scene in a real viewport**, scrolled to the bottom. A full-page
+  capture with the old puppeteer in `node_modules` cut off the bottom of the
+  about page's scene, and it looked like a layout bug when it was not.
+
+Sections §3.1 to §3.5 below describe the line drawings as first built. The
+geometry they explain (road, skeleton, perspective, banner hems, lean and
+reflection) is still what the silhouettes are made from. The `--scene-opacity`
+note in `tokens.json` still calls the scenes line drawings; the value (0.62)
+was kept and still reads.
+
+Prototype: [`prototypes/scene-directions.html`](./prototypes/scene-directions.html).
 
 ---
 

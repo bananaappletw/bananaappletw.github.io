@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Approach scene: four options</title>
+    <meta
+      name="claude:search"
+      content="A comparison sheet for the corner illustration on a dark, sepia blog theme. It shows the current castle drawing beside three redrawn versions, each in a dark and a white world, at the real size and opacity, behind a paragraph of text. Pick one to set the style for all five scene drawings."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cardo:ital@0;1&family=Cinzel:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #1d1b18;
+        --ink: #d9d2c3;
+        --mute: #9c9483;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          17px/1.55 Cardo,
+          Georgia,
+          serif;
+        overflow-x: clip;
+      }
+      main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+      h1 {
+        font:
+          500 40px/1.05 Cinzel,
+          Georgia,
+          serif;
+        margin: 0 0 14px;
+        letter-spacing: 0.02em;
+      }
+      h2 {
+        font:
+          500 26px/1.1 Cinzel,
+          Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+      p {
+        max-width: 70ch;
+        margin: 0 0 12px;
+      }
+      .lede {
+        color: var(--mute);
+      }
+      section {
+        margin-top: 56px;
+        border-top: 1px solid #3a352d;
+        padding-top: 24px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .cell {
+        position: relative;
+        height: 430px;
+        overflow: hidden;
+        border: 1px solid #3a352d;
+      }
+      .cell figcaption {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        font-size: 13px;
+        color: var(--mute);
+        z-index: 2;
+      }
+      .hollowed {
+        --ground: #100f0d;
+        --scene-ink: #8a7c64;
+        --torch: #cda76b;
+        --text: #c2bbac;
+        --rule: #2b2823;
+        background: var(--ground);
+        color: var(--text);
+      }
+      .kindled {
+        --ground: #ffffff;
+        --scene-ink: #756955;
+        --torch: #96631a;
+        --text: #433f32;
+        --rule: #ece6d6;
+        background: var(--ground);
+        color: var(--text);
+      }
+      .kindled figcaption {
+        color: #8a826f;
+      }
+      .copy {
+        position: absolute;
+        left: 28px;
+        top: 56px;
+        width: min(62%, 380px);
+        z-index: 1;
+        font-size: 16px;
+      }
+      .copy b {
+        display: block;
+        font-weight: 400;
+        font-size: 21px;
+        margin-bottom: 6px;
+      }
+      .copy hr {
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 14px 0;
+      }
+      .scene {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 460px;
+        max-width: 80%;
+        opacity: 0.62;
+        color: var(--scene-ink);
+        pointer-events: none;
+      }
+      .scene svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .shot {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: right bottom;
+      }
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        max-width: 75ch;
+      }
+      li {
+        margin-bottom: 4px;
+      }
+      .pick {
+        font-family: Cinzel, Georgia, serif;
+        color: #cda76b;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Approach: four options</h1>
+      <p class="lede">
+        The home page's corner drawing, at its real size (460px wide) and
+        opacity (0.62), behind text, in both worlds. The current one is first.
+        Pick one and the other four scenes get redrawn in the same manner.
+      </p>
+      <p class="lede">
+        The three new ones share a new castle: taller, narrower, more spires,
+        closer to a FromSoftware keep than to a village church. Only the way it
+        is drawn changes.
+      </p>
+
+      <div id="rows"></div>
+    </main>
+
+    <script>
+      {
+        // ------------------------------------------------------------ geometry
+        // viewBox 520 x 400; the ground line is y = 300; light sits behind the keep.
+        const G = 300;
+        let seed = 7;
+        const rnd = () =>
+          (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const j = n => (rnd() - 0.5) * n;
+        const r = v => Math.round(v * 10) / 10;
+        const poly = pts =>
+          "M" + pts.map(p => r(p[0]) + " " + r(p[1])).join("L") + "Z";
+
+        // a tower: plumb walls, optional needle spire, optional crenellated top
+        function tower(x, w, top, spire = 0, cren = false, base = G) {
+          const p = [
+            [x, base],
+            [x, top],
+          ];
+          if (cren)
+            for (let k = x; k < x + w - 2; k += 6)
+              p.push([k, top], [k, top - 4], [k + 3, top - 4], [k + 3, top]);
+          if (spire)
+            p.push(
+              [x - 1.5, top],
+              [x + w / 2, top - spire],
+              [x + w + 1.5, top],
+            );
+          p.push([x + w, top], [x + w, base]);
+          return { d: poly(p), x, w, top: top - spire, wallTop: top };
+        }
+        function wall(x1, x2, top, base = G) {
+          const p = [
+            [x1, base],
+            [x1, top],
+          ];
+          for (let k = x1; k < x2 - 4; k += 8)
+            p.push(
+              [k + 3, top],
+              [k + 3, top - 5],
+              [k + 7, top - 5],
+              [k + 7, top],
+            );
+          p.push([x2, top], [x2, base]);
+          return { d: poly(p), x: x1, w: x2 - x1, top, wallTop: top };
+        }
+        // a buttress: a wedge leaning on a wall
+        const buttress = (x, dir, top) => ({
+          d: poly([
+            [x, G],
+            [x + dir * 12, G],
+            [x, top],
+          ]),
+          x: Math.min(x, x + dir * 12),
+          w: 12,
+          top,
+          wallTop: top,
+        });
+
+        // far plane: towers half lost in the mist, left and behind
+        const far = [
+          wall(120, 262, 262),
+          tower(138, 12, 238, 34),
+          tower(166, 9, 250, 22),
+          tower(190, 28, 214, 56),
+          tower(232, 11, 236, 30),
+        ];
+        // near plane: the castle proper, top-right two thirds
+        const near = [
+          wall(248, 520, 240),
+          tower(262, 22, 184, 48),
+          tower(292, 14, 204, 28),
+          buttress(316, -1, 214),
+          { ...tower(316, 88, 150, 0), keep: true },
+          tower(311, 10, 140, 30),
+          tower(399, 10, 140, 30),
+          tower(350, 20, 98, 74),
+          buttress(404, 1, 214),
+          tower(428, 28, 124, 62),
+          tower(468, 14, 196, 36),
+          tower(492, 22, 220, 0, true),
+        ];
+        // the gatehouse: its own plane, one step nearer than the keep
+        const gate = [tower(334, 44, 212, 0, true)];
+        const gateArch =
+          "M347 300L347 274Q347 262 356 256Q365 262 365 274L365 300Z";
+        const lit = { x: 353, y: 226, w: 6, h: 9 }; // the one gold
+
+        // lancet windows on the keep and the big tower: thin dark slits
+        const lancets = [
+          [330, 170],
+          [346, 170],
+          [378, 170],
+          [394, 170],
+          [356, 116],
+          [438, 150],
+          [438, 186],
+          [272, 206],
+        ];
+        const lancet = (x, y, w = 5, h = 14) =>
+          `M${x} ${y + h}L${x} ${y + 3}Q${x} ${y} ${x + w / 2} ${y - 2}Q${x + w} ${y} ${x + w} ${y + 3}L${x + w} ${y + h}Z`;
+
+        // road: converges on the gate, courses crowd as they recede
+        function road() {
+          const L = [],
+            R = [],
+            x0 = 120,
+            x1 = 330,
+            gx0 = 348,
+            gx1 = 364;
+          const d = [
+            `M${x0} 400Q${(x0 + gx0) / 2 - 30} 350 ${gx0} ${G}`,
+            `M${x1} 400Q${(x1 + gx1) / 2 + 10} 345 ${gx1} ${G}`,
+          ];
+          for (let t = 0.06; t < 1; t += 0.06 + (1 - t) * 0.09) {
+            const e = t * t,
+              y = 400 - (400 - G) * (1 - (1 - t) ** 1.8);
+            const a = x0 + (gx0 - x0) * (1 - (1 - t) ** 1.8),
+              b = x1 + (gx1 - x1) * (1 - (1 - t) ** 1.8);
+            d.push(`M${r(a + 2)} ${r(y + j(1))}L${r(b - 2)} ${r(y + j(1))}`);
+          }
+          return d.join("");
+        }
+        // bare trees on the left: something organic against the masonry
+        function tree(x, y, len, ang, depth, out) {
+          if (depth === 0 || len < 2) return;
+          const x2 = x + Math.cos(ang) * len,
+            y2 = y + Math.sin(ang) * len;
+          out.push({
+            d: `M${r(x)} ${r(y)}L${r(x2)} ${r(y2)}`,
+            w: Math.max(0.5, depth * 0.55),
+          });
+          tree(
+            x2,
+            y2,
+            len * (0.68 + j(0.12)),
+            ang - 0.38 + j(0.25),
+            depth - 1,
+            out,
+          );
+          tree(
+            x2,
+            y2,
+            len * (0.62 + j(0.12)),
+            ang + 0.34 + j(0.25),
+            depth - 1,
+            out,
+          );
+        }
+        const trees = [];
+        seed = 11;
+        tree(92, 318, 34, -1.62, 6, trees);
+        tree(150, 312, 22, -1.5, 5, trees);
+        const treeD = trees
+          .map(t => `<path d="${t.d}" stroke-width="${t.w}"/>`)
+          .join("");
+
+        const all = s => s.map(o => o.d).join("");
+        const sky = "M0 0H520V400H0Z";
+
+        // both fades: top and left dissolve, bottom and right stay flush
+        const fades = id => `
+  <linearGradient id="${id}fl" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".34" stop-color="#fff"/></linearGradient>
+  <linearGradient id="${id}ft" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".22" stop-color="#fff"/></linearGradient>
+  <mask id="${id}ml"><rect width="520" height="400" fill="url(#${id}fl)"/></mask>
+  <mask id="${id}mt"><rect width="520" height="400" fill="url(#${id}ft)"/></mask>`;
+        const wrap = (id, defs, body) =>
+          `<svg viewBox="0 0 520 400" aria-hidden="true"><defs>${fades(id)}${defs}</defs><g mask="url(#${id}ml)"><g mask="url(#${id}mt)">${body}</g></g></svg>`;
+        const goldDot = `<rect x="${lit.x}" y="${lit.y}" width="${lit.w}" height="${lit.h}" rx="2" fill="var(--torch)"/>`;
+        const goldGlow = id =>
+          `<circle cx="${lit.x + 3}" cy="${lit.y + 4}" r="9" fill="var(--torch)" opacity=".35" filter="url(#${id}soft)"/>`;
+
+        // ------------------------------------------------------------ A: cut silhouette
+        function cutSilhouette(id) {
+          const defs = `
+    <radialGradient id="${id}glow" cx="385" cy="200" r="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".62"/>
+      <stop offset=".55" stop-color="currentColor" stop-opacity=".22"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+    <filter id="${id}blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="${id}soft"><feGaussianBlur stdDeviation="3"/></filter>
+    <mask id="${id}cut">
+      <rect width="520" height="400" fill="#fff"/>
+      <path d="${all(far)}" fill="#7a7a7a"/>
+      <path d="${all(near)}${all(gate)}" fill="#000"/>
+      <g stroke="#000" fill="none" stroke-linecap="round">${treeD}</g>
+      <path d="M0 312Q160 300 300 304T520 298V400H0Z" fill="#000"/>
+    </mask>`;
+          const body = `
+    <g mask="url(#${id}cut)">
+      <rect width="520" height="400" fill="url(#${id}glow)"/>
+      <ellipse cx="200" cy="262" rx="150" ry="10" fill="currentColor" opacity=".3" filter="url(#${id}blur)"/>
+    </g>
+    <ellipse cx="330" cy="300" rx="250" ry="13" fill="currentColor" opacity=".55" filter="url(#${id}blur)"/>
+    <ellipse cx="430" cy="268" rx="110" ry="7" fill="currentColor" opacity=".22" filter="url(#${id}blur)"/>
+    <path d="${road()}" fill="none" stroke="currentColor" stroke-width=".8" opacity=".45"/>
+    ${goldGlow(id)}${goldDot}`;
+          return wrap(id, defs, body);
+        }
+
+        // ------------------------------------------------------------ B: etched line
+        function hatchIn(s, frac, gap, ang) {
+          // diagonal hatching across the shaded (left) part of a shape
+          const x0 = s.x - 2,
+            x1 = s.x + s.w * frac,
+            d = [];
+          for (let k = x0 - 120; k < x1; k += gap)
+            d.push(
+              `M${r(k + j(0.6))} ${G}L${r(k + 120 * ang + j(0.6))} ${s.top - 2}`,
+            );
+          return d.join("");
+        }
+        function etched(id) {
+          let defs = `<filter id="${id}blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter><filter id="${id}soft"><feGaussianBlur stdDeviation="3"/></filter>`;
+          let hatch = "";
+          near.concat(gate).forEach((s, i) => {
+            defs += `<clipPath id="${id}c${i}"><path d="${s.d}"/></clipPath>`;
+            hatch += `<path clip-path="url(#${id}c${i})" d="${hatchIn(s, s.keep ? 0.32 : 0.45, 3.2, 0.55)}"/>`;
+          });
+          // a few courses on the keep only: texture where the eye lands, nowhere else
+          const k = near.find(s => s.keep);
+          let courses = "";
+          for (let y = k.wallTop + 12; y < G - 4; y += 11 + j(3))
+            courses += `M${r(k.x + k.w * 0.35 + j(4))} ${r(y)}L${r(k.x + k.w - 4 + j(2))} ${r(y + j(0.8))}`;
+          const body = `
+    <g fill="var(--ground)" stroke="currentColor" stroke-width=".7" opacity=".5"><path d="${all(far)}"/></g>
+    <ellipse cx="200" cy="278" rx="170" ry="10" fill="var(--ground)" filter="url(#${id}blur)"/>
+    <g fill="var(--ground)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${near.map(s => `<path d="${s.d}"/>`).join("")}</g>
+    <g fill="none" stroke="currentColor" stroke-width=".5" opacity=".7">${hatch}</g>
+    <path d="${courses}" fill="none" stroke="currentColor" stroke-width=".45" opacity=".55"/>
+    <g fill="var(--ground)" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${all(gate)}"/></g>
+    <path clip-path="url(#${id}c${near.length})" d="${hatchIn(gate[0], 0.4, 3.2, 0.55)}" fill="none" stroke="currentColor" stroke-width=".5" opacity=".7"/>
+    <path d="${gateArch}" fill="currentColor" opacity=".85"/>
+    <g fill="currentColor" opacity=".8">${lancets.map(([x, y]) => `<path d="${lancet(x, y)}"/>`).join("")}</g>
+    <path d="M0 312Q160 300 300 304T520 298" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>
+    <path d="${road()}" fill="none" stroke="currentColor" stroke-width=".7" opacity=".6"/>
+    <g stroke="currentColor" fill="none" stroke-linecap="round" opacity=".85">${treeD}</g>
+    ${goldGlow(id)}${goldDot}`;
+          return wrap(id, defs, body);
+        }
+
+        // ------------------------------------------------------------ C: ink wash
+        function wash(id) {
+          const defs = `
+    <filter id="${id}edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter>
+    <filter id="${id}blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="${id}soft"><feGaussianBlur stdDeviation="3"/></filter>
+    <linearGradient id="${id}sink" x1="0" x2="0" y1="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset=".95" stop-color="#333"/></linearGradient>
+    <mask id="${id}base"><rect width="520" height="400" fill="url(#${id}sink)"/></mask>
+    <radialGradient id="${id}air" cx="390" cy="210" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>`;
+          const body = `
+    <rect width="520" height="400" fill="url(#${id}air)"/>
+    <path d="${all(far)}" fill="currentColor" opacity=".42" filter="url(#${id}edge)"/>
+    <ellipse cx="210" cy="272" rx="190" ry="16" fill="currentColor" opacity=".38" filter="url(#${id}blur)"/>
+    <g mask="url(#${id}base)">
+      <path d="${all(near)}" fill="var(--ground)" opacity=".86" filter="url(#${id}edge)"/>
+      <path d="${all(gate)}" fill="var(--ground)" filter="url(#${id}edge)"/>
+    </g>
+    <g fill="currentColor" opacity=".55">${lancets.map(([x, y]) => `<path d="${lancet(x, y)}"/>`).join("")}</g>
+    <ellipse cx="330" cy="302" rx="260" ry="15" fill="currentColor" opacity=".5" filter="url(#${id}blur)"/>
+    <path d="M0 316Q160 302 300 306T520 300V400H0Z" fill="var(--ground)" opacity=".7" filter="url(#${id}blur)"/>
+    <path d="${road()}" fill="none" stroke="currentColor" stroke-width="1" opacity=".3" filter="url(#${id}edge)"/>
+    <g stroke="currentColor" fill="none" stroke-linecap="round" opacity=".35" filter="url(#${id}edge)">${treeD}</g>
+    ${goldGlow(id)}${goldDot}`;
+          return wrap(id, defs, body);
+        }
+
+        // ------------------------------------------------------------ page
+        const copy = `<div class="copy"><b>Folders, projects, IAM inheritance</b>How permissions flow down a resource tree, and the three places a grant can hide from the console.<hr>Next</div>`;
+        const rows = [
+          {
+            name: "Current",
+            key: null,
+            say: "What ships today. A pen drawing in one thin line weight. It reads as a church and a farmhouse more than a castle, it fills only the lower half of the frame, and the mist that the brief says should be the brightest thing is not visible. In the white world it is close to invisible.",
+          },
+          {
+            name: "A. Cut silhouette",
+            key: cutSilhouette,
+            say: "The light is behind the castle, so the castle is a hole cut out of lit mist. Almost no interior detail: it reads as a shape first, which the brief asks for. Strongest at small size. In the white world the castle becomes a paper cut-out in a sepia fog, which inverts the mood.",
+          },
+          {
+            name: "B. Etched line",
+            key: etched,
+            say: "Closest to today, fixed. Still a pen drawing, but with a heavy outline, hatched shade on one side of each tower, and fine lines only where the eye lands. Same castle as A. Works the same in both worlds, because ink on paper and light on dark are both just line.",
+          },
+          {
+            name: "C. Ink wash",
+            key: wash,
+            say: "A tonal painting in three planes: far towers pale in the mist, the near castle dark against it, fog pooling at the base. Soft edges, no outlines. The most atmospheric, and the least crisp; behind text it can read as a stain if pushed further.",
+          },
+        ];
+        document.getElementById("rows").innerHTML =
+          rows
+            .map(
+              (row, i) => `
+  <section>
+    <h2>${row.name}</h2>
+    <p>${row.say}</p>
+    <div class="pair">
+      ${["hollowed", "kindled"]
+        .map(
+          w => `
+        <figure class="cell ${w}" style="margin:0">
+          <figcaption>${w === "hollowed" ? "hollowed (dark, default)" : "kindled (white)"}</figcaption>
+          ${
+            row.key
+              ? copy + `<div class="scene">${row.key("s" + i + w[0])}</div>`
+              : `<img class="shot" alt="The current Approach scene on the live site, ${w}" src="scene-current/approach-${w}.png">`
+          }
+        </figure>`,
+        )
+        .join("")}
+    </div>
+  </section>`,
+            )
+            .join("") +
+          `
+  <section>
+    <h2>What to send back</h2>
+    <p>One letter is enough: <span class="pick">A</span>, <span class="pick">B</span>, <span class="pick">C</span>, or <span class="pick">keep current</span>. Mixing is fine too, for example "B's line with A's mist". Whatever wins sets the manner for Rest, Clerestory, Court and Drowned as well.</p>
+  </section>`;
+      }
+    </script>
+  </body>
+</html>

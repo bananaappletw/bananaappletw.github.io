@@ -29,9 +29,9 @@
  * and the far side of him is lost entirely.
  *
  * ONE GOLD, and it is the fire — §3.4. Everything else in the drawing is the
- * dark the fire is visible against, which is also why the figure is the only
- * one of the four scenes drawn as MASS rather than as line: a line-drawn man
- * at this size reads as a diagram, and this scene needs a silhouette.
+ * dark the fire is visible against. Like every scene since December 2026 it
+ * is a CUT SILHOUETTE: the fire lights the air, and he and his things are
+ * the hole cut out of that light. The rim strokes are the only marks on him.
  *
  * NO FACE. §3.4: he is anonymous, and the reader is meant to be able to be
  * him. The head is a shape with a jawline and nothing else.
@@ -218,8 +218,8 @@ const pommel = loop([
   [156, 241],
 ]);
 
-/** the block he is folded onto — barely there, and behind him */
-const seat = `M188 272L188 320L246 320L246 274`;
+/** the rock he is folded onto: a box read as furniture */
+const seat = `M186 322Q183 290 199 279Q222 270 244 279Q253 298 250 322Z`;
 
 /* ── the fire ──────────────────────────────────────────────────────────────
    Low, to his right, close enough that its glow crosses his forward knee.
@@ -343,8 +343,7 @@ const rims = [
   ),
 ];
 
-/** the ground: one line, and a little broken hatch where the light falls */
-const GROUND_LINE = `M0 ${GROUND}L${W} ${GROUND}`;
+/** a little broken hatch on the floor where the light falls */
 const GLINT = (() => {
   const d: string[] = [];
   let seed = 20260821;
@@ -360,33 +359,47 @@ const GLINT = (() => {
   }
   return d.join("");
 })();
+
+/**
+ * The cast shadow. The fire is to his right and low, so his shadow runs
+ * left along the floor from his boots. It is cut from the floor's light like
+ * he is cut from the air's.
+ */
+const SHADOW = `M268 330L150 342L128 336L196 326Z`;
+
+/**
+ * Scale and place. The figure was drawn at a size that left most of the frame
+ * empty and his boots under the footer; the whole group is enlarged about
+ * the fire and lifted, so he fills the corner and the fire stays in frame.
+ */
+const PLACE = "translate(-50.8 -77.8) scale(1.3)";
+
+/** every mass that is part of him or his things: these are the hole */
+const BODY = [
+  thighFar,
+  shinFar,
+  boot(ANKLE_FAR, 9),
+  cuirass,
+  thigh,
+  shin,
+  boot(ANKLE, 11),
+  upperArm,
+  forearm,
+  hands,
+  pauldron,
+  head,
+  helm,
+  sword,
+  guard,
+  pommel,
+  seat,
+  ...logs,
+];
 ---
 
 <div class="scene scene-rest absolute" aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
     <defs>
-      <filter
-        id="rest-pen"
-        x="-6%"
-        y="-6%"
-        width="112%"
-        height="112%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.026"
-          numOctaves="3"
-          seed="9"
-          result="pen"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="pen"
-          scale="1.2"
-          xChannelSelector="R"
-          yChannelSelector="G"></feDisplacementMap>
-      </filter>
-
       {/* SVG masks are LUMINANCE by default — white reveals, black hides. */}
       <linearGradient id="rest-fade-x" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
@@ -403,57 +416,79 @@ const GLINT = (() => {
         <rect width={W} height={H} fill="url(#rest-fade-y)"></rect>
       </mask>
 
-      {/* the glow: one source, low, and it reaches him */}
-      <radialGradient id="rest-glow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0%" stop-color="var(--torch)" stop-opacity="0.22"></stop>
-        <stop offset="100%" stop-color="var(--torch)" stop-opacity="0"></stop>
+      {/* the air the fire lights: one source, low, and he is in front of it */}
+      <radialGradient
+        id="rest-air"
+        cx={FIRE[0] - 34}
+        cy={FIRE[1] - 30}
+        r="220"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.74"></stop>
+        <stop offset="0.5" stop-color="currentColor" stop-opacity="0.3"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
       </radialGradient>
+      <radialGradient
+        id="rest-floor"
+        cx={FIRE[0]}
+        cy={GROUND + 6}
+        r="150"
+        gradientTransform={`translate(0 ${GROUND + 6}) scale(1 0.3) translate(0 ${-(GROUND + 6)})`}
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.72"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </radialGradient>
+      <filter id="rest-halo" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="6"></feGaussianBlur>
+      </filter>
+
+      {/* He, and what he has put down, are cut out of the light. */}
+      <mask id="rest-cut">
+        <rect width={W} height={H} fill="white"></rect>
+        <g transform={PLACE}>
+          {BODY.map(d => <path d={d} fill="black" />)}
+          <path d={SHADOW} fill="black" fill-opacity="0.7"></path>
+        </g>
+      </mask>
     </defs>
 
     <g mask="url(#rest-fade-top)">
-      <g mask="url(#rest-fade-left)" filter="url(#rest-pen)">
-        <ellipse
-          class="glow"
-          cx={FIRE[0]}
-          cy={FIRE[1] + 6}
-          rx="118"
-          ry="62"
-          fill="url(#rest-glow)"></ellipse>
+      <g mask="url(#rest-fade-left)">
+        <g mask="url(#rest-cut)">
+          <g transform={PLACE}>
+            <rect x="0" y="0" width={W} height={GROUND} fill="url(#rest-air)"
+            ></rect>
+            <rect
+              x="0"
+              y={GROUND}
+              width={W}
+              height={H - GROUND}
+              fill="url(#rest-floor)"></rect>
+          </g>
+        </g>
 
-        <path class="ground" d={GROUND_LINE}></path>
-        <path class="glint" d={GLINT}></path>
+        <g transform={PLACE}>
+          <path class="glint" d={GLINT}></path>
 
-        {/* what he has put down */}
-        <path class="mass dim" d={helm}></path>
-        <path class="rim" d={helmSlit}></path>
-        <path class="rim" d={helmCrest}></path>
-        <path class="mass dim" d={sword}></path>
-        <path class="mass dim" d={guard}></path>
-        <path class="mass dim" d={pommel}></path>
+          {
+            /* the fire catches him on the side that faces it, and nowhere else */
+          }
+          {rims.map(d => <path class="rim" d={d} />)}
+          <path class="rim" d={helmSlit}></path>
+          <path class="rim" d={helmCrest}></path>
 
-        <path class="seat" d={seat}></path>
-
-        {/* the far side of him, lost in the dark */}
-        <path class="mass far" d={thighFar}></path>
-        <path class="mass far" d={shinFar}></path>
-        <path class="mass far" d={boot(ANKLE_FAR, 9)}></path>
-
-        {/* the figure */}
-        <path class="mass" d={cuirass}></path>
-        <path class="mass" d={thigh}></path>
-        <path class="mass" d={shin}></path>
-        <path class="mass" d={boot(ANKLE, 11)}></path>
-        <path class="mass" d={upperArm}></path>
-        <path class="mass" d={forearm}></path>
-        <path class="mass" d={hands}></path>
-        <path class="mass" d={pauldron}></path>
-        <path class="mass" d={head}></path>
-
-        {rims.map(d => <path class="rim" d={d} />)}
-
-        {/* the fire, in front of him */}
-        {logs.map(d => <path class="mass dim" d={d} />)}
-        {flames.map(d => <path class="flame" d={d} />)}
+          {/* the one gold: the fire, in front of him */}
+          <ellipse
+            class="flame"
+            cx={FIRE[0]}
+            cy={FIRE[1]}
+            rx="16"
+            ry="20"
+            opacity="0.35"
+            filter="url(#rest-halo)"></ellipse>
+          {flames.map(d => <path class="flame" d={d} />)}
+        </g>
       </g>
     </g>
   </svg>
@@ -464,55 +499,23 @@ const GLINT = (() => {
     color: var(--scene-ink);
   }
 
-  /* The only scene drawn as mass rather than as line. A man built from lines
-     reads as a diagram at this size; a silhouette reads as a man. */
-  .mass {
-    fill: currentColor;
-    fill-opacity: 0.62;
-    stroke: none;
-  }
-
-  .far {
-    fill-opacity: 0.34;
-  }
-
-  .dim {
-    fill-opacity: 0.44;
-  }
-
-  /* Four strokes, and they are the whole lighting model. */
+  /* Rim light: the only marks on him, where the fire reaches round. */
   .rim {
     fill: currentColor;
-    fill-opacity: 1;
     stroke: none;
   }
 
   .flame {
     fill: var(--torch);
-    fill-opacity: 0.85;
     stroke: none;
   }
 
-  .seat {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.8;
-    opacity: 0.3;
-  }
-
-  .ground {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.7;
-    opacity: 0.4;
-  }
-
-  /* firelight on a stone floor, and the only place the ground is drawn at all */
+  /* firelight on a stone floor */
   .glint {
     fill: none;
     stroke: currentColor;
     stroke-width: 0.6;
     stroke-linecap: round;
-    opacity: 0.22;
+    opacity: 0.3;
   }
 </style>

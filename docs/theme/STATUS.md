@@ -1,6 +1,6 @@
 # Torchlight — status and handoff
 
-**Last updated:** 13 December 2026
+**Last updated:** 20 December 2026
 **Branch:** `main` — work goes straight to `main` and a push is the deploy.
 **State:** **released and live** at <https://bananaappletw.github.io/>. The
 direction is settled: B — Ash (§1).
@@ -460,6 +460,11 @@ is no feature branch.
 - **The world flip is instant** — the veil is gone.
 - **Three marks**: a carved sigil for the site, a sun and moon for the world
   control, a rune for the edit link.
+- **The five scenes were redrawn as cut silhouettes on 20 December 2026.**
+  The owner said the line drawings "can be better", picked cut silhouette
+  from a prototype of three styles, and all five now draw the light and cut
+  the subject out of it. Why, what was weak, and what to keep:
+  `scenes.md` §0.
 - **All five scenes**: **Approach** on the home page, **Clerestory** behind
   posts and tags, **Court** on the archive, **Rest** on the about page and
   **Drowned** on the 404 — all generated drawings rather than the raster

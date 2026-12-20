@@ -2,407 +2,255 @@
 /**
  * Approach — the home page's scene. See docs/theme/scenes.md §3.1.
  *
- * A pen drawing, not a silhouette. The geometry that repeats — stone
- * coursing, roof tiles, window tracery, cobbles, hatching — is GENERATED
- * below rather than hand-authored, which is the only reason this much
- * detail is affordable in a component. Repetition is where code beats a
- * hand: a loop draws a hundred tile arcs instantly and perfectly evenly,
- * and evenness is then the thing to fight, which is what the jitter is
- * for.
+ * A CUT SILHOUETTE. The light is behind the castle, so what is drawn is the
+ * lit mist, and the castle is the hole cut out of it. Almost nothing inside
+ * the castle is drawn: at 460px, dim and behind text, the outline is what
+ * reads, and §1 asks for a shape first.
  *
- * Every mark takes `currentColor`, so the drawing recolours with the
- * world from one declaration and needs no second asset.
+ * All of the castle is data — towers, walls, buttresses — written once and
+ * used as the black of a luminance mask. Three depths of value give it room:
+ * the far towers are half-cut (grey in the mask, so they sit in the mist),
+ * the castle is fully cut, and a mist band laid over its foot puts the
+ * building in the weather rather than against it.
+ *
+ * Everything takes `currentColor` (--scene-ink); the one gold is a lit
+ * window in the gatehouse.
  */
 
-/** deterministic jitter — a drawn line is never mechanically straight */
-let seed = 20260816;
+const W = 520;
+const H = 400;
+/** the ground line the castle stands on */
+const G = 300;
+
+/** deterministic jitter, for the trees */
+let seed = 11;
 const rnd = () => {
   seed = (seed * 1664525 + 1013904223) >>> 0;
   return seed / 4294967296;
 };
 const j = (n: number) => (rnd() - 0.5) * n;
-const n2 = (v: number) => Math.round(v * 100) / 100;
+const n1 = (v: number) => Math.round(v * 10) / 10;
+type Pt = [number, number];
+const poly = (pts: Pt[]) =>
+  "M" + pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L") + "Z";
 
-/** horizontal stone coursing with staggered vertical joints */
-function courses(x: number, y: number, w: number, h: number, step = 7) {
-  const d: string[] = [];
-  for (let cy = y + step; cy < y + h; cy += step) {
-    d.push(
-      `M${n2(x + j(1))} ${n2(cy + j(0.6))}L${n2(x + w + j(1))} ${n2(cy + j(0.6))}`,
-    );
-    // joints offset every other course, so the stones bond
-    const off = ((cy - y) / step) % 2 ? step * 1.6 : 0;
-    for (let jx = x + off + step * 1.1; jx < x + w - 2; jx += step * 3.2) {
-      d.push(
-        `M${n2(jx + j(0.8))} ${n2(cy)}L${n2(jx + j(0.8))} ${n2(cy - step)}`,
-      );
-    }
-  }
-  return d.join("");
+/** a tower: plumb walls, an optional needle spire, an optional crenellated top */
+function tower(x: number, w: number, top: number, spire = 0, cren = false) {
+  const p: Pt[] = [
+    [x, G],
+    [x, top],
+  ];
+  if (cren)
+    for (let k = x; k < x + w - 2; k += 6)
+      p.push([k, top], [k, top - 4], [k + 3, top - 4], [k + 3, top]);
+  if (spire)
+    p.push([x - 1.5, top], [x + w / 2, top - spire], [x + w + 1.5, top]);
+  p.push([x + w, top], [x + w, G]);
+  return poly(p);
 }
 
-/** roof tiles: rows of arcs, tightening as the pitch recedes */
-function tiles(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rows = 7,
-  taper = 0.5,
-) {
-  const d: string[] = [];
-  for (let r = 1; r <= rows; r++) {
-    const t = r / rows;
-    const ry = y + h * t;
-    const inset = (w / 2) * t * taper;
-    const x0 = x + inset;
-    const x1 = x + w - inset;
-    const span = 6 + (1 - t) * 3;
-    d.push(`M${n2(x0)} ${n2(ry)}L${n2(x1)} ${n2(ry)}`);
-    for (let tx = x0 + span / 2; tx < x1; tx += span) {
-      d.push(
-        `M${n2(tx)} ${n2(ry)}q${n2(span / 2)} ${n2(-span * 0.55)} ${n2(span)} 0`,
-      );
-    }
-  }
-  return d.join("");
+/** a curtain wall with merlons */
+function wall(x1: number, x2: number, top: number) {
+  const p: Pt[] = [
+    [x1, G],
+    [x1, top],
+  ];
+  for (let k = x1; k < x2 - 4; k += 8)
+    p.push([k + 3, top], [k + 3, top - 5], [k + 7, top - 5], [k + 7, top]);
+  p.push([x2, top], [x2, G]);
+  return poly(p);
 }
 
-/** diagonal hatching; the caller clips it to the face it falls on */
-function hatch(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  step = 4,
-  slope = 1,
-) {
-  const d: string[] = [];
-  for (let o = -h; o < w + h; o += step) {
-    d.push(
-      `M${n2(x + o + j(0.7))} ${n2(y + h)}L${n2(x + o + h * slope + j(0.7))} ${n2(y)}`,
-    );
-  }
-  return d.join("");
-}
+/** a buttress: a wedge leaning on the keep */
+const buttress = (x: number, dir: number, top: number) =>
+  poly([
+    [x, G],
+    [x + dir * 12, G],
+    [x, top],
+  ]);
 
-/** a lancet — the pointed arch that makes a window gothic, not romanesque */
-function lancet(x: number, y: number, w: number, h: number) {
-  const half = w / 2;
-  return (
-    `M${n2(x)} ${n2(y + h)}L${n2(x)} ${n2(y + half)}` +
-    `Q${n2(x)} ${n2(y)} ${n2(x + half)} ${n2(y - half * 0.35)}` +
-    `Q${n2(x + w)} ${n2(y)} ${n2(x + w)} ${n2(y + half)}` +
-    `L${n2(x + w)} ${n2(y + h)}Z`
-  );
-}
+/* Far plane: towers half lost in the mist, left and behind. */
+const FAR = [
+  wall(120, 262, 262),
+  tower(138, 12, 238, 34),
+  tower(166, 9, 250, 22),
+  tower(190, 28, 214, 56),
+  tower(232, 11, 236, 30),
+].join("");
 
-/** a row of lancets, each with a mullion and a transom */
-function windows(xs: number[], y: number, w: number, h: number) {
-  const shape: string[] = [];
-  const bars: string[] = [];
-  for (const x of xs) {
-    shape.push(lancet(x, y, w, h));
-    bars.push(
-      `M${n2(x + w / 2)} ${n2(y + h)}L${n2(x + w / 2)} ${n2(y - w * 0.1)}`,
-    );
-    bars.push(`M${n2(x)} ${n2(y + h * 0.45)}L${n2(x + w)} ${n2(y + h * 0.45)}`);
-  }
-  return { shape: shape.join(""), bars: bars.join("") };
-}
+/* Near plane: the castle, top-right two thirds. Tall and narrow, with
+   needle spires — a keep, not a church. Asymmetric on purpose. */
+const NEAR = [
+  wall(248, 520, 240),
+  tower(262, 22, 184, 48),
+  tower(292, 14, 204, 28),
+  buttress(316, -1, 214),
+  tower(316, 88, 150),
+  tower(311, 10, 140, 30),
+  tower(399, 10, 140, 30),
+  tower(350, 20, 98, 74),
+  buttress(404, 1, 214),
+  tower(428, 28, 124, 62),
+  tower(468, 14, 196, 36),
+  tower(492, 22, 220, 0, true),
+  /* the gatehouse, the destination */
+  tower(334, 44, 212, 0, true),
+].join("");
+
+/** the near ground, dark: nothing in front of the castle is lit */
+const GROUND = `M0 312Q160 300 300 304T${W} 298V${H}H0Z`;
+
+/** the one gold */
+const LIT = { x: 353, y: 226, w: 6, h: 9 };
 
 /**
- * Cobbles. The courses converge on the GATE, not on the frame's centre —
- * that is what makes the road lead somewhere rather than read as steps.
- * Spacing eases so the near courses are far apart and the distant ones
- * crowd, which is the whole of linear perspective for a flat plane.
+ * The road converges on the gate, and its courses crowd as they recede:
+ * evenly spaced courses read as a flight of steps (§3.1).
  */
-function cobbles(rows = 14) {
-  const d: string[] = [];
-  const VX = 287; // the gate's centre: the vanishing point
-  const VY = 268;
-  for (let r = 0; r < rows; r++) {
-    const t = (r + 1) / rows;
-    const ease = Math.pow(t, 2.4); // courses crowd as they recede
-    const yy = 400 - ease * (400 - VY - 6);
-    const halfW = (1 - ease) * 190 + 9;
-    const cx = VX - (1 - ease) * 96;
-    d.push(
-      `M${n2(cx - halfW)} ${n2(yy + j(0.8))}L${n2(cx + halfW)} ${n2(yy + j(0.8))}`,
-    );
-    // the joints run along the lines of sight, so they converge too
-    const stones = Math.max(2, Math.round(8 * (1 - ease) + 2));
-    const nt = Math.pow((r + 2) / rows, 2.4);
-    const nextY = 400 - nt * (400 - VY - 6);
-    const nextHalf = (1 - nt) * 190 + 9;
-    const nextCx = VX - (1 - nt) * 96;
-    for (let sIdx = 1; sIdx < stones; sIdx++) {
-      const f = (sIdx + (r % 2 ? 0.5 : 0)) / stones;
-      d.push(
-        `M${n2(cx - halfW + halfW * 2 * f)} ${n2(yy)}` +
-          `L${n2(nextCx - nextHalf + nextHalf * 2 * f)} ${n2(nextY)}`,
-      );
-    }
+const ROAD = (() => {
+  const x0 = 120;
+  const x1 = 330;
+  const g0 = 348;
+  const g1 = 364;
+  const d = [
+    `M${x0} ${H}Q${(x0 + g0) / 2 - 30} 350 ${g0} ${G}`,
+    `M${x1} ${H}Q${(x1 + g1) / 2 + 10} 345 ${g1} ${G}`,
+  ];
+  for (let t = 0.06; t < 1; t += 0.06 + (1 - t) * 0.09) {
+    const e = 1 - (1 - t) ** 1.8;
+    const y = H - (H - G) * e;
+    const a = x0 + (g0 - x0) * e;
+    const b = x1 + (g1 - x1) * e;
+    d.push(`M${n1(a + 2)} ${n1(y)}L${n1(b - 2)} ${n1(y)}`);
   }
   return d.join("");
+})();
+
+/** bare trees on the left: something organic against the masonry */
+const BOUGHS: { d: string; w: number }[] = [];
+function tree(x: number, y: number, len: number, ang: number, depth: number) {
+  if (depth === 0 || len < 2) return;
+  const x2 = x + Math.cos(ang) * len;
+  const y2 = y + Math.sin(ang) * len;
+  BOUGHS.push({
+    d: `M${n1(x)} ${n1(y)}L${n1(x2)} ${n1(y2)}`,
+    w: Math.max(0.5, depth * 0.55),
+  });
+  tree(x2, y2, len * (0.68 + j(0.12)), ang - 0.38 + j(0.25), depth - 1);
+  tree(x2, y2, len * (0.62 + j(0.12)), ang + 0.34 + j(0.25), depth - 1);
 }
-
-/**
- * A bare tree, grown recursively. Architecture is all straight lines and
- * repeats; without something organic against it a pen drawing of a
- * building reads as a technical elevation. Branch angle and length carry
- * jitter at every node, so no two limbs match and the tree never looks
- * generated.
- */
-function tree(
-  x: number,
-  y: number,
-  len: number,
-  angle: number,
-  depth: number,
-  out: string[] = [],
-): string {
-  if (depth === 0 || len < 2.4) return out.join("");
-  const x2 = x + Math.cos(angle) * len;
-  const y2 = y + Math.sin(angle) * len;
-  // a slight bow in every limb — a straight branch reads as a stick
-  const mx = (x + x2) / 2 + Math.cos(angle + Math.PI / 2) * len * 0.12;
-  const my = (y + y2) / 2 + Math.sin(angle + Math.PI / 2) * len * 0.12;
-  out.push(`M${n2(x)} ${n2(y)}Q${n2(mx)} ${n2(my)} ${n2(x2)} ${n2(y2)}`);
-  const spread = 0.42 + rnd() * 0.34;
-  tree(
-    x2,
-    y2,
-    len * (0.66 + rnd() * 0.14),
-    angle - spread + j(0.18),
-    depth - 1,
-    out,
-  );
-  tree(
-    x2,
-    y2,
-    len * (0.66 + rnd() * 0.14),
-    angle + spread + j(0.18),
-    depth - 1,
-    out,
-  );
-  // an occasional third limb, so the branching is not a binary lattice
-  if (rnd() > 0.62) {
-    tree(x2, y2, len * 0.5, angle + j(0.5), depth - 1, out);
-  }
-  return out.join("");
-}
-
-const wingWall = courses(96, 216, 56, 56, 7);
-const keepWall = courses(150, 150, 92, 122, 8);
-const towerWall = courses(322, 96, 54, 176, 7);
-const gateWall = courses(250, 214, 74, 58, 7);
-const flankWall = courses(376, 196, 38, 76, 8);
-
-const wingRoofTiles = tiles(90, 190, 68, 28, 4, 0.55);
-const keepRoofTiles = tiles(142, 108, 108, 44, 6, 0.62);
-const towerSpireTiles = tiles(320, 40, 58, 58, 7, 0.9);
-
-const keepWindows = windows([164, 190, 216], 176, 13, 30);
-const towerWindows = windows([334, 356], 132, 11, 26);
-const gateRose = windows([278], 226, 18, 20);
-
-const keepShade = hatch(242, 150, 34, 122, 4.4, 0.55);
-const towerShade = hatch(360, 96, 20, 176, 4.6, 0.5);
-const road = cobbles(14);
-
-// Two near, one far. The near pair frames the road without closing it.
-const treeNear = tree(168, 330, 42, -Math.PI / 2 + 0.06, 7);
-const treeMid = tree(228, 312, 30, -Math.PI / 2 - 0.1, 6);
-const treeFar = tree(456, 296, 22, -Math.PI / 2 + 0.14, 5);
+tree(92, 318, 34, -1.62, 6);
+tree(150, 312, 22, -1.5, 5);
 ---
 
 <div class="scene scene-approach absolute" aria-hidden="true">
-  <svg viewBox="0 0 520 400" width="520" height="400" focusable="false">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
     <defs>
       {
-        /* The pen. Small displacement so no ruled line is mechanically
-          straight — the single thing separating a drawn line from a
-          plotted one. The region is widened because displacement pushes
-          pixels outward and would otherwise clip its own edges. */
-      }
-      <filter
-        id="approach-pen"
-        x="-6%"
-        y="-6%"
-        width="112%"
-        height="112%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.028"
-          numOctaves="3"
-          seed="11"
-          result="pen"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="pen"
-          scale="1.6"
-          xChannelSelector="R"
-          yChannelSelector="G"></feDisplacementMap>
-      </filter>
-
-      {
-        /* Mist, drawn in the page's own ground and laid OVER the linework:
-          in a pen drawing fog is not a grey wash, it is where the lines
-          stop. */
-      }
-      <linearGradient id="approach-mist" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="var(--ground)" stop-opacity="0"></stop>
-        <stop offset="52%" stop-color="var(--ground)" stop-opacity="0.85"
-        ></stop>
-        <stop offset="100%" stop-color="var(--ground)" stop-opacity="0"></stop>
-      </linearGradient>
-
-      {
         /* SVG masks are LUMINANCE by default — white reveals, black hides.
-          Written with the black stops that are correct for CSS
-          mask-image, this hides the entire drawing. */
+          Written with the black stops that are correct for CSS mask-image,
+          this hides the entire drawing (scenes.md §6b). */
       }
       <linearGradient id="approach-fade-x" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
-        <stop offset="26%" stop-color="white" stop-opacity="1"></stop>
+        <stop offset="34%" stop-color="white" stop-opacity="1"></stop>
       </linearGradient>
       <linearGradient id="approach-fade-y" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
-        <stop offset="24%" stop-color="white" stop-opacity="1"></stop>
+        <stop offset="22%" stop-color="white" stop-opacity="1"></stop>
       </linearGradient>
       <mask id="approach-fade-left">
-        <rect width="520" height="400" fill="url(#approach-fade-x)"></rect>
+        <rect width={W} height={H} fill="url(#approach-fade-x)"></rect>
       </mask>
       <mask id="approach-fade-top">
-        <rect width="520" height="400" fill="url(#approach-fade-y)"></rect>
+        <rect width={W} height={H} fill="url(#approach-fade-y)"></rect>
       </mask>
 
-      {/* the road dissolves into the mist before it reaches the walls */}
-      <linearGradient id="approach-road-y" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="white" stop-opacity="0"></stop>
-        <stop offset="34%" stop-color="white" stop-opacity="1"></stop>
-      </linearGradient>
-      <mask id="approach-road-fade">
-        <rect y="256" width="520" height="144" fill="url(#approach-road-y)"
-        ></rect>
-      </mask>
+      {/* the light behind the keep: the mist is what is lit */}
+      <radialGradient
+        id="approach-sky"
+        cx="385"
+        cy="200"
+        r="280"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.62"></stop>
+        <stop offset="0.55" stop-color="currentColor" stop-opacity="0.22"
+        ></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </radialGradient>
 
-      <clipPath id="clip-keep-shade">
-        <rect x="242" y="150" width="34" height="122"></rect>
-      </clipPath>
-      <clipPath id="clip-tower-shade">
-        <rect x="360" y="96" width="20" height="176"></rect>
-      </clipPath>
+      <filter id="approach-mist" x="-20%" y="-200%" width="140%" height="500%">
+        <feGaussianBlur stdDeviation="7"></feGaussianBlur>
+      </filter>
+      <filter id="approach-halo">
+        <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+      </filter>
+
+      {
+        /* The castle, as a hole. The far towers are only half cut, which is
+          what puts them in the mist. */
+      }
+      <mask id="approach-cut">
+        <rect width={W} height={H} fill="white"></rect>
+        <path d={FAR} fill="black" fill-opacity="0.52"></path>
+        <path d={NEAR} fill="black"></path>
+        <g stroke="black" fill="none" stroke-linecap="round">
+          {BOUGHS.map(b => <path d={b.d} stroke-width={b.w} />)}
+        </g>
+        <path d={GROUND} fill="black"></path>
+      </mask>
     </defs>
 
     <g mask="url(#approach-fade-top)">
-      <g mask="url(#approach-fade-left)" filter="url(#approach-pen)">
-        {/* the far ridge, outline only — distance is drawn with less ink */}
-        <g class="far">
-          <path
-            d="M0 258 L44 240 L86 250 L118 232 L150 244 L196 234 L236 246
-               L286 236 L330 248 L380 238 L440 250 L520 240"
-          ></path>
-          <path d="M64 240 L70 196 L78 194 L84 244"></path>
-          <path d="M66 196 L74 176 L82 196"></path>
-          <path d="M116 232 L120 202 L128 201 L130 234"></path>
-          <path d="M118 202 L124 184 L130 202"></path>
+      <g mask="url(#approach-fade-left)">
+        <g mask="url(#approach-cut)">
+          <rect width={W} height={H} fill="url(#approach-sky)"></rect>
+          <ellipse
+            class="mist"
+            cx="200"
+            cy="262"
+            rx="150"
+            ry="10"
+            opacity="0.3"
+            filter="url(#approach-mist)"></ellipse>
         </g>
 
-        <g class="ink">
-          {/* left wing */}
-          <path class="wall" d="M96 272 L96 216 L152 216 L152 272 Z"></path>
-          <path class="line" d="M90 218 L124 188 L158 218"></path>
-          <path class="tile" d={wingRoofTiles}></path>
-          <path class="course" d={wingWall}></path>
+        {/* mist over the castle's foot: the building stands in weather */}
+        <ellipse
+          class="mist"
+          cx="330"
+          cy="300"
+          rx="250"
+          ry="13"
+          opacity="0.55"
+          filter="url(#approach-mist)"></ellipse>
+        <ellipse
+          class="mist"
+          cx="430"
+          cy="268"
+          rx="110"
+          ry="7"
+          opacity="0.22"
+          filter="url(#approach-mist)"></ellipse>
 
-          {/* the keep: steep gable, coursed stone, three lancets */}
-          <path class="wall" d="M150 272 L150 150 L242 150 L242 272 Z"></path>
-          <path class="line" d="M142 152 L196 106 L250 152"></path>
-          <path class="tile" d={keepRoofTiles}></path>
-          <path class="course" d={keepWall}></path>
-          <path class="void" d={keepWindows.shape}></path>
-          <path class="bar" d={keepWindows.bars}></path>
-
-          {/* chimneys, off-centre and unequal */}
-          <path class="wall" d="M172 124 L172 96 L182 96 L182 132 Z"></path>
-          <path class="line" d="M169 96 L185 96"></path>
-          <path class="wall" d="M212 136 L212 114 L220 114 L220 142 Z"></path>
-          <path class="line" d="M209 114 L223 114"></path>
-
-          {/* the tower — tallest, off to one side, tiled spire */}
-          <path class="wall" d="M322 272 L322 96 L376 96 L376 272 Z"></path>
-          <path class="line" d="M316 98 L349 40 L382 98"></path>
-          <path class="tile" d={towerSpireTiles}></path>
-          <path class="course" d={towerWall}></path>
-          <path class="void" d={towerWindows.shape}></path>
-          <path class="bar" d={towerWindows.bars}></path>
-          <path class="line" d="M318 118 L380 118 M318 122 L380 122"></path>
-
-          {/* the gatehouse: the destination */}
-          <path class="wall" d="M250 272 L250 214 L324 214 L324 272 Z"></path>
-          <path class="course" d={gateWall}></path>
-          <path class="void" d={gateRose.shape}></path>
-          <path class="bar" d={gateRose.bars}></path>
-          <path
-            class="wall"
-            d="M250 214 L250 204 L260 204 L260 212 L270 212 L270 203 L281 203
-               L281 212 L291 212 L291 204 L302 204 L302 212 L312 212 L312 203
-               L324 203 L324 214 Z"
-          ></path>
-          <path
-            class="void"
-            d="M274 272 L274 246 Q274 228 287 224 Q300 228 300 246 L300 272 Z"
-          ></path>
-          <path
-            class="line"
-            d="M271 272 L271 245 Q271 225 287 221 Q303 225 303 245 L303 272"
-          ></path>
-
-          {/* the broken flank, so the mass does not close into a shape */}
-          <path
-            class="wall"
-            d="M376 272 L376 190 L392 195 L397 224 L410 229 L414 272 Z"></path>
-          <path class="course" d={flankWall}></path>
-        </g>
-
-        {/* shadow is hatched, not filled — a pen has no grey */}
-        <g class="shade">
-          <path d={keepShade} clip-path="url(#clip-keep-shade)"></path>
-          <path d={towerShade} clip-path="url(#clip-tower-shade)"></path>
-        </g>
+        <path class="road" d={ROAD}></path>
 
         {/* the one gold: a lit window in the gatehouse */}
-        <rect class="lit" x="283" y="230" width="8" height="10" rx="1.5"></rect>
-
-        <path
-          class="ground"
-          d="M0 400 L0 300 C 60 292 120 298 176 288 C 232 278 288 286 344 280
-             C 400 274 460 280 520 272 L520 400 Z"
-        ></path>
-        <g mask="url(#approach-road-fade)">
-          <path class="cobble" d={road}></path>
-        </g>
-
-        {/* Trees stand on the near ground, in front of everything. */}
-        <g class="bough">
-          <path d={treeFar} opacity="0.5"></path>
-          <path d={treeMid} opacity="0.78"></path>
-          <path d={treeNear}></path>
-        </g>
-
-        <rect x="0" y="196" width="520" height="108" fill="url(#approach-mist)"
-        ></rect>
+        <circle
+          class="lit"
+          cx={LIT.x + LIT.w / 2}
+          cy={LIT.y + LIT.h / 2}
+          r="9"
+          opacity="0.35"
+          filter="url(#approach-halo)"></circle>
         <rect
-          x="0"
-          y="256"
-          width="520"
-          height="86"
-          fill="url(#approach-mist)"
-          opacity="0.6"></rect>
+          class="lit"
+          x={LIT.x}
+          y={LIT.y}
+          width={LIT.w}
+          height={LIT.h}
+          rx="2"></rect>
       </g>
     </g>
   </svg>
@@ -413,91 +261,15 @@ const treeFar = tree(456, 296, 22, -Math.PI / 2 + 0.14, 5);
     color: var(--scene-ink);
   }
 
-  /* A pen drawing is line, not fill. Walls take a very light wash so the
-     building sits forward of the sky; everything reading as detail is
-     stroked. */
-  .wall {
+  .mist {
     fill: currentColor;
-    fill-opacity: 0.14;
-    stroke: currentColor;
-    stroke-width: 1.1;
-    stroke-linejoin: round;
   }
 
-  .line {
+  .road {
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.1;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-
-  .course {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    opacity: 0.55;
-  }
-
-  .tile {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.55;
-    opacity: 0.7;
-    stroke-linecap: round;
-  }
-
-  .bar {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.6;
-    opacity: 0.8;
-  }
-
-  /* Windows and the gate are voids: the page's ground shows through, which
-     is how ink makes a hole rather than by painting it darker. */
-  .void {
-    fill: var(--ground);
-    stroke: currentColor;
-    stroke-width: 0.9;
-  }
-
-  .shade {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.5;
-    opacity: 0.38;
-  }
-
-  .far {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.9;
-    opacity: 0.34;
-    stroke-linejoin: round;
-  }
-
-  .ground {
-    fill: currentColor;
-    fill-opacity: 0.07;
-    stroke: currentColor;
-    stroke-width: 0.7;
-    stroke-opacity: 0.45;
-  }
-
-  .cobble {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.45;
-    opacity: 0.22;
-  }
-
-  .bough {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.85;
-    stroke-linecap: round;
-    opacity: 0.7;
+    stroke-width: 0.8;
+    opacity: 0.45;
   }
 
   .lit {

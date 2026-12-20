@@ -32,6 +32,11 @@
  * angle rather than a tangent. Nothing else in the drawing signals the
  * period as hard as that one detail does.
  *
+ * Drawn as a CUT SILHOUETTE since December 2026, like the other four: the
+ * openings, the beams and the pools on the floor are the light; the piers
+ * and the window tracery are the holes cut out of it; the hall itself is the
+ * ground showing through. Nothing in it is a line except the faint vault.
+ *
  * Everything takes `currentColor`, so the scene recolours with the world.
  */
 
@@ -127,6 +132,7 @@ type Bay = {
   shaft: string;
   pool: string;
   tracery: string;
+  opening: string;
 };
 
 const BAYS: Bay[] = [];
@@ -178,6 +184,11 @@ for (let i = 0; i < 6; i++) {
       `M${n2(A[0])} ${n2(A[1])}L${n2(B[0])} ${n2(B[1])}` +
       `L${n2(C[0])} ${n2(C[1])}L${n2(D[0])} ${n2(D[1])}Z`,
     tracery,
+    // the opening itself, sill to apex: the brightest thing in the hall
+    opening:
+      `M${n2(xN)} ${n2(silN)}L` +
+      ogive(dN, dF, IMPOST, RISE).slice(1) +
+      `L${n2(xF)} ${n2(silF)}Z`,
   });
 }
 
@@ -185,7 +196,12 @@ for (let i = 0; i < 6; i++) {
 const PIERS = Array.from({ length: 7 }, (_, i) => {
   const d = i;
   const x = wx(d);
-  return `M${n2(x + j(0.5))} ${n2(wy(d, FLOOR))}L${n2(x + j(0.5))} ${n2(wy(d, TOP))}`;
+  // a pier has mass: it is wide enough to cut a dark band out of the light
+  const w = 14 * S(d);
+  return (
+    `M${n2(x - w / 2)} ${n2(wy(d, FLOOR))}L${n2(x - w / 2)} ${n2(wy(d, TOP))}` +
+    `L${n2(x + w / 2)} ${n2(wy(d, TOP))}L${n2(x + w / 2)} ${n2(wy(d, FLOOR))}Z`
+  );
 }).join("");
 
 /**
@@ -237,58 +253,11 @@ const VAULT = [0.4, 1.35, 2.5, 3.8]
 
 /** the wall head, running away to the vanishing point */
 const WALL_TOP = `M${n2(wx(0))} ${n2(wy(0, TOP))}L${n2(wx(6.5))} ${n2(wy(6.5, TOP))}`;
-const WALL_FOOT = `M${n2(wx(0))} ${n2(wy(0, FLOOR))}L${n2(wx(6.5))} ${n2(wy(6.5, FLOOR))}`;
-
-/**
- * Hatching on the wall below the sills. A pen has no grey, so the shaded
- * band under the windows is drawn as lines and not as a wash — the same rule
- * the Approach drawing settled.
- */
-const HATCH = (() => {
-  const d: string[] = [];
-  for (let i = 0; i < 46; i++) {
-    const dd = i * 0.14;
-    const x = wx(dd);
-    const y0 = wy(dd, SILL + 8);
-    const y1 = wy(dd, FLOOR - 4);
-    d.push(
-      `M${n2(x)} ${n2(y0 + j(1.2))}L${n2(x - 9 * S(dd))} ${n2(y1 + j(1.2))}`,
-    );
-  }
-  return d.join("");
-})();
 ---
 
 <div class="scene scene-clerestory absolute" aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
     <defs>
-      {
-        /* The same pen as the Approach drawing: a small displacement so no
-          ruled line is mechanically straight. The region is widened because
-          displacement pushes pixels outward and would clip its own edges. */
-      }
-      <filter
-        id="clerestory-pen"
-        x="-6%"
-        y="-6%"
-        width="112%"
-        height="112%"
-        color-interpolation-filters="sRGB"
-      >
-        <feTurbulence
-          type="fractalNoise"
-          baseFrequency="0.03"
-          numOctaves="3"
-          seed="23"
-          result="pen"></feTurbulence>
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="pen"
-          scale="1.5"
-          xChannelSelector="R"
-          yChannelSelector="G"></feDisplacementMap>
-      </filter>
-
       {
         /* SVG masks are LUMINANCE by default — white reveals, black hides.
           Written with the black stops that are correct for a CSS
@@ -310,49 +279,48 @@ const HATCH = (() => {
       </mask>
 
       {
-        /* A shaft is brightest where it lands and weakest in the air, which
-          is the opposite of how a gradient wants to be written. */
+        /* A shaft is brightest at the window and thins as it falls: the
+          air only holds as much light as it has dust. */
       }
-      <linearGradient id="clerestory-beam" x1="0.35" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="currentColor" stop-opacity="0.07"></stop>
-        <stop offset="100%" stop-color="currentColor" stop-opacity="0.34"
-        ></stop>
+      <linearGradient id="clerestory-beam" x1="1" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stop-color="currentColor" stop-opacity="0.42"></stop>
+        <stop offset="100%" stop-color="currentColor" stop-opacity="0.1"></stop>
       </linearGradient>
+      <filter id="clerestory-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="2.2"></feGaussianBlur>
+      </filter>
+
+      {/* the piers and the tracery are cut out of the light */}
+      <mask id="clerestory-cut">
+        <rect width={W} height={H} fill="white"></rect>
+        <path d={PIERS} fill="black"></path>
+        <g fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round">
+          {BAYS.map(b => b.tracery && <path d={b.tracery} />)}
+        </g>
+      </mask>
     </defs>
 
     <g mask="url(#clerestory-fade-top)">
-      <g mask="url(#clerestory-fade-left)" filter="url(#clerestory-pen)">
-        {/* the floor, first, so everything stands on it */}
-        <path class="joint" d={FLOOR_LINES}></path>
-
-        {
-          /* the light. Drawn before the linework so the wall reads through it */
-        }
-        <g class="light">
-          {BAYS.map(b => <path class="shaft" d={b.shaft} />)}
-          {BAYS.map(b => <path class="pool" d={b.pool} />)}
+      <g mask="url(#clerestory-fade-left)">
+        <g mask="url(#clerestory-cut)">
+          <g class="light" filter="url(#clerestory-soft)">
+            {BAYS.map(b => <path class="shaft" d={b.shaft} />)}
+            {BAYS.map(b => <path class="pool" d={b.pool} />)}
+          </g>
+          {
+            BAYS.map(b => (
+              <path
+                class={b.d >= 4 ? "opening far" : "opening"}
+                d={b.opening}
+              />
+            ))
+          }
         </g>
 
-        {/* the vault, high and faint — most of it is inside the top fade */}
+        {/* the vault and the floor, barely: they say "inside" and no more */}
         <path class="rib" d={VAULT}></path>
-
-        {/* the wall */}
-        <path class="line" d={WALL_TOP}></path>
-        <path class="line" d={WALL_FOOT}></path>
-        <path class="pier" d={PIERS}></path>
-        <path class="hatch" d={HATCH}></path>
-
-        {/* the arcade */}
-        {
-          BAYS.map(b => (
-            <g class={b.d >= 4 ? "far" : "near"}>
-              <path class="head" d={b.head} />
-              <path class="jamb" d={b.jambs} />
-              <path class="jamb" d={b.sill} />
-              {b.tracery && <path class="bar" d={b.tracery} />}
-            </g>
-          ))
-        }
+        <path class="rib" d={WALL_TOP}></path>
+        <path class="joint" d={FLOOR_LINES}></path>
       </g>
     </g>
   </svg>
@@ -363,50 +331,32 @@ const HATCH = (() => {
     color: var(--scene-ink);
   }
 
-  /* Everything structural is a line. The shafts are the only shapes in the
-     drawing with any area, which is what makes them the subject rather than
-     merely the brightest thing. */
-  .line {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    stroke-linecap: round;
-    opacity: 0.85;
+  /* the openings are the source: the only near-solid shapes in the hall */
+  .opening {
+    fill: currentColor;
+    fill-opacity: 0.78;
   }
 
-  .pier {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.9;
-    opacity: 0.6;
-  }
-
-  .head,
-  .jamb {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .bar {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.6;
-    opacity: 0.75;
-  }
-
-  /* distance is drawn with less ink, not with a paler colour */
+  /* distance is drawn with less light */
   .far {
-    opacity: 0.4;
+    fill-opacity: 0.4;
+  }
+
+  .shaft {
+    fill: url(#clerestory-beam);
+  }
+
+  /* where the beam lands: the floor is what is actually lit */
+  .pool {
+    fill: currentColor;
+    fill-opacity: 0.4;
   }
 
   .rib {
     fill: none;
     stroke: currentColor;
     stroke-width: 0.8;
-    opacity: 0.4;
+    opacity: 0.22;
     stroke-linecap: round;
   }
 
@@ -414,28 +364,6 @@ const HATCH = (() => {
     fill: none;
     stroke: currentColor;
     stroke-width: 0.5;
-    opacity: 0.2;
-  }
-
-  .hatch {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 0.45;
-    opacity: 0.18;
-  }
-
-  .shaft {
-    fill: url(#clerestory-beam);
-    stroke: currentColor;
-    stroke-width: 0.4;
-    stroke-opacity: 0.3;
-  }
-
-  /* Brightest where it lands. A shaft in the air is only the dust in it;
-     the floor is what is actually lit, so the pool carries the scene. */
-  .pool {
-    fill: currentColor;
-    fill-opacity: 0.46;
-    stroke: none;
+    opacity: 0.14;
   }
 </style>
