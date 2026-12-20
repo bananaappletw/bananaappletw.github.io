@@ -10,6 +10,7 @@ export default {
     search: "Search",
     list: "List",
     guides: "Guides",
+    menu: "Menu",
   },
   post: {
     publishedAt: "Published at",

@@ -80,15 +80,31 @@ const links = [
 
     <nav aria-label={t.nav.posts}>
       {
-        links.map(link => (
-          <a
-            href={getRelativeLocaleUrl(locale, link.href)}
-            aria-current={isActive(link.path) ? "page" : undefined}
-          >
-            {link.label}
-          </a>
-        ))
+        /* On a phone the links fold behind this button, so the header is
+           one line instead of three. Hidden until the inline theme script
+           has run (it stamps data-theme), so without JavaScript the links
+           simply show, wrapped, as before. */
       }
+      <button
+        id="menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="hud-links"
+      >
+        {t.nav.menu}
+      </button>
+      <div class="links" id="hud-links">
+        {
+          links.map(link => (
+            <a
+              href={getRelativeLocaleUrl(locale, link.href)}
+              aria-current={isActive(link.path) ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
       {
         features.lightAndDarkMode && (
           <button
@@ -159,7 +175,25 @@ const links = [
     margin-inline-start: auto;
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 18px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  #menu-btn {
+    display: none;
+    color: var(--text-3);
+    align-self: baseline;
+  }
+
+  #menu-btn:hover,
+  #menu-btn[aria-expanded="true"] {
+    color: var(--text);
   }
 
   nav a {
@@ -212,11 +246,71 @@ const links = [
     display: block;
   }
 
+  /* Phones. With JavaScript: the site name, Menu and the theme control
+     share one line, and Menu opens the links as a column underneath. Without
+     JavaScript (no data-theme on the root): the links wrap below the name. */
   @media (max-width: 620px) {
     nav {
       margin-inline-start: 0;
       width: 100%;
       padding-top: 8px;
     }
+
+    /* The nav's children join the HUD row, so opening the menu does not
+       move the button: the name, Menu and the theme control stay on line
+       one and the links open as a full-width column under them. */
+    :root[data-theme] nav {
+      display: contents;
+    }
+
+    :root[data-theme] #menu-btn {
+      display: flex;
+      margin-inline-start: auto;
+    }
+
+    :root[data-theme] .links {
+      display: none;
+    }
+
+    :root[data-theme] header.menu-open .links {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      order: 3;
+      width: 100%;
+      padding-block: 4px;
+    }
+
+    /* 44px rows: a tap target, not a word. */
+    :root[data-theme] header.menu-open .links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      border-bottom: 1px solid var(--border);
+    }
   }
 </style>
+
+<script>
+  /* Bound once on the document, like the theme control in world.ts: the
+     header is replaced on every page swap, so the menu starts closed on each
+     page and no listener stacks up. */
+  document.addEventListener("click", event => {
+    const target = event.target as Element | null;
+    const btn = target?.closest?.("#menu-btn");
+    if (!btn) return;
+    const header = btn.closest("header");
+    const open = header?.classList.toggle("menu-open") ?? false;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const header = document.querySelector("header.menu-open");
+    if (!header) return;
+    header.classList.remove("menu-open");
+    const btn = header.querySelector<HTMLElement>("#menu-btn");
+    btn?.setAttribute("aria-expanded", "false");
+    btn?.focus();
+  });
+</script>

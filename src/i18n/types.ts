@@ -8,6 +8,7 @@ export interface UIStrings {
     search: string;
     list: string;
     guides: string;
+    menu: string;
   };
   post: {
     publishedAt: string;
