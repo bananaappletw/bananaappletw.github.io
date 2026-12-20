@@ -74,6 +74,9 @@ const CORRECTIONS: Record<string, Partial<Word>> = {
   "楽む|たのしむ": { expression: "楽しむ" },
   "伯父; 叔父さん|おじさん": { expression: "伯父さん・叔父さん" },
   "堅; 硬; 固い|かたい": { expression: "堅い・硬い・固い" },
+  "年寄|としより": { expression: "年寄り" },
+  "可愛そう|かわいそう": { expression: "可哀想" },
+  "下す|おろす": { expression: "下ろす" },
 };
 
 const KANJI = /[\u4e00-\u9fff々]/;

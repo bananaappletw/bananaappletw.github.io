@@ -11,7 +11,7 @@ greyed), progress and a resume link.
 
 ## Written
 
-Lessons 1–82: all of N5 and N4. Next is N3, from lesson 83.
+Lessons 1–186: all of N5, N4 and N3. Next is N2, from lesson 187.
 
 ## How a lesson is made
 
@@ -31,7 +31,7 @@ Prose rules are the site's: plain, no flourishes.
 
 ## Writing in parallel
 
-Lessons 4–82 were written by eight subagents at once, about ten lessons
+Lessons 4–186 were written by eight to ten subagents at once, about ten lessons
 each, from one brief. It works because each lesson is its own file and the
 test pins it to the syllabus. Give each writer the lesson's plan (grammar
 and words from `lessonAt(n)`, exported to JSON), tell it to write only its
@@ -46,6 +46,12 @@ joined by "; ", nouns given a する reading, kana word and kanji reading
 swapped, empty readings); `CORRECTIONS` holds one-off fixes such as
 下る/さがる to 下がる. If either changes, the words of written lessons
 must be brought back in line, or the lesson test fails.
+
+A correction must not turn a word into one that already exists at that level
+(清む to 澄む, 文字 もんじ to もじ): the duplicate is dropped, every later word
+shifts one slot, and written lessons' meanings no longer match their words.
+Where that would happen, leave the entry and note the usual form in the
+lesson's gloss instead.
 
 ## Regenerating the syllabus
 
