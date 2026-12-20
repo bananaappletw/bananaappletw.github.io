@@ -88,7 +88,7 @@
       letter-spacing: 0.06em;
       line-height: 1.3;
       color: var(--heading);
-      margin-block: clamp(56px, 8vh, 92px) 18px;
+      margin-block: clamp(40px, 6vh, 64px) 14px;
     }
 
     h3 {
@@ -98,7 +98,7 @@
       font-style: normal;
       letter-spacing: 0.01em;
       color: var(--heading);
-      margin-block: 48px 12px;
+      margin-block: 36px 10px;
     }
 
     h4 {
@@ -131,8 +131,15 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-block: 0 30px;
+      /* Tight on purpose: one-line items read as one list, not as
+         separate paragraphs. Prose's own li margin (0.5em each side) is
+         removed so the gap below is the only space between items. */
+      gap: 6px;
+      margin-block: 0 24px;
+    }
+
+    li {
+      margin-block: 0;
     }
 
     ul > li {
