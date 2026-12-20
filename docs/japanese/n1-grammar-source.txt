@@ -1,0 +1,257 @@
+# JLPT Sensei N1 grammar list, 253 entries, in the site's order (romaji).
+# https://jlptsensei.com/jlpt-n1-grammar-list/ , fetched 20 Dec 2026.
+# English glosses are short paraphrases. To be regrouped by function into
+# src/data/japanese/n1-grammar.ts for days 169-288; see STATUS.md.
+1. 敢えて（あえて） — dare to; deliberately
+2. あくまでも — to the end; absolutely
+3. 案の定（あんのじょう） — just as one thought
+4. あらかじめ — beforehand
+5. あっての — can exist only because of
+6. ばこそ — only because
+7. ばそれまでだ / たらそれまでだ — if... then it's over
+8. べからず / べからざる — must not
+9. べく — in order to
+10. べくもない — cannot possibly
+11. べくして — as is bound to
+12. びる / びて / びた — seem; appear
+13. ぶり / っぷり — style; manner
+14. ぶる / ぶって / ぶった — act like; pretend
+15. だに / だにしない — even; not even
+16. だの～だの — and; and so forth
+17. だろうに — should have (regret)
+18. であれ / であろうと — whoever; whatever
+19. であれ～であれ — whether A or B
+20. でもあり～でもある — both... and
+21. でも何でもない / くも何ともない — not in the least
+22. でなくてなんだろう — must be; definitely
+23. ではあるまいか — isn't it?
+24. ではあるまいし — it's not like
+25. では済まない — will take more than
+26. どうにも～ない — cannot, no matter how hard
+27. が早いか — no sooner than
+28. が/も～なら、～も～だ — negative comparison
+29. がましい — look like; similar to
+30. がてら — while; on the same occasion
+31. ごとき / ごとく / ごとし — like; as if
+32. ぐるみ — together with; -wide
+33. 羽目になる — end up with (something unpleasant)
+34. ほどのことではない — not worth; no need
+35. ほうがましだ — better than; would rather
+36. 放題（ほうだい） — doing as one pleases
+37. いかんだ / いかんでは / いかんによっては — depending on
+38. いかんにかかわらず / いかんによらず / いかんをとわず — regardless of
+39. いかなる — any kind of; whatever
+40. いかに — how; to what extent
+41. いかにも — indeed; really
+42. いずれにしても / いずれにしろ / いずれにせよ — anyway; either way
+43. じみた — look like; tainted with
+44. か否か — whether or not
+45. かと思いきや — contrary to expectations
+46. 限りだ — feel strongly
+47. 甲斐もなく — despite; even though
+48. 可能性がある — may; might
+49. からある / からする / からの — at least; as many as
+50. かれ～かれ — sooner or later; more or less
+51. かたがた — while; for the purpose of
+52. かたわら — while; besides
+53. かつて — once; formerly
+54. 嫌いがある — tendency to
+55. 切りがない — endless
+56. きっての — the most... of all
+57. 極まる / 極まりない — extremely
+58. こそあれ — although
+59. こそすれ — and; although
+60. こそ「～が・けれど」 — but; although (emphasis)
+61. ことごとく — altogether; completely
+62. ことこの上ない / この上ない / この上なく — the most; nothing more... than
+63. こともあって — partly because
+64. ことなしに — without doing
+65. ことのないように — so as not to
+66. こととて — because; since
+67. くらいなら — rather than
+68. くらいのものだ — only (emphasis)
+69. までだ / までのことだ — only; nothing else
+70. までもない / までもなく — no need to
+71. まじき — should not; must not
+72. まくる — do over and over
+73. まみれ — covered with
+74. まるっきり — completely; not at all
+75. めく — seem; show signs of
+76. も同然だ — just like
+77. もさることながら — not only... but also
+78. もしないで — without even doing
+79. もはや — already; no longer
+80. もので — because
+81. ものを — if only; I wish
+82. ものと思われる / ものと見られる — expected to be; believed to be
+83. ものとする — assume; shall
+84. ものとして — on the presumption that
+85. もしくは — or; otherwise
+86. んばかりに — as if; as though
+87. んがために — in order to
+88. ながらに / ながらの — while; without change
+89. ないまでも — not to say; although not reaching
+90. ないものでもない — not entirely impossible
+91. ないものか / ないものだろうか — isn't there; can't we
+92. ないとも限らない — not necessarily; might
+93. なくしては — cannot do without
+94. 並み（なみ） — average; on par with
+95. なんという / なんと / なんて — how; what a
+96. 何しろ（なにしろ） — at any rate; because
+97. ならでは — distinctive of
+98. ならいざしらず / はいざしらず — I don't know about... but
+99. なり — as soon as
+100. なりに / なりの — in one's own way
+101. なりとも — at least
+102. なり～なり — A or B or something
+103. なしに / なしで — without
+104. に — and; in addition
+105. に値する — worth; deserve
+106. にあって — at; during
+107. に引き換え — compared to; unlike
+108. に至る / に至った — lead to
+109. に至るまで — as far as; up until
+110. に至っても — even if
+111. に至っては — when it comes to
+112. に言わせれば — if you ask
+113. に限ったことではない — not limited to only
+114. にかかっては / にかかったら / にかかると / かかれば — when handled by
+115. にかかっている — depending on
+116. にかこつけて — use as a pretext
+117. にかまけて — too busy with; focused on
+118. に難くない — easy to imagine
+119. にまつわる — related to
+120. に則って — in accordance with
+121. に先駆けて — prior to; ahead of
+122. に忍びない — cannot bring oneself to
+123. にしたって / にしたところで — even if
+124. にして — at certain conditions
+125. に即して — according to
+126. に耐える / に耐えない — worth doing; cannot bear
+127. に足らない / に足りない — not worthy
+128. に足る / に足りる — can do; worthy
+129. に照らして — in light of
+130. にとどまらず — not limited to
+131. には無理がある — unreasonable
+132. によらず — regardless of
+133. に～を重ねて — success after continued effort
+134. にもほどがある — there is a limit
+135. にも増して — more than
+136. には当たらない — not worth
+137. には及ばない — no need
+138. の至り — utmost
+139. の極み — utmost
+140. のなんのって — extremely
+141. のやら / ものやら / ことやら — I wonder
+142. のやら～のやら — or; I don't know
+143. を踏まえて — based on
+144. を経て — through; via
+145. を控えて — soon; nearby
+146. をいいことに — take advantage of
+147. を顧みず / も顧みず — regardless of
+148. を限りに — the last time
+149. を兼ねて — also for the purpose of
+150. を皮切りに — starting with
+151. を機に — as an opportunity to
+152. を禁じ得ない — can't help but
+153. をものともせずに — in defiance of
+154. をもって / をもちまして — by means of; as of
+155. をおいて～ない — only; no alternative
+156. を押して / を押し切って — overcome opposition
+157. を境に — since (large change)
+158. を余儀なくされる — forced to
+159. をよそに — despite
+160. を前提として — on the assumption that
+161. 思いをする — to think; to feel
+162. 折に（おりに） — when; on the occasion of
+163. およそ — about; roughly
+164. さ — ending particle (assertion)
+165. さも — really; as if
+166. さもないと — otherwise
+167. さぞ — surely
+168. 始末だ — end up; as a result (negative)
+169. そばから — right after
+170. そびれる — miss a chance
+171. 損なう / 損ねる / 損じる — do wrongly; fail to
+172. 術がない — no way to
+173. すら / ですら — even
+174. た弾みに / た拍子に — the moment; inadvertently
+175. たことにする / たことになる — pretend; treat as untrue
+176. たところで — even if
+177. たつもりはない — no intention to
+178. ただ～のみだ — only; can do nothing but
+179. ためしがない — never happens
+180. たら最後 / たが最後 — if you do... negative result
+181. たら～たで — if... or
+182. たら～ところだ — counterfactual condition
+183. たりとも～ない — not even
+184. たるもの / たる — those who are; should
+185. て敵わない — can't bear; can't stand
+186. てからというもの — ever since
+187. てみせる — I'll definitely do
+188. てしかるべきだ — should; natural to
+189. て済むことではない — cannot be resolved by
+190. てやまない — always; can't help but
+191. 手前（てまえ） — considering; one's standpoint
+192. てもどうにもならない — no use
+193. ても差し支えない — it's okay if
+194. ても知らない — if you continue, you'll end up
+195. と相まって — together with
+196. とあれば — if it is the case
+197. とあって — due to the fact
+198. とばかりに — as if to say
+199. といえども — even if; despite
+200. と言えなくもない — one can even say
+201. といい～といい — both... and
+202. といったらない — extremely
+203. という — all; every single
+204. というか～というか — or rather
+205. というもの — during; over a period
+206. というところだ / といったところだ — at most; no more than
+207. というわけだ — that's why; no wonder
+208. というわけではない — it's not that
+209. といわず～といわず — both
+210. ときている — because of
+211. とみると — as soon as one sees
+212. と見るや — at the sight of
+213. となると / となれば — when it comes to
+214. とされる — is considered to
+215. ときたら — when it comes to
+216. ところを — although normally
+217. ともあろうものが — of all people
+218. ともなく / ともなしに — somehow; unconsciously
+219. ともすれば — apt to; tend to
+220. とも～とも — unable to judge
+221. とりわけ — especially
+222. としたことが — of all people
+223. とっさに — at once
+224. とて — even if
+225. とは — I was surprised that
+226. とはいえ — though; nonetheless
+227. とは比べものにならない — can't compare
+228. とは打って変わって / とは打って変わり — unlike
+229. つ～つ — and (two contrasting actions)
+230. 尽くす（つくす） — use up completely
+231. ってば / ったら — speaking of; come on
+232. うちに入らない — can't be regarded as
+233. わ — feminine sentence-ending particle
+234. はどうであれ — however
+235. はおろか — let alone
+236. はさておき — setting aside
+237. はそっちのけで / をそっちのけで — ignoring one for another
+238. わ〜わで — and (negative things at once)
+239. や否や（やいなや） — as soon as
+240. やしない — should but don't
+241. やれ～やれ — two representative examples
+242. ようが / ようと — even if; no matter how
+243. ようが～ようが / ようと～ようと — whether or not
+244. ようによっては / ようでは — depending on how
+245. ようにも～ない — even if I wanted to, couldn't
+246. ようと～まいと / ようが～まいが — whether or not
+247. ゆえに — therefore
+248. ぞ・ぜ — ending particle (force or command)
+249. ずじまい — ended up not doing
+250. ずにはおかない / ないではおかない — will definitely do
+251. ずには済まない / ないでは済まない — must; can't help but
+252. ずとも — even without doing
+253. ずくめ — completely; nothing but
