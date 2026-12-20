@@ -13,37 +13,109 @@
       rel="stylesheet"
     />
     <style>
-      :root { color-scheme: dark; }
-      * { box-sizing: border-box; min-width: 0; }
-      body { margin: 0; background: #1d1b18; color: #d9d2c3; font: 17px/1.55 Cardo, Georgia, serif; }
-      main { max-width: 1400px; margin: 0 auto; padding: 40px 20px 80px; }
-      h1 { font: 500 40px/1.05 Cinzel, Georgia, serif; margin: 0 0 14px; }
-      h2 { font: 500 24px/1.1 Cinzel, Georgia, serif; margin: 0 0 6px; }
-      p { max-width: 72ch; margin: 0 0 12px; color: #b5ad9c; }
-      section { margin-top: 44px; border-top: 1px solid #3a352d; padding-top: 20px; }
-      .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 12px; margin-top: 12px; }
-      img { width: 100%; display: block; border: 1px solid #3a352d; }
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: #1d1b18;
+        color: #d9d2c3;
+        font:
+          17px/1.55 Cardo,
+          Georgia,
+          serif;
+      }
+      main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+      h1 {
+        font:
+          500 40px/1.05 Cinzel,
+          Georgia,
+          serif;
+        margin: 0 0 14px;
+      }
+      h2 {
+        font:
+          500 24px/1.1 Cinzel,
+          Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+      p {
+        max-width: 72ch;
+        margin: 0 0 12px;
+        color: #b5ad9c;
+      }
+      section {
+        margin-top: 44px;
+        border-top: 1px solid #3a352d;
+        padding-top: 20px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      img {
+        width: 100%;
+        display: block;
+        border: 1px solid #3a352d;
+      }
     </style>
   </head>
   <body>
     <main>
       <h1>Scenes redrawn: review</h1>
-      <p>All five scenes, redrawn as cut silhouettes, at the foot of their real pages from a local build. Dark world on the left, white world on the right. Nothing is pushed yet.</p>
+      <p>
+        All five scenes, redrawn as cut silhouettes, at the foot of their real
+        pages from a local build. Dark world on the left, white world on the
+        right. Nothing is pushed yet.
+      </p>
       <div id="rows"></div>
     </main>
     <script>
       {
         const rows = [
-          ["approach", "Approach, home", "The castle is a hole in lit mist. One gold window in the gatehouse."],
-          ["rest", "Rest, about", "The knight and his things are cut out of the firelight, with rim light where the fire reaches. Enlarged so he fills the corner. The fire is the one gold."],
-          ["clerestory", "Clerestory, posts and tags", "The lancets, beams and floor pools are the light; the piers and tracery are cut out. No gold."],
-          ["court", "Court, archive", "Banners, rail and piers are cut out of the light from the arch at the back. The faded dye and the cross are laid on top. No gold."],
-          ["drowned", "Drowned, 404", "The leaning ruin is cut out of the moonlit sky, with sky through its lancets. Its reflection is sampled bands, not a mirror. No gold."],
+          [
+            "approach",
+            "Approach, home",
+            "The castle is a hole in lit mist. One gold window in the gatehouse.",
+          ],
+          [
+            "rest",
+            "Rest, about",
+            "The knight and his things are cut out of the firelight, with rim light where the fire reaches. Enlarged so he fills the corner. The fire is the one gold.",
+          ],
+          [
+            "clerestory",
+            "Clerestory, posts and tags",
+            "The lancets, beams and floor pools are the light; the piers and tracery are cut out. No gold.",
+          ],
+          [
+            "court",
+            "Court, archive",
+            "Banners, rail and piers are cut out of the light from the arch at the back. The faded dye and the cross are laid on top. No gold.",
+          ],
+          [
+            "drowned",
+            "Drowned, 404",
+            "The leaning ruin is cut out of the moonlit sky, with sky through its lancets. Its reflection is sampled bands, not a mirror. No gold.",
+          ],
         ];
         document.getElementById("rows").innerHTML = rows
-          .map(([k, t, s]) => `<section><h2>${t}</h2><p>${s}</p><div class="pair">
+          .map(
+            ([k, t, s]) => `<section><h2>${t}</h2><p>${s}</p><div class="pair">
             <img src="scene-built/${k}-hollowed.webp" alt="${t}, dark world">
-            <img src="scene-built/${k}-kindled.webp" alt="${t}, white world"></div></section>`)
+            <img src="scene-built/${k}-kindled.webp" alt="${t}, white world"></div></section>`,
+          )
           .join("");
       }
     </script>
