@@ -1,0 +1,98 @@
+---
+/**
+ * /japanese/<n>: one month of the N1 plan. Content is
+ * src/content/japanese/<n>.md; the index is /japanese.
+ */
+import type { GetStaticPaths } from "astro";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+export const getStaticPaths = (async () => {
+  const months = (await getCollection("japanese")).sort(
+    (a, b) => a.data.month - b.data.month,
+  );
+  return months.map((entry, i) => ({
+    params: { month: String(entry.data.month) },
+    props: { entry, prev: months[i - 1], next: months[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = {
+  entry: CollectionEntry<"japanese">;
+  prev?: CollectionEntry<"japanese">;
+  next?: CollectionEntry<"japanese">;
+};
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const { month, title, description } = entry.data;
+const heading = `第 ${month} 個月：${title}`;
+---
+
+<Layout
+  title={`${heading} | 一年考過 N1 | ${config.site.title}`}
+  description={description}
+>
+  <Header />
+
+  <Breadcrumb title={`第 ${month} 個月`} />
+
+  <Main pageTitle={heading}>
+    <div class="app-prose" lang="zh-Hant">
+      <Content />
+    </div>
+
+    <nav class="turn" aria-label="其他月份" lang="zh-Hant">
+      {
+        prev ? (
+          <a href={`/japanese/${prev.data.month}/`} rel="prev">
+            ← 第 {prev.data.month} 個月：{prev.data.title}
+          </a>
+        ) : (
+          <a href="/japanese/">← 計畫總覽</a>
+        )
+      }
+      {
+        next ? (
+          <a href={`/japanese/${next.data.month}/`} rel="next">
+            第 {next.data.month} 個月：{next.data.title} →
+          </a>
+        ) : (
+          <a href="/japanese/">計畫總覽 →</a>
+        )
+      }
+    </nav>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .turn {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 66ch;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-recess);
+  }
+
+  .turn a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+
+  .turn a:hover,
+  .turn a:focus-visible {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

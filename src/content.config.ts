@@ -34,4 +34,14 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+/* /japanese/1 to /japanese/12: a one-year plan to JLPT N1, one month a file */
+const japanese = defineCollection({
+  loader: glob({ pattern: "[0-9]*.md", base: "./src/content/japanese" }),
+  schema: z.object({
+    month: z.number().int().min(1).max(12),
+    title: z.string(),
+    description: z.string(),
+  }),
+});
+
+export const collections = { posts, pages, japanese };

@@ -1,0 +1,103 @@
+---
+/**
+ * /japanese: a one-year plan to JLPT N1, written for a native Chinese
+ * reader. The overview is src/content/pages/japanese.md; each month is
+ * src/content/japanese/<n>.md and is served at /japanese/<n>.
+ */
+import { getCollection, getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const overview = await getEntry("pages", "japanese");
+if (!overview) {
+  throw new Error("Missing content entry: src/content/pages/japanese.md");
+}
+const { Content } = await render(overview);
+
+const months = (await getCollection("japanese")).sort(
+  (a, b) => a.data.month - b.data.month,
+);
+---
+
+<Layout
+  title={`${overview.data.title} | ${config.site.title}`}
+  description={overview.data.description}
+>
+  <Header />
+
+  <Breadcrumb title="日語" />
+
+  <Main pageTitle={overview.data.title}>
+    <div class="app-prose" lang="zh-Hant">
+      <Content />
+
+      <h2>十二個月</h2>
+    </div>
+
+    <ol class="months" lang="zh-Hant">
+      {
+        months.map(m => (
+          <li>
+            <a href={`/japanese/${m.data.month}/`}>
+              <span class="n">第 {m.data.month} 個月</span>
+              {m.data.title}
+            </a>
+            <p>{m.data.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .months {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    max-width: 66ch;
+  }
+
+  .months li {
+    padding: 16px 0;
+    border-top: 1px solid var(--border-recess);
+  }
+
+  .months li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* links are neutral until hovered; listing titles are never gold */
+  .months a {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .months a:hover,
+  .months a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .months .n {
+    display: inline-block;
+    min-width: 6.5em;
+    color: var(--text-3);
+  }
+
+  .months p {
+    margin: 4px 0 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--text-3);
+  }
+</style>

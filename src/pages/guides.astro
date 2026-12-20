@@ -1,6 +1,6 @@
 ---
 /**
- * /guides: the four interactive guides, in one list.
+ * /guides: the four interactive guides and the N1 study plan, in one list.
  *
  * The header links here. The guides themselves are linked only from this
  * page; tests/dist.test.ts checks both.
@@ -14,7 +14,7 @@ import config from "@/config";
 
 const title = "Guides";
 const description =
-  "Four interactive guides: a network request, Ansible, Terraform and Actions Runner Controller.";
+  "Four interactive guides, on a network request, Ansible, Terraform and Actions Runner Controller, and a one-year study plan for JLPT N1.";
 
 /* in reading order: the network under everything, then the tools on it */
 const GUIDES = [
@@ -37,6 +37,11 @@ const GUIDES = [
     href: "/arc/",
     name: "ARC",
     what: "How Actions Runner Controller turns a queued GitHub Actions job into a Kubernetes pod, with a simulator for minRunners and maxRunners.",
+  },
+  {
+    href: "/japanese/",
+    name: "一年考過 N1",
+    what: "A twelve-month plan, in Traditional Chinese, for a native Chinese speaker going from the kana to JLPT N1, one page a month.",
   },
 ];
 ---

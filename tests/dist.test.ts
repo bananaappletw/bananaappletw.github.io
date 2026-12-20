@@ -1703,6 +1703,43 @@ describe("/guides", () => {
   });
 });
 
+describe("/japanese", () => {
+  /**
+   * The N1 plan: an overview at /japanese and one page a month at
+   * /japanese/1 to /japanese/12, reached through /guides like the guides.
+   */
+  const index = readFileSync(join(DIST, "japanese", "index.html"), "utf8");
+
+  it("lists twelve months, each with its own page", () => {
+    for (let n = 1; n <= 12; n++) {
+      expect(index, `month ${n}`).toMatch(
+        new RegExp(`href="/japanese/${n}/?"`),
+      );
+      expect(existsSync(join(DIST, "japanese", String(n), "index.html"))).toBe(
+        true,
+      );
+    }
+    expect(existsSync(join(DIST, "japanese", "13", "index.html"))).toBe(false);
+  });
+
+  it("links each month to the next", () => {
+    for (let n = 1; n < 12; n++) {
+      const html = readFileSync(
+        join(DIST, "japanese", String(n), "index.html"),
+        "utf8",
+      );
+      expect(html, `month ${n}`).toMatch(
+        new RegExp(`href="/japanese/${n + 1}/?" rel="next"`),
+      );
+    }
+  });
+
+  it("is linked from /guides", () => {
+    const guides = readFileSync(join(DIST, "guides", "index.html"), "utf8");
+    expect(guides).toMatch(/href="\/japanese\/?"/);
+  });
+});
+
 describe("diagrams as slides", () => {
   /**
    * src/scripts/deck.ts turns these into slides. Each deck needs a caption,
