@@ -11,7 +11,7 @@ greyed), progress and a resume link.
 
 ## Written
 
-Lessons 1–186: all of N5, N4 and N3. Next is N2, from lesson 187.
+Lessons 1–265: all of N5 to N2. Next is N1, from lesson 266.
 
 ## How a lesson is made
 
@@ -31,12 +31,16 @@ Prose rules are the site's: plain, no flourishes.
 
 ## Writing in parallel
 
-Lessons 4–186 were written by eight to ten subagents at once, about ten lessons
+Lessons 4–265 were written by subagents in parallel, about ten lessons
 each, from one brief. It works because each lesson is its own file and the
 test pins it to the syllabus. Give each writer the lesson's plan (grammar
 and words from `lessonAt(n)`, exported to JSON), tell it to write only its
-own files and run the lesson test, then read a sample of each writer's
+own files and run the lesson test (the brief is
+`docs/japanese/writer-brief.md`; keep the exported plans out of the
+scratchpad, which can be cleared, e.g. in `node_modules/.cache/`), then read a sample of each writer's
 lessons before committing. Writers report doubtful usages; act on them.
+Writers run on Sonnet (cheaper on the plan's usage limits), two or three at
+a time; review stays with the main session.
 
 ## Word list fixes
 
