@@ -51,7 +51,9 @@ For each lesson number n in your range:
      characters, N4 250–400, N3 400–600, N2 500–700, N1 600–800. From N2 on,
      mostly written style (columns, essays, articles, business emails,
      notices) with some dialogue. Prefer grammar from this and earlier
-     lessons, but keep the Japanese natural.
+     lessons, but keep the Japanese natural. The passage must be one coherent
+     text: use only the words that fit its topic, never add an unrelated
+     scene to fit more words in.
    - questions: exactly 3, each with 4 choices, `answer` 1–4 and `why` in
      Chinese. Two JLPT-style grammar questions (sentence with （　）,
      plausible distractors, only one correct), one comprehension question on

@@ -11,7 +11,7 @@ greyed), progress and a resume link.
 
 ## Written
 
-Lessons 1–295: N5 to N2, and N1 up to 295. Next is lesson 296.
+Lessons 1–325: N5 to N2, and N1 up to 325. Next is lesson 326.
 
 ## How a lesson is made
 
