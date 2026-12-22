@@ -1748,6 +1748,13 @@ describe("/japanese", () => {
     expect(lesson(1)).toMatch(/<div class="passage"[^>]*lang="ja"/);
   });
 
+  it("gives kanji a reading to show on hover, kept out of the search index", () => {
+    // lesson 58's example 字が小さくて: 小 reads ちい, with さく left outside
+    expect(lesson(58)).toContain(
+      "<ruby>小<rt data-pagefind-ignore>ちい</rt></ruby>さく",
+    );
+  });
+
   it("is linked from /guides", () => {
     const guides = readFileSync(join(DIST, "guides", "index.html"), "utf8");
     expect(guides).toMatch(/href="\/japanese\/?"/);

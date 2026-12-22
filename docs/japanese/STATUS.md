@@ -1,6 +1,6 @@
 # Japanese lessons: status and handoff
 
-**Last updated:** 20 December 2026
+**Last updated:** 23 December 2026
 
 /japanese is a course from JLPT N5 to N1 in Traditional Chinese, easy to
 hard, in 397 lessons: N5 1–34, N4 35–82, N3 83–186, N2 187–265, N1
@@ -11,7 +11,8 @@ greyed), progress and a resume link.
 
 ## Written
 
-All 397 lessons are written, N5 to N1. What remains is review: read lessons, fix what is wrong, and act on doubts writers reported.
+All 397 lessons are written, N5 to N1, and every lesson has had one
+proofreading pass. What comes next is in `PLAN.md`.
 
 ## How a lesson is made
 
@@ -31,7 +32,7 @@ Prose rules are the site's: plain, no flourishes.
 
 ## Writing in parallel
 
-Lessons 4–265 were written by subagents in parallel, about ten lessons
+Lessons 4–397 were written by subagents in parallel, about ten lessons
 each, from one brief. It works because each lesson is its own file and the
 test pins it to the syllabus. Give each writer the lesson's plan (grammar
 and words from `lessonAt(n)`, exported to JSON), tell it to write only its
@@ -67,6 +68,5 @@ cross-references in their notes.
 
 ## Old drafts
 
-`docs/japanese/drafts/n2-draft-*.md` are N2 lessons from the earlier plan
-(ばかりに, だけに, からこそ, 以上は, 上は, ことだから), for reuse when N2
-(lesson 187 on) is written.
+`docs/japanese/drafts/n2-draft-*.md` are N2 lessons from the earlier plan.
+N2 is now written; they are kept only for reference.

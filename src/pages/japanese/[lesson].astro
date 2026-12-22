@@ -15,11 +15,13 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
 import {
+  LESSONS,
   LEVEL_NAMES,
   REVIEW_GAPS,
   lessonAt,
   lessonsOf,
 } from "@/data/japanese/syllabus";
+import { furigana } from "@/utils/furigana";
 
 type Entry = CollectionEntry<"japanese">;
 
@@ -64,6 +66,20 @@ const levelSize = lessonsOf(plan.level).length;
 const level = LEVEL_NAMES[plan.level];
 const heading = `第 ${number} 課：${title}`;
 const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
+
+/**
+ * Readings the course's word lists give, to correct kuromoji's guesses.
+ * Only words of two or more characters: a single kanji such as 私 or 何 has
+ * several common readings, and the list's one (わたくし, なん) would be
+ * wrong in most sentences. 文字 is listed with the old reading もんじ.
+ */
+const known = new Map(
+  LESSONS.flatMap(l => l.words)
+    .flatMap(w =>
+      w.expression.split("・").map(e => [e, w.reading.split("・")[0]] as const),
+    )
+    .filter(([e]) => e.length > 1 && e !== "文字"),
+);
 ---
 
 <Layout
@@ -105,9 +121,11 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
                 <ol class="examples">
                   {g.examples.map(e => (
                     <li>
-                      <span class="ja" lang="ja">
-                        {e.ja}
-                      </span>
+                      <span
+                        class="ja"
+                        lang="ja"
+                        set:html={furigana(e.ja, known)}
+                      />
                       <button
                         type="button"
                         class="speak"
@@ -171,7 +189,7 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
           ▶ 朗讀全文
         </button>
         <div class="passage" lang="ja">
-          {paragraphs(passage.ja).map(p => <p>{p}</p>)}
+          {paragraphs(passage.ja).map(p => <p set:html={furigana(p, known)} />)}
         </div>
         <details>
           <summary>中文翻譯</summary>
@@ -185,10 +203,10 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
           {
             questions.map(q => (
               <li>
-                <p lang="ja">{q.q}</p>
+                <p lang="ja" set:html={furigana(q.q, known)} />
                 <ol class="choices">
                   {q.choices.map(c => (
-                    <li lang="ja">{c}</li>
+                    <li lang="ja" set:html={furigana(c, known)} />
                   ))}
                 </ol>
                 <details>
@@ -338,6 +356,26 @@ const paragraphs = (text: string) => text.trim().split(/\n\s*\n/);
 </script>
 
 <style>
+  /*
+   * Readings of words with kanji are in the markup as <ruby> (added at build
+   * time by utils/furigana.ts) and hidden until the word is hovered, so the
+   * text reads as plain Japanese and a reading is one hover away. The space
+   * for them stays reserved, so lines do not jump.
+   */
+  [lang="ja"] :global(rt) {
+    visibility: hidden;
+    color: var(--text-3);
+    font-size: 0.55em;
+  }
+
+  [lang="ja"] :global(ruby:hover rt) {
+    visibility: visible;
+  }
+
+  [lang="ja"] :global(ruby:hover) {
+    color: var(--heading);
+  }
+
   .lesson .where {
     color: var(--text-3);
     font-size: 15px;
