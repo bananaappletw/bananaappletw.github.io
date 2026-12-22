@@ -11,7 +11,7 @@ greyed), progress and a resume link.
 
 ## Written
 
-Lessons 1–325: N5 to N2, and N1 up to 325. Next is lesson 326.
+All 397 lessons are written, N5 to N1. What remains is review: read lessons, fix what is wrong, and act on doubts writers reported.
 
 ## How a lesson is made
 
