@@ -43,13 +43,13 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
 
 ## Tasks
 
-- [ ] **1. Word glosses.** The proofread skimmed the word lists. Check every
+- [x] **1. Word glosses.** The proofread skimmed the word lists. Check every
       `words[].zh` against the word and its reading: wrong sense (a
       homograph read the other way), a gloss for a different word, simplified
       characters, a usual spelling not noted where the list's is odd. Do not
       change `w` or `r`. Brief: `review-brief.md`, told to check words only.
       Eight subagents of about fifty lessons each.
-- [ ] **2. Doubts left by the proofread.** Reviewers listed sentences that
+- [x] **2. Doubts left by the proofread.** Reviewers listed sentences that
       are odd but not wrong. Fix these, keeping each edit small:
   - 299, 307, 309, 310: passages bent to fit a word (断然, 期日を破棄,
     鯉をすくって).
@@ -60,7 +60,7 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
   - 155 Q1: choice 休まないで構わなかった reads unnaturally.
   - 26: the note says それから cannot add a point; too absolute.
   - 3 Q1: も is also natural without context; give the stem context.
-- [ ] **3. Cross-reference test.** Add a check to `tests/japanese.test.ts`
+- [x] **3. Cross-reference test.** Add a check to `tests/japanese.test.ts`
       that every "第 n 課" in a note names a lesson that exists and, where
       a quoted pattern follows, that lesson n teaches it. A rough version
       found one real error in 459 references; the regex needs care
@@ -79,7 +79,7 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
       minutes. Decide whether to add short dialogues with questions that
       play through speech synthesis.
 
-- [ ] **7. Readings on hover: wrong guesses.** Kanji readings shown on
+- [x] **7. Readings on hover: wrong guesses.** Kanji readings shown on
       hover come from kuromoji at build time (`src/utils/furigana.ts`),
       corrected by the course's word lists for words of two or more
       characters. Some guesses are still wrong (港町 as みなとちょう). Scan the
@@ -90,3 +90,5 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
 
 - 1–397 written (commits 53ad4f5 to ae37eaf).
 - Proofread of all 397 (8d7d34b for 266–397, 9b3deff for 1–265).
+- Tasks 1, 2, 3 and 7 (30 Dec 2026): about 140 word meanings, the odd sentences,
+  the reference test, and the hover readings.

@@ -70,3 +70,19 @@ cross-references in their notes.
 
 `docs/japanese/drafts/n2-draft-*.md` are N2 lessons from the earlier plan.
 N2 is now written; they are kept only for reference.
+
+## Hover readings
+
+`src/utils/furigana.ts` settles each reading in this order:
+
+1. `FIXES`, a table of patterns with the context that tells two readings
+   apart (窓が開いて あいて, 会を開いて ひらいて).
+2. Number rules in `src/utils/japanese-numbers.ts` (一人, 二十日, 三百円).
+3. The course's word lists, also for words the tokenizer splits.
+4. The tokenizer's guess.
+
+A wrong reading is fixed by adding a line to `FIXES`, with a test in
+`tests/furigana.test.ts` if it depends on context. All readings in the
+course were looked through once on 30 Dec 2026, mostly as a list of words
+and readings with a few examples each, so a word with two readings can
+still be wrong in a sentence nobody looked at.

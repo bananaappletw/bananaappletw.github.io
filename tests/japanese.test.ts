@@ -19,7 +19,7 @@ const DIR = "src/content/japanese";
 
 type Lesson = {
   lesson: number;
-  grammar: { pattern: string }[];
+  grammar: { pattern: string; meaning: string; note: string }[];
   words: { w: string; r: string; zh: string }[];
   questions: { choices: string[]; answer: number }[];
 };
@@ -70,6 +70,54 @@ describe("syllabus", () => {
     const all = LEVELS.flatMap(level => WORDS[level].map(w => w.expression));
     expect(given).toEqual(all);
     expect(new Set(given).size).toBe(given.length);
+  });
+});
+
+/** Notes wrap over lines and write gaps as 〜 or …; neither matters here */
+const flat = (s: string) => s.replace(/[\s〜～…＋+]/g, "").replace(/\//g, "／");
+
+/**
+ * Whether lesson n teaches the quoted pattern. The quote may be a longer
+ * use of it (「久しぶりに」 for 〜ぶりに), its meaning, or part of its note.
+ */
+const teaches = (n: number, quote: string) =>
+  (lessons.find(l => l.lesson === n)?.grammar ?? []).some(
+    g =>
+      flat(g.pattern + g.meaning + g.note).includes(quote) ||
+      core(g.pattern)
+        .split("/")
+        .some(p => quote.includes(flat(p))),
+  );
+
+describe("references between lessons", () => {
+  it("point at a lesson that teaches the pattern they quote", () => {
+    const wrong: string[] = [];
+    for (const { lesson, grammar } of lessons) {
+      for (const { note } of grammar) {
+        const text = flat(note);
+        for (const [ref, n] of text.matchAll(/第(\d+)課/g)) {
+          if (!lessonAt(Number(n))) wrong.push(`${lesson}: ${ref}`);
+        }
+        // Only the two forms where the quote is surely the pattern:
+        // 第n課的「X」 and 「X」（第n課）
+        const quoted = [
+          ...[...text.matchAll(/第(\d+)課的「([^」]+)」/g)].map(m => [
+            m[1],
+            m[2],
+          ]),
+          ...[...text.matchAll(/「([^「」]+)」（第(\d+)課）/g)].map(m => [
+            m[2],
+            m[1],
+          ]),
+        ];
+        for (const [n, pattern] of quoted) {
+          if (!teaches(Number(n), pattern)) {
+            wrong.push(`${lesson}: 第${n}課「${pattern}」`);
+          }
+        }
+      }
+    }
+    expect(wrong.join("\n")).toBe("");
   });
 });
 
