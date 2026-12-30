@@ -66,11 +66,9 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
       found one real error in 459 references; the regex needs care
       because notes also quote examples and Chinese glosses after the
       number.
-- [ ] **4. Native-style pass on passages.** N1 (266–397) is done. Next is
-      N2, then the lower levels if it proves worth it. Brief:
-      `passage-brief.md`, six Sonnet subagents of about twenty-two lessons
-      each. Review every changed sentence afterwards: the N1 readers got
-      nearly all of it right, but a handful needed fixing.
+- [x] **4. Native-style pass on passages.** N1 and N2 are done. A sample of
+      19 passages from N5 to N3 read naturally, so those levels were left
+      alone. Brief: `passage-brief.md`.
 - [ ] **5. Mock tests (optional, ask the user first).** One JLPT-format
       practice set per level, as extra pages after each level's last
       lesson. This needs a schema decision: the lesson schema allows only
@@ -94,3 +92,4 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
 - Tasks 1, 2, 3 and 7 (30 Dec 2026): about 140 word meanings, the odd sentences,
   the reference test, and the hover readings.
 - Task 4 for N1 (30 Dec 2026): passages of 266–397 read for naturalness.
+- Task 4 for N2 (30 Dec 2026): the same for 187–265.

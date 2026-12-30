@@ -16,12 +16,14 @@ a sentence when a Japanese reader would stop at it:
   spoken forms in a formal letter;
 - phrasing translated from Chinese or English;
 - a sentence that does not follow from the one before, or facts that clash;
+- a doubled word or particle left by your own rewrite (と…と, 少しずつ twice);
 - the same connective or ending again and again within a paragraph.
 
 Leave a sentence that is merely plain. Most passages should need between
 none and four changed sentences. Keep the story, the length and the level.
 Keep at least one natural use of each grammar pattern the passage already
-uses.
+uses, in the form the lesson teaches. Do not soften what the passage says
+(侵略 to 戦争) when the word was natural.
 
 When you change `ja`, change `zh` to match, in Traditional Chinese with
 Taiwanese wording. Then reread the comprehension question: its answer must
