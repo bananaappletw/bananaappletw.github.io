@@ -53,6 +53,13 @@ describe("furigana", () => {
     expect(await read("三分の一")).toBe("さんぶんのいち");
   });
 
+  it("leaves 一つ, 二つ and the like to the tokenizer", async () => {
+    expect(await read("一つください")).toBe("ひとつください");
+    expect(await read("一つひとつ見る")).toBe("ひとつひとつみる");
+    expect(await read("りんごが三つある")).toBe("りんごがみっつある");
+    expect(await read("何一つない")).toBe("なにひとつない");
+  });
+
   it("tells ten minutes from enough", async () => {
     expect(await read("十分ほど歩く")).toBe("じゅっぷんほどあるく");
     expect(await read("これで十分です")).toBe("これでじゅうぶんです");

@@ -66,10 +66,11 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
       found one real error in 459 references; the regex needs care
       because notes also quote examples and Chinese glosses after the
       number.
-- [ ] **4. Native-style pass on passages.** One reader per level reads the
-      passages only, for naturalness and register, and rewrites sentences
-      that a Japanese reader would find odd. Start with N1 (written by
-      Sonnet), then N2.
+- [ ] **4. Native-style pass on passages.** N1 (266–397) is done. Next is
+      N2, then the lower levels if it proves worth it. Brief:
+      `passage-brief.md`, six Sonnet subagents of about twenty-two lessons
+      each. Review every changed sentence afterwards: the N1 readers got
+      nearly all of it right, but a handful needed fixing.
 - [ ] **5. Mock tests (optional, ask the user first).** One JLPT-format
       practice set per level, as extra pages after each level's last
       lesson. This needs a schema decision: the lesson schema allows only
@@ -92,3 +93,4 @@ npx vitest run tests/zz-export.test.ts; rm tests/zz-export.test.ts
 - Proofread of all 397 (8d7d34b for 266–397, 9b3deff for 1–265).
 - Tasks 1, 2, 3 and 7 (30 Dec 2026): about 140 word meanings, the odd sentences,
   the reference test, and the hover readings.
+- Task 4 for N1 (30 Dec 2026): passages of 266–397 read for naturalness.

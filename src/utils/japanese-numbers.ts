@@ -157,10 +157,11 @@ const COUNTER = Object.keys(COUNTERS)
 
 /**
  * Matches a number and the counter after it, if any. 三分の一 is a third,
- * but 三分の間 is three minutes, so 分の counts only before a number.
+ * but 三分の間 is three minutes, so 分の counts only before a number. 一つ is
+ * a word of its own, which the tokenizer knows.
  */
 export const NUMBER = new RegExp(
-  `(?<![〇一二三四五六七八九十百千万億何数\\d.．])(${NUMERAL})(?![\\d.．])((?!分の(?![一二三四五六七八九十]))(?:${COUNTER})|分)?`,
+  `(?<![〇一二三四五六七八九十百千万億何数\\d.．])(${NUMERAL})(?![\\d.．つ])((?!分の(?![一二三四五六七八九十]))(?:${COUNTER})|分)?`,
   "g",
 );
 
